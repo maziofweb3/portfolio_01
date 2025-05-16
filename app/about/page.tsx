@@ -164,7 +164,7 @@ export default function AboutPage() {
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <h3 className="font-semibold">
-                        FullStack Web3 Building (Cairo)
+                        FullStack Web3 Building
                       </h3>
                       <p className="text-muted-foreground">
                         <Link href={"https://x.com/LiskAfrica/status/1910349663917515062"} target="_n">
