@@ -11,9 +11,9 @@ import { Providers } from "@/components/wallet-provider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Somtochukwu | FullStack W3B, W2B Developer",
+  title: "MaziOfWeb3 | FullStack W3B, W2B Developer",
   description: "Portfolio of Somtochukwu - FullStack W3B, W2B Developer",
-  generator: "v0.dev",
+  
 };
 
 export default function RootLayout({
