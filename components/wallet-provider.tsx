@@ -31,7 +31,7 @@ import { WagmiProvider } from "wagmi";
 const { wallets } = getDefaultWallets();
 
 const config = getDefaultConfig({
-  appName: "Celorean",
+  appName: "Tip🫰🏾 MaziOfWeb3 | Somtochukwu",
   projectId: "b7cfcf662095cd0ee1e06aa9eebd146a",
   wallets: [
     {
