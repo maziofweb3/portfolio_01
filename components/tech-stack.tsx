@@ -4,14 +4,14 @@ import { motion } from "framer-motion"
 import { Card, CardContent } from "@/components/ui/card"
 
 const technologies = [
+  { name: "NextJS", icon: "🌐" },
   { name: "Solidity", icon: "💎" },
-  { name: "Cairo", icon: "🔺" },
   { name: "Hardhat", icon: "🧢" },
   { name: "Ether.JS", icon: "⚡" },
-  { name: "Web3JS", icon: "🌐" },
   { name: "Express.js", icon: "🚂" },
+  { name: "MongoDB", icon: "🌿" },
+  { name: "Cairo", icon: "🔺" },
   { name: "React", icon: "⚛️" },
-  { name: "MongoDB", icon: "🍃" },
 ]
 
 export default function TechStack() {

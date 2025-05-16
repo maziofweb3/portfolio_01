@@ -1,33 +1,82 @@
-"use client"
+"use client";
+import "@rainbow-me/rainbowkit/styles.css";
 
-import type React from "react"
+import * as React from "react";
+import {
+  RainbowKitProvider,
+  getDefaultWallets,
+  getDefaultConfig,
+  darkTheme,
+} from "@rainbow-me/rainbowkit";
+import {
+  metaMaskWallet,
+  okxWallet,
+  trustWallet,
+} from "@rainbow-me/rainbowkit/wallets";
+import {
+  lisk,
+  mainnet,
+  arbitrum,
+  optimism,
+  avalanche,
+  celo,
+  scroll,
+  base,
+  polygon,
+  tron,
+} from "wagmi/chains";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { WagmiProvider } from "wagmi";
 
-import { getDefaultWallets, RainbowKitProvider, darkTheme } from "@rainbow-me/rainbowkit"
-import { configureChains, createConfig, WagmiConfig } from "wagmi"
-import { mainnet } from "wagmi/chains"
-import { publicProvider } from "wagmi/providers/public"
-import "@rainbow-me/rainbowkit/styles.css"
+const { wallets } = getDefaultWallets();
 
-const { chains, publicClient } = configureChains([mainnet], [publicProvider()])
+const config = getDefaultConfig({
+  appName: "Celorean",
+  projectId: "b7cfcf662095cd0ee1e06aa9eebd146a",
+  wallets: [
+    {
+      groupName: "Other",
+      wallets: [metaMaskWallet, okxWallet, trustWallet],
+    },
+    ...wallets,
+    //
+  ],
+  chains: [
+    lisk,
+    mainnet,
+    arbitrum,
+    optimism,
+    avalanche,
+    celo,
+    scroll,
+    base,
+    polygon,
+    tron,
+    ...(process.env.NEXT_PUBLIC_ENABLE_TESTNETS === "true" ? [mainnet] : []),
+  ],
+  ssr: true,
+});
 
-const { connectors } = getDefaultWallets({
-  appName: "Somtochukwu Portfolio",
-  projectId: "YOUR_WALLETCONNECT_PROJECT_ID", // Replace with your WalletConnect project ID
-  chains,
-})
+const queryClient = new QueryClient();
 
-const wagmiConfig = createConfig({
-  autoConnect: true,
-  connectors,
-  publicClient,
-})
-
-export function WalletProvider({ children }: { children: React.ReactNode }) {
+export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <WagmiConfig config={wagmiConfig}>
-      <RainbowKitProvider chains={chains} theme={darkTheme()}>
-        {children}
-      </RainbowKitProvider>
-    </WagmiConfig>
-  )
+    <WagmiProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        <RainbowKitProvider
+          theme={darkTheme({
+            accentColor: "#222222",
+            accentColorForeground: "white",
+            fontStack: "system",
+            overlayBlur: "small",
+            borderRadius: "large",
+          })}
+          modalSize="compact"
+          initialChain={mainnet}
+        >
+          {children}
+        </RainbowKitProvider>
+      </QueryClientProvider>
+    </WagmiProvider>
+  );
 }

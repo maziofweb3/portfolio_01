@@ -1,11 +1,12 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import TechStack from "@/components/tech-stack"
-import { TypeAnimation } from "react-type-animation"
-import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { ArrowRight } from "lucide-react"
+import { motion } from "framer-motion";
+import TechStack from "@/components/tech-stack";
+import { TypeAnimation } from "react-type-animation";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 
 export default function Home() {
   return (
@@ -25,7 +26,10 @@ export default function Home() {
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
-              Somtochukwu
+              <div className="w-fit text-2xl md:text-5xl">
+
+                MaziOfWeb3 | Somtochukwu
+              </div>
             </motion.h1>
 
             <motion.div
@@ -51,7 +55,8 @@ export default function Home() {
               transition={{ delay: 0.6, duration: 0.5 }}
               className="text-lg text-muted-foreground max-w-md"
             >
-              Building innovative web solutions with modern technologies and blockchain integration.
+              Building innovative web solutions with modern technologies and
+              blockchain integration.
             </motion.p>
 
             <motion.div
@@ -79,11 +84,13 @@ export default function Home() {
           >
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-background rounded-full blur-3xl opacity-50" />
             <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden backdrop-blur-sm bg-background/50">
-              <img
-                src="https://sjc.microlink.io/IXi4Eif-MKwhJv_qaQVr8MArPi3-N10euH3N1BWjCVwyoGB7HD4gd3YGCH4IH9O9_0wyep_oZLwn9BmT_eANsw.jpeg"
-                alt="Somtochukwu's avatar"
+              <Image
+                src={"/ghibliMe.jpg"}
+                alt={""}
                 className="h-full w-full object-cover"
-              />
+                width={1000}
+                height={1000}
+              ></Image>
             </div>
           </motion.div>
         </div>
@@ -99,5 +106,5 @@ export default function Home() {
         <TechStack />
       </motion.section>
     </div>
-  )
+  );
 }

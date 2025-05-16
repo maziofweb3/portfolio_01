@@ -1,38 +1,40 @@
-"use client"
+"use client";
 
-import { useState, useEffect } from "react"
-import Link from "next/link"
-import { usePathname } from "next/navigation"
-import { motion } from "framer-motion"
-import { ModeToggle } from "@/components/mode-toggle"
-import { Button } from "@/components/ui/button"
-import { Menu, X } from "lucide-react"
+import { useState, useEffect } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "framer-motion";
+import { ModeToggle } from "@/components/mode-toggle";
+import { Button } from "@/components/ui/button";
+import { Menu, X } from "lucide-react";
 
 const navItems = [
   { name: "Home", path: "/" },
   { name: "Projects", path: "/projects" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
-  { name: "Support", path: "/support" },
-]
+  { name: "Tip Me", path: "/tip_me" },
+];
 
 export default function Navbar() {
-  const [isScrolled, setIsScrolled] = useState(false)
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const pathname = usePathname()
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pathname = usePathname();
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10)
-    }
-    window.addEventListener("scroll", handleScroll)
-    return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+      setIsScrolled(window.scrollY > 10);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
-        isScrolled ? "bg-background/80 backdrop-blur-md shadow-md" : "bg-transparent"
+        isScrolled
+          ? "bg-background/80 backdrop-blur-md shadow-md"
+          : "bg-transparent"
       }`}
     >
       <div className="container mx-auto px-4">
@@ -44,12 +46,20 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => {
-              const isActive = pathname === item.path
+              const isActive = pathname === item.path;
 
               return (
-                <Link key={item.path} href={item.path} className="relative group py-2">
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  className="relative group py-2"
+                >
                   <span
-                    className={`transition-colors ${isActive ? "text-primary" : "text-foreground/80 hover:text-foreground"}`}
+                    className={`transition-colors ${
+                      isActive
+                        ? "text-primary"
+                        : "text-foreground/80 hover:text-foreground"
+                    }`}
                   >
                     {item.name}
                   </span>
@@ -64,7 +74,7 @@ export default function Navbar() {
                   )}
                   <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-primary transition-all duration-300 group-hover:w-full" />
                 </Link>
-              )
+              );
             })}
             <ModeToggle />
           </nav>
@@ -72,7 +82,12 @@ export default function Navbar() {
           {/* Mobile Menu Button */}
           <div className="flex items-center md:hidden">
             <ModeToggle />
-            <Button variant="ghost" size="icon" onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="ml-2">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="ml-2"
+            >
               {mobileMenuOpen ? <X /> : <Menu />}
             </Button>
           </div>
@@ -93,7 +108,11 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
-                className={`block py-2 ${pathname === item.path ? "text-primary font-medium" : "text-foreground/80"}`}
+                className={`block py-2 ${
+                  pathname === item.path
+                    ? "text-primary font-medium"
+                    : "text-foreground/80"
+                }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}
@@ -103,5 +122,5 @@ export default function Navbar() {
         </motion.div>
       )}
     </header>
-  )
+  );
 }

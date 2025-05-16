@@ -1,45 +1,64 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { motion } from "framer-motion"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Button } from "@/components/ui/button"
-import { useToast } from "@/components/ui/use-toast"
-import { Mail, MessageSquare, Send, Github, Linkedin, Twitter } from "lucide-react"
+import { useState } from "react";
+import { motion } from "framer-motion";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { useToast } from "@/components/ui/use-toast";
+import {
+  Mail,
+  MessageSquare,
+  Send,
+  Github,
+  Linkedin,
+  Twitter,
+} from "lucide-react";
+import { FaWhatsapp, FaTelegram } from "react-icons/fa";
 
 export default function ContactPage() {
-  const { toast } = useToast()
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     message: "",
-  })
+  });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setFormData((prev) => ({ ...prev, [name]: value }))
-  }
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setIsSubmitting(true);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    const formData = new FormData(e.currentTarget);
 
-    // Simulate form submission
-    await new Promise((resolve) => setTimeout(resolve, 1500))
+    const res = await fetch("/api/send-a-mail", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        name: formData.get("name"),
+        email: formData.get("email"),
+        message: formData.get("message"),
+      }),
+    });
 
-    toast({
-      title: "Message sent!",
-      description: "Thanks for reaching out. I'll get back to you soon.",
-    })
-
-    setFormData({ name: "", email: "", message: "" })
-    setIsSubmitting(false)
-  }
+    setFormData({ name: "", email: "", message: "" });
+    setIsSubmitting(false);
+  };
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -51,7 +70,9 @@ export default function ContactPage() {
       >
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold">Get In Touch</h1>
-          <p className="text-muted-foreground">Have a question or want to work together?</p>
+          <p className="text-muted-foreground">
+            Have a question or want to work together?
+          </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-8">
@@ -66,7 +87,9 @@ export default function ContactPage() {
                   <MessageSquare className="h-5 w-5 text-primary" />
                   Contact Information
                 </CardTitle>
-                <CardDescription>Feel free to reach out through any of these channels</CardDescription>
+                <CardDescription>
+                  Feel free to reach out through any of these channels
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex items-center gap-3">
@@ -75,7 +98,9 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <p className="text-sm font-medium">Email</p>
-                    <p className="text-sm text-muted-foreground">somtochukwu@example.com</p>
+                    <p className="text-sm text-muted-foreground">
+                      onwuajuesesomtochukwu@gmail.com
+                    </p>
                   </div>
                 </div>
 
@@ -83,21 +108,43 @@ export default function ContactPage() {
                   <p className="text-sm font-medium">Social Media</p>
                   <div className="flex gap-4">
                     <Button variant="outline" size="icon" asChild>
-                      <a href="https://github.com/soomtochukwu" target="_blank" rel="noopener noreferrer">
+                      <a
+                        href="https://github.com/soomtochukwu"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <Github className="h-4 w-4" />
                         <span className="sr-only">GitHub</span>
                       </a>
                     </Button>
                     <Button variant="outline" size="icon" asChild>
-                      <a href="https://linkedin.com" target="_blank" rel="noopener noreferrer">
-                        <Linkedin className="h-4 w-4" />
-                        <span className="sr-only">LinkedIn</span>
+                      <a
+                        href="https://wa.link/to9867"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <FaWhatsapp className="h-4 w-4" />
+                        <span className="sr-only">WhatsApp</span>
                       </a>
                     </Button>
                     <Button variant="outline" size="icon" asChild>
-                      <a href="https://twitter.com" target="_blank" rel="noopener noreferrer">
+                      <a
+                        href="https://x.com/tweetSomto"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <Twitter className="h-4 w-4" />
                         <span className="sr-only">Twitter</span>
+                      </a>
+                    </Button>
+                    <Button variant="outline" size="icon" asChild>
+                      <a
+                        href="https://t.me/maziofweb3"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <FaTelegram className="h-4 w-4" />
+                        <span className="sr-only">Telegram</span>
                       </a>
                     </Button>
                   </div>
@@ -117,7 +164,10 @@ export default function ContactPage() {
                   <Send className="h-5 w-5 text-primary" />
                   Send a Message
                 </CardTitle>
-                <CardDescription>Fill out the form below and I'll get back to you as soon as possible</CardDescription>
+                <CardDescription>
+                  Fill out the form below and I'll get back to you as soon as
+                  possible
+                </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
@@ -162,7 +212,11 @@ export default function ContactPage() {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={isSubmitting}>
+                  <Button
+                    type="submit"
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
                     {isSubmitting ? (
                       <>
                         <svg
@@ -198,5 +252,5 @@ export default function ContactPage() {
         </div>
       </motion.div>
     </div>
-  )
+  );
 }

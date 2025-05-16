@@ -1,23 +1,21 @@
-"use client"
+"use client";
 
-import { motion } from "framer-motion"
-import { Card, CardContent } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { FaCheckCircle, FaCertificate, FaRegCheckCircle } from "react-icons/fa";
+import { motion } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Image from "next/image";
+import Link from "next/link";
 
 export default function AboutPage() {
   return (
-    <div className="container mx-auto px-4 py-16">
+    <div className="container mx-auto px-4 py-14">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
         className="space-y-12"
       >
-        <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold">About Me</h1>
-          <p className="text-muted-foreground">Get to know me better</p>
-        </div>
-
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -27,17 +25,23 @@ export default function AboutPage() {
             <Card className="overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80">
               <CardContent className="p-6">
                 <div className="aspect-square rounded-xl overflow-hidden mb-6">
-                  <img
-                    src="https://sjc.microlink.io/IXi4Eif-MKwhJv_qaQVr8MArPi3-N10euH3N1BWjCVwyoGB7HD4gd3YGCH4IH9O9_0wyep_oZLwn9BmT_eANsw.jpeg"
-                    alt="Somtochukwu"
-                    className="w-full h-full object-cover"
-                  />
+                  <Image
+                    alt=""
+                    src="/maziofweb3.jpg"
+                    width={650}
+                    height={650}
+                  ></Image>
                 </div>
-                <p className="text-lg">
-                  I'm a FullStack Web3 and Web2 Developer passionate about building innovative solutions at the
-                  intersection of blockchain and web technologies. With expertise in both traditional web development
-                  and decentralized applications, I create seamless experiences that bridge the gap between these
-                  worlds.
+                <p className="text-lg text-justify">
+                  <span className="text-xl font-bold font-mono">
+                    Somtochukwu Kelechi Onwuajuese
+                  </span>{" "}
+                  is a FullStack Web2 and Web3 Developer passionate about
+                  building innovative solutions at the intersection of
+                  blockchain and web technologies. With expertise in both
+                  traditional web development and decentralized applications, he
+                  creates seamless experiences that bridge the gap between these
+                  two worlds.
                 </p>
               </CardContent>
             </Card>
@@ -48,6 +52,10 @@ export default function AboutPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
+            <div className="text-center space-y-2 my-4">
+              <h1 className="text-4xl font-bold">About Me</h1>
+              <p className="text-muted-foreground">Get to know me better</p>
+            </div>
             <Tabs defaultValue="skills" className="w-full">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="skills">Skills</TabsTrigger>
@@ -58,16 +66,22 @@ export default function AboutPage() {
                 <Card>
                   <CardContent className="p-6 space-y-4">
                     <div>
-                      <h3 className="font-semibold mb-2">Blockchain Development</h3>
+                      <h3 className="font-semibold mb-2">
+                        Blockchain Development
+                      </h3>
                       <ul className="list-disc list-inside space-y-1 text-muted-foreground">
-                        <li>Smart Contract Development (Solidity, Cairo)</li>
+                        <li>Smart Contract Development (Solidity)</li>
                         <li>DeFi Protocol Integration</li>
                         <li>NFT Development</li>
-                        <li>Web3 Integration (Ethers.js, Web3.js)</li>
+                        <li>
+                          Web3 Integration (Ethers.js, WagmiJS, Rainbow Kit)
+                        </li>
                       </ul>
                     </div>
                     <div>
-                      <h3 className="font-semibold mb-2">Frontend Development</h3>
+                      <h3 className="font-semibold mb-2">
+                        Frontend Development
+                      </h3>
                       <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                         <li>React, Next.js</li>
                         <li>TypeScript</li>
@@ -76,12 +90,13 @@ export default function AboutPage() {
                       </ul>
                     </div>
                     <div>
-                      <h3 className="font-semibold mb-2">Backend Development</h3>
+                      <h3 className="font-semibold mb-2">
+                        Backend Development
+                      </h3>
                       <ul className="list-disc list-inside space-y-1 text-muted-foreground">
                         <li>Node.js, Express</li>
                         <li>MongoDB, PostgreSQL</li>
                         <li>RESTful APIs</li>
-                        <li>GraphQL</li>
                       </ul>
                     </div>
                   </CardContent>
@@ -90,31 +105,55 @@ export default function AboutPage() {
               <TabsContent value="experience" className="mt-4 space-y-4">
                 <Card>
                   <CardContent className="p-6 space-y-6">
+                    {/*  */}
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">Senior Blockchain Developer</h3>
-                      <p className="text-muted-foreground">DeFi Protocol • 2022 - Present</p>
-                      <p className="mt-2">
-                        Led the development of smart contracts and frontend integration for a DeFi protocol with over
-                        $10M TVL.
-                      </p>
+                      <h3 className="font-semibold">Celo PoS</h3>
+                      <p className="text-muted-foreground">2025</p>
+                      <p className="mt-2">Hackathon: Celorean</p>
+                      <p className="mt-2">Software Engineer</p>
                     </div>
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">Full Stack Developer</h3>
-                      <p className="text-muted-foreground">Web3 Studio • 2020 - 2022</p>
-                      <p className="mt-2">
-                        Developed and maintained multiple web applications with blockchain integration for various
-                        clients.
-                      </p>
+                      <h3 className="font-semibold">Avalanche Workshop (3⨯)</h3>
+                      <p className="text-muted-foreground">2023 - 2025</p>
+                      <p className="mt-2">Physical: Avalanche DAO, UNN</p>
+                      <p className="mt-2">One of Many Participants / Speaker</p>
                     </div>
+                    {/*  */}
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">Frontend Developer</h3>
-                      <p className="text-muted-foreground">Tech Startup • 2018 - 2020</p>
+                      <h3 className="font-semibold">Team DenLabs</h3>
+                      <p className="text-muted-foreground">2024</p>
+                      <p className="mt-2">Hackathon: SUI HackFest, Lagos</p>
+                      <p className="mt-2">Backend Developer</p>
+                    </div>
+                    {/*  */}
+                    <div className="border-l-2 border-primary pl-4 relative">
+                      <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
+                      <h3 className="font-semibold">Team Cyberhack</h3>
+                      <p className="text-muted-foreground">2024</p>
                       <p className="mt-2">
-                        Built responsive and interactive user interfaces using React and modern CSS frameworks.
+                        Hackathon: BlockchainUNN Blockathon
                       </p>
+                      <p className="mt-2">
+                        Smart contract and frontend developer
+                      </p>
+                    </div>
+                    {/*  */}
+                    <div className="border-l-2 border-primary pl-4 relative">
+                      <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
+                      <h3 className="font-semibold">Team Cyberhack</h3>
+                      <p className="text-muted-foreground">2023</p>
+                      <p className="mt-2">
+                        Hackathon: BlockchainUNN Blockathon
+                      </p>
+                      <p className="mt-2">
+                        Smart contract and frontend developer
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-muted-foreground">etc</p>
                     </div>
                   </CardContent>
                 </Card>
@@ -124,21 +163,82 @@ export default function AboutPage() {
                   <CardContent className="p-6 space-y-6">
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">MSc in Computer Science</h3>
-                      <p className="text-muted-foreground">University of Technology • 2016 - 2018</p>
-                      <p className="mt-2">Specialized in Distributed Systems and Blockchain Technology</p>
+                      <h3 className="font-semibold">
+                        FullStack Web3 Building (Cairo)
+                      </h3>
+                      <p className="text-muted-foreground">
+                        <Link href={"https://x.com/LiskAfrica/status/1910349663917515062"} target="_n">
+                          Lisk Africa Developer's Bootcamp
+                        </Link>{" "}
+                        • 2025
+                      </p>
                     </div>
+                    {/*  */}
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">BSc in Software Engineering</h3>
-                      <p className="text-muted-foreground">State University • 2012 - 2016</p>
-                      <p className="mt-2">Graduated with First Class Honors</p>
+                      <h3 className="font-semibold">
+                        Smart Contract Development (Cairo)
+                      </h3>
+                      <p className="text-muted-foreground">
+                        <Link href={"https://x.com/Official_GIDA"} target="_n">
+                          Ginakev Digital Academy
+                        </Link>{" "}
+                        • 2024
+                      </p>
                     </div>
+                    {/*  */}
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">Blockchain Development Certification</h3>
-                      <p className="text-muted-foreground">Blockchain Academy • 2019</p>
-                      <p className="mt-2">Advanced Smart Contract Development and Security</p>
+                      <div className="flex items-center">
+                        <FaCheckCircle /> {" "}
+                        <h3 className="font-semibold ">
+                          Smart Contract Development (Solidity)
+                        </h3>
+                      </div>
+                      <p className="text-muted-foreground">
+                        <Link
+                          href={"https://www.blockchainunn.org/"}
+                          target="_n"
+                        >
+                          BlockChainUNN
+                        </Link>{" "}
+                        • 2023
+                      </p>
+                    </div>
+
+                    {/*  */}
+                    <div className="border-l-2 border-primary pl-4 relative">
+                      <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
+                      <div className="flex items-center">
+                        <FaCheckCircle /> {" "}
+                        <h3 className="font-semibold ">
+                          dAPP Building/Development (React,
+                          Wagmi, Ethers){" "}
+                        </h3>
+                      </div>
+                      <p className="text-muted-foreground">
+                        <Link
+                          href={"https://www.blockchainunn.org/"}
+                          target="_n"
+                        >
+                          BlockChainUNN
+                        </Link>{" "}
+                        • 2023
+                      </p>
+                    </div>
+
+                    {/*  */}
+                    <div className="border-l-2 border-primary pl-4 relative">
+                      <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
+                      <h3 className="font-semibold">
+                        SELF-THOUGHT FULL-STACK WEB2 DEV. WITH HTML, CSS, JAVASCRIPT, NODE, REACT, EXPRESS.JS & MONGODB
+                      </h3>
+                      <p className="text-muted-foreground">
+                        <Link href={"#"}>
+                          My Room
+                        </Link>{" "}
+                        • 2019-2021
+                      </p>
                     </div>
                   </CardContent>
                 </Card>
@@ -146,7 +246,7 @@ export default function AboutPage() {
             </Tabs>
           </motion.div>
         </div>
-      </motion.div>
-    </div>
-  )
+      </motion.div >
+    </div >
+  );
 }
