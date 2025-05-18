@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
       html: `
         <p><strong>From:</strong> ${name} (${email})</p>
         <p><strong>Message:</strong></p>
-        <p>${message}</p>
+        <pre>${message}</pre>
       `,
     });
 
