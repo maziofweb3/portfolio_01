@@ -137,7 +137,7 @@ export default function AboutPage() {
                         Hackathon: BlockchainUNN Blockathon
                       </p>
                       <p className="mt-2">
-                        Smart contract and frontend developer
+                        Smart contract Developer, FrontEnd Integrator 
                       </p>
                     </div>
                     {/*  */}
@@ -146,10 +146,10 @@ export default function AboutPage() {
                       <h3 className="font-semibold">Team Cyberhack</h3>
                       <p className="text-muted-foreground">2023</p>
                       <p className="mt-2">
-                        Hackathon: BlockchainUNN Blockathon
+                        Hackathon: Klaytn bounty 
                       </p>
                       <p className="mt-2">
-                        Smart contract and frontend developer
+                        Smart contract Developer, FrontEnd Integrator 
                       </p>
                     </div>
                     <div>
