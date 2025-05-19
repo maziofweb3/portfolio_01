@@ -8,7 +8,7 @@ const technologies = [
   { name: "Solidity", icon: "💎" },
   { name: "Hardhat", icon: "🧢" },
   { name: "Ether.JS", icon: "💰" },
-  { name: "Express.js", icon: "🚂" },
+  { name: "Express.js", icon: "🚄" },
   { name: "MongoDB", icon: "🌿" },
   { name: "Heroku", icon: "☁️" },
   { name: "Cairo", icon: "🔺" },
