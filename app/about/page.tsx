@@ -231,7 +231,7 @@ export default function AboutPage() {
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <h3 className="font-semibold">
-                        SELF-THOUGHT FULL-STACK WEB2 DEV. WITH HTML, CSS, JAVASCRIPT, NODE, REACT, EXPRESS.JS & MONGODB
+                        SELF-THOUGHT FULL-STACK WEB2 DEV. WITH HTML, CSS, JAVASCRIPT, NODEJS, REACT, EXPRESS.JS, HEROKU & MONGODB
                       </h3>
                       <p className="text-muted-foreground">
                         <Link href={"#"}>
