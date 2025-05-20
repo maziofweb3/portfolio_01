@@ -19,7 +19,7 @@ const projects = [
   {
     id: 0,
     title: "Celorean",
-    image: "https://raw.githubusercontent.com/soomtochukwu/portfolio_01/refs/heads/main/public/Screenshot_2025-05-20-11-00-54-995_com.chrome.dev%7E2.jpg?token=GHSAT0AAAAAADEDLY527G3RRHPQ7DGQNGQO2BMKQBA",
+    image: "/Screenshot_2025-05-20-11-00-54-995_com.chrome.dev~2.jpg",
     description:
       "Celorean leverages the power of blockchain and AI to create a dynamic, secure, and rewarding learning experience for all.",
     tags: ["Celo","Lisk","Self Protocol","Solidity", "NextJS", "TailwindCss", "javascript", "Hardhat"],
