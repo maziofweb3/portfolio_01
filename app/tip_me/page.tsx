@@ -42,13 +42,17 @@ const percentageOptions = [
 ];
 
 function DollarEquivalent({ ethAmount }: { ethAmount: string }) {
-  const [usd, setUsd] = useState<string | null>(null);
+  const
+    [usd, setUsd] = useState<string | null>(null),
+    [gettingAmount, setGettingAmount] = useState<boolean>(false);
 
   useEffect(() => {
     if (!ethAmount || isNaN(Number(ethAmount)) || Number(ethAmount) === 0) {
       setUsd(null);
+      setGettingAmount(false);
       return;
     }
+    setGettingAmount(true);
     // Fetch ETH price from CoinGecko
     fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd")
       .then((res) => res.json())
@@ -59,14 +63,24 @@ function DollarEquivalent({ ethAmount }: { ethAmount: string }) {
         } else {
           setUsd(null);
         }
+        setGettingAmount(false);
       })
-      .catch(() => setUsd(null));
+      .catch(() => {
+        setUsd(null);
+        setGettingAmount(false);
+      });
   }, [ethAmount]);
 
-  if (!usd) return null;
+  if (!ethAmount || isNaN(Number(ethAmount)) || Number(ethAmount) === 0) return null;
   return (
     <div className="text-xs mt-1 text-green-500">
-      ≈ ${usd} USD
+      {gettingAmount ? (
+        <div className="p-2 w-3 rounded-full animate-spin border-r-2 border-green-500 "></div>
+      ) : usd ? (
+        <div>
+          ≈ ${usd} USD
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -76,6 +90,7 @@ export default function SupportPage() {
     // 
     { toast } = useToast(),
     [amount, setAmount] = useState(""),
+    [gettingAmount, setGettingAmount] = useState<boolean>(),
     { isConnected, address } = useAccount(),
     { data, sendTransaction, status } = useSendTransaction(),
     isSending = status === "pending",
@@ -194,7 +209,13 @@ export default function SupportPage() {
                       <button onClick={() => {
                         fillAmount(1)
                       }}>Balance</button>
-                      <span className="text-primary"> {Number(userBalance).toFixed(5)} ETH</span>
+                      {
+                        userBalance ?
+                          <span className="text-primary"> {Number(userBalance).toFixed(5)} ETH</span>
+                          : <div className="p-2 rounded-full border-r-2 border-primary animate-spin">
+
+                          </div>
+                      }
                     </label>
                   </div>
                   <Input
