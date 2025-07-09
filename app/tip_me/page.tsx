@@ -1,11 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   useAccount,
+  useBalance,
   useSendTransaction,
   useWaitForTransactionReceipt,
 } from "wagmi";
+
+
+
 import { parseEther } from "viem";
 import { ConnectButton } from "@rainbow-me/rainbowkit";
 import {
@@ -24,18 +28,63 @@ import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import confetti from "canvas-confetti";
 
+const percentageOptions = [
+  { label: "25%", value: 0.25 },
+  { label: "50%", value: 0.5 },
+  { label: "70%", value: 0.7 },
+  { label: "80%", value: 0.8 },
+  { label: "90%", value: 0.9 },
+  { label: "100%", value: 1 },
+  {
+    label: "clear",
+    value: 0,
+  }
+];
+
+function DollarEquivalent({ ethAmount }: { ethAmount: string }) {
+  const [usd, setUsd] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!ethAmount || isNaN(Number(ethAmount)) || Number(ethAmount) === 0) {
+      setUsd(null);
+      return;
+    }
+    // Fetch ETH price from CoinGecko
+    fetch("https://api.coingecko.com/api/v3/simple/price?ids=ethereum&vs_currencies=usd")
+      .then((res) => res.json())
+      .then((data) => {
+        const ethPrice = data?.ethereum?.usd;
+        if (ethPrice && !isNaN(Number(ethPrice))) {
+          setUsd((Number(ethAmount) * ethPrice).toFixed(2));
+        } else {
+          setUsd(null);
+        }
+      })
+      .catch(() => setUsd(null));
+  }, [ethAmount]);
+
+  if (!usd) return null;
+  return (
+    <div className="text-xs mt-1 text-green-500">
+      ≈ ${usd} USD
+    </div>
+  );
+}
+
 export default function SupportPage() {
-  const { toast } = useToast();
-  const [amount, setAmount] = useState("");
-  const { isConnected, address } = useAccount();
-
-  const { data, sendTransaction, status } = useSendTransaction();
-  const isSending = status === "pending";
-
-  const { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
-    hash: data,
-  });
-
+  const
+    // 
+    { toast } = useToast(),
+    [amount, setAmount] = useState(""),
+    { isConnected, address } = useAccount(),
+    { data, sendTransaction, status } = useSendTransaction(),
+    isSending = status === "pending",
+    { isLoading: isConfirming, isSuccess } = useWaitForTransactionReceipt({
+      hash: data,
+    }),
+    userBalance = useBalance({
+      address: address,
+    }).data?.formatted;
   // Handle success effect
   React.useEffect(() => {
     if (isSuccess) {
@@ -54,24 +103,29 @@ export default function SupportPage() {
     }
   }, [isSuccess, toast]);
 
-  const handleSendTip = () => {
-    if (!amount) return;
+  const
+    // 
+    handleSendTip = () => {
+      if (!amount) return;
 
-    try {
-      sendTransaction({
-        to: "0x8a371e00cd51E2BE005B86EF73C5Ee9Ef6d23FeB",
-        value: parseEther(amount),
-      });
-    } catch (error) {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Failed to send transaction",
-      });
+      try {
+        sendTransaction({
+          to: "0x8a371e00cd51E2BE005B86EF73C5Ee9Ef6d23FeB",
+          value: parseEther(amount),
+        });
+      } catch (error) {
+        toast({
+          variant: "destructive",
+          title: "Error",
+          description: "Failed to send transaction",
+        });
+      }
+    },
+    fillAmount = (percentage: number) => {
+      setAmount(String(Number(userBalance) * percentage))
     }
-  };
-
-  const isLoading = isSending || isConfirming;
+    ,
+    isLoading = isSending || isConfirming;
 
   return (
     <div className="container mx-auto px-4 py-16 max-w-3xl">
@@ -104,16 +158,16 @@ export default function SupportPage() {
                 <QrCode className="h-32 w-32 text-black" />
               </div>
               <div className="flex-1 space-y-4">
-                <div>
+                {/* <div>
                   <p className="text-sm font-medium mb-1">Wallet Address:</p>
                   <p className="text-xs md:text-sm bg-muted p-2 rounded-md break-all">
                     0x8a371e00cd51E2BE005B86EF73C5Ee9Ef6d23FeB
                   </p>
-                </div>
-                <div>
+                </div> */}
+                <div className="*:text-2xl">
                   <p className="text-sm font-medium mb-2">Accepted Tokens:</p>
                   <div className="flex flex-wrap gap-2">
-                    <Badge variant="outline">ETH</Badge>
+                    <Badge variant="outline" className="text-xl">ETH</Badge>
                     {/* <Badge variant="outline">USDC</Badge>
                     <Badge variant="outline">USDT</Badge>
                     <Badge variant="outline">DAI</Badge> */}
@@ -123,15 +177,26 @@ export default function SupportPage() {
             </div>
 
             <div className="flex justify-center mb-4">
-              <ConnectButton />
+              <ConnectButton showBalance={{
+                smallScreen: false,
+                largeScreen: false
+              }} />
             </div>
 
             {isConnected && (
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <label htmlFor="amount" className="text-sm font-medium">
-                    Amount (ETH)
-                  </label>
+                  <div className="flex justify-between items-center">
+                    <label htmlFor="amount" className="text-sm font-medium">
+                      Amount (ETH)
+                    </label>
+                    <label htmlFor="amount" className="text-sm flex flex-col justify-end items-end font-medium">
+                      <button onClick={() => {
+                        fillAmount(1)
+                      }}>Balance</button>
+                      <span className="text-primary"> {Number(userBalance).toFixed(5)} ETH</span>
+                    </label>
+                  </div>
                   <Input
                     id="amount"
                     type="number"
@@ -140,6 +205,21 @@ export default function SupportPage() {
                     onChange={(e) => setAmount(e.target.value)}
                     disabled={isLoading}
                   />
+                  {/* Dollar equivalent display */}
+                  <DollarEquivalent ethAmount={amount} />
+                  <div>
+                    {percentageOptions.map((option) => (
+                      <Button
+                        key={option.value}
+                        variant={amount && Number(userBalance) > 0 && Number(amount) === Number(userBalance) * option.value ? "default" : "outline"}
+                        size="sm"
+                        className="mr-2 mb-2"
+                        onClick={() => fillAmount(option.value)}
+                      >
+                        {option.label}
+                      </Button>
+                    ))}
+                  </div>
                 </div>
 
                 <Button

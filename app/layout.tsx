@@ -13,8 +13,10 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "MaziOfWeb3 | FullStack W3B, W2B Developer",
   description: "Portfolio of Somtochukwu - FullStack W3B, W2B Developer",
-  
+
 };
+
+import { Analytics } from "@vercel/analytics/next"
 
 export default function RootLayout({
   children,
@@ -34,6 +36,7 @@ export default function RootLayout({
             <Toaster />
           </ThemeProvider>
         </Providers>
+        <Analytics />
       </body>
     </html>
   );
