@@ -6,7 +6,7 @@ require("dotenv").config();
 export async function POST(req: NextRequest) {
   const body = await req.json();
   const { amount, walletAddress } = body;
-  console.log({ amount, walletAddress });
+  console.table({ amount, walletAddress });
 
   if (!amount || !walletAddress) {
     return NextResponse.json({ message: "Missing fields" }, { status: 400 });

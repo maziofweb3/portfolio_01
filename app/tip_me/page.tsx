@@ -4,6 +4,8 @@ import React, { useEffect, useState } from "react";
 import {
   useAccount,
   useBalance,
+  useChainId,
+  useConfig,
   useSendTransaction,
   useWaitForTransactionReceipt,
 } from "wagmi";
@@ -27,6 +29,11 @@ import { useToast } from "@/components/ui/use-toast";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
 import confetti from "canvas-confetti";
+import {
+  Dialog,
+  DialogContent,
+  DialogClose
+} from "@/components/ui/dialog";
 
 const percentageOptions = [
   { label: "25%", value: 0.25 },
@@ -88,6 +95,12 @@ function DollarEquivalent({ ethAmount }: { ethAmount: string }) {
 export default function SupportPage() {
   const
     // 
+    chainId = useChainId(),
+    // { writeContractAsync } = useWriteContract(),
+    { chains } = useConfig(),
+    currentChain = chains.find((c) => c.id === chainId),
+
+    // 
     { toast } = useToast(),
     [amount, setAmount] = useState(""),
     [gettingAmount, setGettingAmount] = useState<boolean>(),
@@ -100,6 +113,10 @@ export default function SupportPage() {
     userBalance = useBalance({
       address: address,
     }).data?.formatted;
+
+  // Modal state for receipt
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+
   // Handle success effect
   React.useEffect(() => {
     if (isSuccess) {
@@ -107,8 +124,7 @@ export default function SupportPage() {
         title: "Transaction successful!",
         description: "Thank you for your support!",
       });
-      setAmount("");
-
+      setShowReceiptModal(true);
       // Trigger confetti effect
       confetti({
         particleCount: 100,
@@ -277,9 +293,12 @@ export default function SupportPage() {
                     "Send Tip"
                   )}
                 </Button>
-                {isSuccess && (
-                  <div className="max-w-[400px] mx-auto my-10 p-6 bg-zinc-900 rounded-xl shadow-lg font-sans text-zinc-100">
-                    <div className="text-center mb-6">
+                <Dialog open={showReceiptModal} onOpenChange={(open) => {
+                  setShowReceiptModal(open);
+                  if (!open) setAmount("");
+                }}>
+                  <DialogContent className="max-w-[400px] mx-auto p-0 bg-zinc-900 rounded-xl shadow-lg font-sans text-zinc-100">
+                    <div className="text-center mb-6 mt-6">
                       <img
                         src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=029"
                         alt="Ethereum"
@@ -310,29 +329,30 @@ export default function SupportPage() {
                         {address}
                       </code>
                     </div>
-                    <div className="text-center mt-6">
+                    <div className="text-center mt-6 mb-4">
                       <span className="text-sm text-zinc-400">
                         Thank you for using our Web3 service.
                       </span>
                     </div>
-                  </div>
-                )}
+                    {data && (
+                      <div className="text-center mb-4">
+                        <a
+                          href={`${currentChain?.blockExplorers?.default.url}/tx/${data}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center text-primary hover:underline justify-center"
+                        >
+                          View transaction on Etherscan
+                          <ExternalLink className="ml-1 h-4 w-4" />
+                        </a>
+                      </div>
+                    )}
+                  </DialogContent>
+                </Dialog>
               </div>
             )}
           </CardContent>
-          {data && (
-            <CardFooter>
-              <a
-                href={`https://etherscan.io/tx/${data}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center text-primary hover:underline w-full justify-center"
-              >
-                View transaction on Etherscan
-                <ExternalLink className="ml-1 h-4 w-4" />
-              </a>
-            </CardFooter>
-          )}
+
         </Card>
       </motion.div>
     </div>
