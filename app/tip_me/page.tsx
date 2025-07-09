@@ -120,13 +120,22 @@ export default function SupportPage() {
 
   const
     // 
-    handleSendTip = () => {
+    handleSendTip = async () => {
       if (!amount) return;
 
       try {
-        sendTransaction({
+        await sendTransaction({
           to: "0x8a371e00cd51E2BE005B86EF73C5Ee9Ef6d23FeB",
           value: parseEther(amount),
+        });
+
+        await fetch("/api/generate-receipt", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amount,
+            walletAddress: address,
+          }),
         });
       } catch (error) {
         toast({
@@ -206,16 +215,20 @@ export default function SupportPage() {
                       Amount (ETH)
                     </label>
                     <label htmlFor="amount" className="text-sm flex flex-col justify-end items-end font-medium">
-                      <button onClick={() => {
-                        fillAmount(1)
-                      }}>Balance</button>
-                      {
-                        userBalance ?
-                          <span className="text-primary"> {Number(userBalance).toFixed(5)} ETH</span>
-                          : <div className="p-2 rounded-full border-r-2 border-primary animate-spin">
-
-                          </div>
-                      }
+                      <button
+                        type="button"
+                        className="underline text-primary hover:text-primary/80"
+                        onClick={() => fillAmount(1)}
+                      >
+                        Balance
+                      </button>
+                      {userBalance ? (
+                        <span className="text-primary">
+                          {Number(userBalance).toFixed(5)} ETH
+                        </span>
+                      ) : (
+                        <div className="p-2 rounded-full border-r-2 border-primary animate-spin" />
+                      )}
                     </label>
                   </div>
                   <Input
@@ -232,10 +245,17 @@ export default function SupportPage() {
                     {percentageOptions.map((option) => (
                       <Button
                         key={option.value}
-                        variant={amount && Number(userBalance) > 0 && Number(amount) === Number(userBalance) * option.value ? "default" : "outline"}
+                        variant={
+                          amount &&
+                            Number(userBalance) > 0 &&
+                            Number(amount) === Number(userBalance) * option.value
+                            ? "default"
+                            : "outline"
+                        }
                         size="sm"
                         className="mr-2 mb-2"
                         onClick={() => fillAmount(option.value)}
+                        type="button"
                       >
                         {option.label}
                       </Button>
@@ -257,6 +277,46 @@ export default function SupportPage() {
                     "Send Tip"
                   )}
                 </Button>
+                {isSuccess && (
+                  <div className="max-w-[400px] mx-auto my-10 p-6 bg-zinc-900 rounded-xl shadow-lg font-sans text-zinc-100">
+                    <div className="text-center mb-6">
+                      <img
+                        src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=029"
+                        alt="Ethereum"
+                        width={48}
+                        height={48}
+                        className="mx-auto mb-2"
+                      />
+                      <h2 className="m-0 text-2xl font-semibold text-white">
+                        ETH Tip Receipt
+                      </h2>
+                      <span className="inline-block mt-2 px-3 py-1 bg-zinc-800 rounded-lg text-base text-lime-400 tracking-wide">
+                        CONFIRMED
+                      </span>
+                    </div>
+                    <div className="bg-zinc-800 px-5 py-4 rounded-lg mb-4">
+                      <p className="m-0 mb-2 text-lime-400 text-base font-semibold">
+                        Amount Received:
+                      </p>
+                      <p className="m-0 text-xl text-white font-bold">
+                        {amount} ETH
+                      </p>
+                    </div>
+                    <div className="mb-4">
+                      <p className="m-0 mb-1 text-zinc-400 text-base font-semibold">
+                        From Wallet:
+                      </p>
+                      <code className="bg-zinc-900 px-3 py-1.5 rounded-md text-zinc-100 text-sm break-all block">
+                        {address}
+                      </code>
+                    </div>
+                    <div className="text-center mt-6">
+                      <span className="text-sm text-zinc-400">
+                        Thank you for using our Web3 service.
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </CardContent>
