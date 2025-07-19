@@ -12,6 +12,16 @@ interface UseCustomCursorOptions {
   offset?: { x: number; y: number };
 }
 
+interface ExplosionParticle {
+  id: number;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  maxLife: number;
+}
+
 export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
   const { hideDefaultCursor = true, offset = { x: 0, y: 0 } } = options;
   const [position, setPosition] = useState<CursorPosition>({ x: 0, y: 0 });
@@ -19,6 +29,7 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
   const [isClicking, setIsClicking] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [rotation, setRotation] = useState(-30);
+  const [explosionParticles, setExplosionParticles] = useState<ExplosionParticle[]>([]);
   
   const lastPositionRef = useRef<CursorPosition>({ x: 0, y: 0 });
   const velocityRef = useRef({ x: 0, y: 0 });
@@ -26,6 +37,66 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
   const returnTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const lastUpdateTimeRef = useRef<number>(Date.now());
   const isMovingRef = useRef(false);
+  const particleIdRef = useRef(0);
+
+  // Create explosion particles
+  const createExplosion = useCallback((x: number, y: number) => {
+    const particles: ExplosionParticle[] = [];
+    const particleCount = 12; // Increased for better effect
+    
+    for (let i = 0; i < particleCount; i++) {
+      const angle = (i / particleCount) * Math.PI * 2;
+      const speed = 3 + Math.random() * 4; // Increased speed
+      const life = 40 + Math.random() * 20; // Longer life
+      
+      particles.push({
+        id: particleIdRef.current++,
+        x: position.x + offset.x + 16, // Use cursor position instead of click position
+        y: position.y + offset.y + 16,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        life,
+        maxLife: life
+      });
+    }
+    
+    setExplosionParticles(prev => [...prev, ...particles]);
+  }, [position, offset]);
+
+  // Update particles animation - Fixed to run continuously
+  useEffect(() => {
+    if (explosionParticles.length === 0) return;
+    
+    let animationId: number;
+    
+    const animateParticles = () => {
+      setExplosionParticles(prev => {
+        const updated = prev.map(particle => ({
+          ...particle,
+          x: particle.x + particle.vx,
+          y: particle.y + particle.vy,
+          vx: particle.vx * 0.96, // Slightly more friction
+          vy: particle.vy * 0.96,
+          life: particle.life - 1
+        })).filter(particle => particle.life > 0);
+        
+        // Continue animation if particles exist
+        if (updated.length > 0) {
+          animationId = requestAnimationFrame(animateParticles);
+        }
+        
+        return updated;
+      });
+    };
+    
+    animationId = requestAnimationFrame(animateParticles);
+    
+    return () => {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+    };
+  }, [explosionParticles.length > 0]); // Trigger when particles are added
 
   // Smooth rotation update for better direction pointing
   const updateRotation = useCallback((deltaX: number, deltaY: number) => {
@@ -129,13 +200,19 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
 
     const handleMouseEnter = () => setIsVisible(true);
     const handleMouseLeave = () => setIsVisible(false);
-    const handleMouseDown = () => setIsClicking(true);
+    
+    const handleMouseDown = (e: MouseEvent) => {
+      setIsClicking(true);
+      // Create explosion at cursor position
+      createExplosion(e.clientX, e.clientY);
+    };
+    
     const handleMouseUp = () => setIsClicking(false);
 
     const handleMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       const isInteractive = target.matches(
-        'a, button, [role="button"], input, textarea, select, [tabindex]'
+        'a, button, [role="button"], input, textarea, select, [tabindex], [onclick]'
       );
       setIsHovering(isInteractive);
     };
@@ -148,9 +225,20 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
     document.addEventListener("mouseup", handleMouseUp);
     document.addEventListener("mouseover", handleMouseOver);
 
-    // Hide default cursor
+    // Hide default cursor globally
     if (hideDefaultCursor) {
-      document.body.style.cursor = "none";
+      // Create and inject global CSS to hide cursor everywhere
+      const style = document.createElement('style');
+      style.id = 'custom-cursor-hide';
+      style.textContent = `
+        *, *::before, *::after {
+          cursor: none !important;
+        }
+        html, body {
+          cursor: none !important;
+        }
+      `;
+      document.head.appendChild(style);
     }
 
     return () => {
@@ -169,11 +257,15 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
         clearTimeout(returnTimeoutRef.current);
       }
 
+      // Remove global cursor hiding
       if (hideDefaultCursor) {
-        document.body.style.cursor = "auto";
+        const style = document.getElementById('custom-cursor-hide');
+        if (style) {
+          style.remove();
+        }
       }
     };
-  }, [hideDefaultCursor, offset.x, offset.y, updateRotation, returnToOriginal]);
+  }, [hideDefaultCursor, offset.x, offset.y, updateRotation, returnToOriginal, createExplosion]);
 
   return {
     position,
@@ -181,5 +273,6 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
     isClicking,
     isHovering,
     rotation,
+    explosionParticles,
   };
 };
