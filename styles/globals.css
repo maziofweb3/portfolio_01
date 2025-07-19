@@ -48,6 +48,7 @@ body {
     --sidebar-border: 220 13% 91%;
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
+
   .dark {
     --background: 0 0% 3.9%;
     --foreground: 0 0% 98%;
@@ -88,7 +89,40 @@ body {
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+}
+
+/* Custom cursor styles */
+.cursor-none {
+  cursor: none !important;
+}
+
+.cursor-hover {
+  cursor: none !important;
+}
+
+/* Smooth transitions for interactive elements */
+a,
+button,
+[role="button"],
+input,
+textarea,
+select {
+  transition: transform 0.2s ease;
+}
+
+/* Hide cursor on touch devices */
+@media (hover: none) and (pointer: coarse) {
+  .custom-cursor {
+    display: none !important;
+  }
+}
+
+/* Ensure cursor is above everything */
+.custom-cursor {
+  z-index: 9999;
+  mix-blend-mode: difference;
 }
