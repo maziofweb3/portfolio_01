@@ -75,13 +75,13 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
         speed = 0;
         distance = 0;
       } else {
-        // Edge fragments move outward from center - increased speed by 15%
+        // Edge fragments move outward from center - adjusted for 0.3s duration
         angle = (i / 3) * Math.PI * 2 + (currentRotation * Math.PI / 180) + Math.random() * 0.2;
-        speed = (1.5 + Math.random() * 1) * 0.805; // Was 0.7 (30% slower), now 0.805 (15% faster than 0.7)
+        speed = 3.5 + Math.random() * 1.5; // Increased speed for shorter duration
         distance = 40 + Math.random() * 20;
       }
       
-      const life = 204; // Reduced from 234 to make it 15% faster (234 / 1.15 ≈ 204)
+      const life = 18; // 0.3 seconds at 60fps = 18 frames
       
       const fragment: DisintegrationFragment = {
         id: fragmentIdRef.current++,
@@ -94,7 +94,7 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
         life,
         maxLife: life,
         rotation: currentRotation + (Math.random() - 0.5) * 30,
-        rotationSpeed: (Math.random() - 0.5) * 2 * 0.805, // Increased by 15% from 0.7
+        rotationSpeed: (Math.random() - 0.5) * 8, // Increased rotation speed for shorter duration
         phase: 'disintegrating',
         fragmentType: type,
         scale: type === 'centerDot' ? 0.3 : 0.8
@@ -118,21 +118,21 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
           const lifeRatio = fragment.life / fragment.maxLife;
           let newFragment = { ...fragment };
           
-          // Phase transition at 50% life remaining for smoother effect
+          // Phase transition at 50% life remaining (9 frames)
           if (lifeRatio > 0.5 && fragment.phase === 'disintegrating') {
-            // Disintegrating phase - fragments move outward with increased speed
+            // Disintegrating phase - fragments move outward quickly
             if (fragment.fragmentType !== 'centerDot') {
               newFragment.x += fragment.vx;
               newFragment.y += fragment.vy;
-              newFragment.vx *= 0.968; // Faster deceleration (was 0.972, now 15% faster)
-              newFragment.vy *= 0.968;
+              newFragment.vx *= 0.85; // Faster deceleration for shorter duration
+              newFragment.vy *= 0.85;
             }
             newFragment.rotation += fragment.rotationSpeed;
-            newFragment.rotationSpeed *= 0.984; // Faster rotation slowdown (was 0.986, now 15% faster)
+            newFragment.rotationSpeed *= 0.9; // Faster rotation slowdown
             
             // Scale effect for edge fragments
             if (fragment.fragmentType !== 'centerDot') {
-              newFragment.scale = 0.8 + (1 - lifeRatio) * 0.3;
+              newFragment.scale = 0.8 + (1 - lifeRatio) * 0.4;
             }
           } else if (lifeRatio <= 0.5 && fragment.phase === 'disintegrating') {
             // Switch to reassembling phase
@@ -140,29 +140,29 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
           }
           
           if (fragment.phase === 'reassembling') {
-            // Reassembling phase - fragments return to center faster
-            const returnSpeed = 0.0644; // Faster return speed (was 0.056, now 15% faster)
+            // Reassembling phase - fragments return to center quickly
+            const returnSpeed = 0.25; // Much faster return speed for 0.3s total duration
             const dx = fragment.targetX - fragment.x;
             const dy = fragment.targetY - fragment.y;
             
             newFragment.x += dx * returnSpeed;
             newFragment.y += dy * returnSpeed;
             
-            // Gradually return rotation to original
+            // Quickly return rotation to original
             const targetRotation = -30;
             const rotDiff = targetRotation - fragment.rotation;
             let adjustedRotDiff = rotDiff;
             if (adjustedRotDiff > 180) adjustedRotDiff -= 360;
             if (adjustedRotDiff < -180) adjustedRotDiff += 360;
             
-            newFragment.rotation += adjustedRotDiff * 0.0483; // Faster rotation return (was 0.042, now 15% faster)
+            newFragment.rotation += adjustedRotDiff * 0.3; // Much faster rotation return
             
-            // Scale back to normal
+            // Scale back to normal quickly
             const reassembleRatio = (0.5 - lifeRatio) / 0.5;
             if (fragment.fragmentType === 'centerDot') {
               newFragment.scale = 0.3 + reassembleRatio * 0.4;
             } else {
-              newFragment.scale = Math.max(0.8, 1.1 - reassembleRatio * 0.3);
+              newFragment.scale = Math.max(0.8, 1.2 - reassembleRatio * 0.4);
             }
           }
           
