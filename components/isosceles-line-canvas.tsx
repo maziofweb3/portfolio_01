@@ -28,48 +28,48 @@ export const IsoscelesLineCanvas: React.FC<IsoscelesLineCanvasProps> = ({
     const getInnerTriangleVertices = () => {
         const centerX = size / 2
         const centerY = size / 2
-        
+
         // Original vertices
         const originalVertices = [
             { x: size / 2, y: (size - triangleHeight) / 2 }, // Top vertex
             { x: size / 2 - triangleWidth / 2, y: (size + triangleHeight) / 2 }, // Bottom left
             { x: size / 2 + triangleWidth / 2, y: (size + triangleHeight) / 2 }, // Bottom right
         ]
-        
+
         // Calculate inward normals and move vertices inward by padding
         const innerVertices = []
-        
+
         for (let i = 0; i < originalVertices.length; i++) {
             const current = originalVertices[i]
             const prev = originalVertices[(i - 1 + originalVertices.length) % originalVertices.length]
             const next = originalVertices[(i + 1) % originalVertices.length]
-            
+
             // Calculate edge vectors
             const edge1 = { x: current.x - prev.x, y: current.y - prev.y }
             const edge2 = { x: next.x - current.x, y: next.y - current.y }
-            
+
             // Calculate normals (perpendicular inward)
             const normal1 = { x: edge1.y, y: -edge1.x }
             const normal2 = { x: -edge2.y, y: edge2.x }
-            
+
             // Normalize
             const len1 = Math.sqrt(normal1.x * normal1.x + normal1.y * normal1.y)
             const len2 = Math.sqrt(normal2.x * normal2.x + normal2.y * normal2.y)
             normal1.x /= len1; normal1.y /= len1
             normal2.x /= len2; normal2.y /= len2
-            
+
             // Average normal
             const avgNormal = { x: (normal1.x + normal2.x) / 2, y: (normal1.y + normal2.y) / 2 }
             const avgLen = Math.sqrt(avgNormal.x * avgNormal.x + avgNormal.y * avgNormal.y)
             avgNormal.x /= avgLen; avgNormal.y /= avgLen
-            
+
             // Move vertex inward
             innerVertices.push({
                 x: current.x + avgNormal.x * padding,
                 y: current.y + avgNormal.y * padding
             })
         }
-        
+
         return innerVertices
     }
 
@@ -138,15 +138,15 @@ export const IsoscelesLineCanvas: React.FC<IsoscelesLineCanvasProps> = ({
     }
 
     // Check if point is inside triangle
-    const isPointInsideTriangle = (point: {x: number, y: number}) => {
+    const isPointInsideTriangle = (point: { x: number, y: number }) => {
         const { x, y } = point
         const [v0, v1, v2] = innerVertices
-        
+
         const denom = (v1.y - v2.y) * (v0.x - v2.x) + (v2.x - v1.x) * (v0.y - v2.y)
         const a = ((v1.y - v2.y) * (x - v2.x) + (v2.x - v1.x) * (y - v2.y)) / denom
         const b = ((v2.y - v0.y) * (x - v2.x) + (v0.x - v2.x) * (y - v2.y)) / denom
         const c = 1 - a - b
-        
+
         return a >= 0 && b >= 0 && c >= 0
     }
 
@@ -156,7 +156,7 @@ export const IsoscelesLineCanvas: React.FC<IsoscelesLineCanvasProps> = ({
 
         const now = Date.now()
         const timeSinceMove = now - lastMouseMoveRef.current
-        
+
         // Smooth opacity transition
         if (isMoving && timeSinceMove <= 100) {
             setOpacity(prev => Math.min(1, prev + 0.1))
@@ -171,18 +171,18 @@ export const IsoscelesLineCanvas: React.FC<IsoscelesLineCanvasProps> = ({
         // Get current position on inner perimeter
         const centerPoint = getPointOnInnerPerimeter(lineProgressRef.current)
         const direction = getDirectionAtInnerPoint(lineProgressRef.current)
-        
+
         // Calculate line endpoints, ensuring they stay inside the triangle
         const halfLength = lineLength / 2
         let startX = centerPoint.x - direction.x * halfLength
         let startY = centerPoint.y - direction.y * halfLength
         let endX = centerPoint.x + direction.x * halfLength
         let endY = centerPoint.y + direction.y * halfLength
-        
+
         // Ensure line endpoints are inside triangle
         const startPoint = { x: startX, y: startY }
         const endPoint = { x: endX, y: endY }
-        
+
         if (!isPointInsideTriangle(startPoint) || !isPointInsideTriangle(endPoint)) {
             // Reduce line length if endpoints go outside
             const reducedLength = halfLength * 0.7
@@ -198,7 +198,7 @@ export const IsoscelesLineCanvas: React.FC<IsoscelesLineCanvasProps> = ({
         ctx.lineCap = 'round'
         ctx.shadowColor = `rgba(255, 255, 255, ${opacity * 0.4})`
         ctx.shadowBlur = 3
-        
+
         ctx.beginPath()
         ctx.moveTo(startX, startY)
         ctx.lineTo(endX, endY)

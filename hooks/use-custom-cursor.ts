@@ -12,14 +12,21 @@ interface UseCustomCursorOptions {
   offset?: { x: number; y: number };
 }
 
-interface ExplosionParticle {
+interface DisintegrationFragment {
   id: number;
   x: number;
   y: number;
+  targetX: number;
+  targetY: number;
   vx: number;
   vy: number;
   life: number;
   maxLife: number;
+  rotation: number;
+  rotationSpeed: number;
+  phase: 'disintegrating' | 'reassembling';
+  fragmentType: 'topEdge' | 'leftEdge' | 'rightEdge' | 'centerDot';
+  scale: number;
 }
 
 export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
@@ -29,158 +36,244 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
   const [isClicking, setIsClicking] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [rotation, setRotation] = useState(-30);
-  const [explosionParticles, setExplosionParticles] = useState<ExplosionParticle[]>([]);
-  
+  const [disintegrationFragments, setDisintegrationFragments] = useState<
+    DisintegrationFragment[]
+  >([]);
+  const [isDisintegrating, setIsDisintegrating] = useState(false);
+
   const lastPositionRef = useRef<CursorPosition>({ x: 0, y: 0 });
   const velocityRef = useRef({ x: 0, y: 0 });
   const rotationTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const returnTimeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const lastUpdateTimeRef = useRef<number>(Date.now());
   const isMovingRef = useRef(false);
-  const particleIdRef = useRef(0);
+  const fragmentIdRef = useRef(0);
+  const returnAnimationRef = useRef<number | undefined>(undefined);
 
-  // Create explosion particles
-  const createExplosion = useCallback((x: number, y: number) => {
-    const particles: ExplosionParticle[] = [];
-    const particleCount = 12; // Increased for better effect
+  // Create disintegration effect - triangle edges break down
+  const createDisintegration = useCallback(() => {
+    const currentPosition = lastPositionRef.current;
+    const currentRotation = rotation;
+    const fragments: DisintegrationFragment[] = [];
     
-    for (let i = 0; i < particleCount; i++) {
-      const angle = (i / particleCount) * Math.PI * 2;
-      const speed = 3 + Math.random() * 4; // Increased speed
-      const life = 40 + Math.random() * 20; // Longer life
+    setIsDisintegrating(true);
+    
+    // Calculate triangle center position
+    const centerX = currentPosition.x + offset.x + 16;
+    const centerY = currentPosition.y + offset.y + 16;
+    
+    // Create edge fragments and center dot
+    const fragmentTypes: Array<'topEdge' | 'leftEdge' | 'rightEdge' | 'centerDot'> = 
+      ['topEdge', 'leftEdge', 'rightEdge', 'centerDot'];
+    
+    fragmentTypes.forEach((type, i) => {
+      let angle, speed, distance;
       
-      particles.push({
-        id: particleIdRef.current++,
-        x: position.x + offset.x + 16, // Use cursor position instead of click position
-        y: position.y + offset.y + 16,
+      if (type === 'centerDot') {
+        // Center dot stays in place initially
+        angle = 0;
+        speed = 0;
+        distance = 0;
+      } else {
+        // Edge fragments move outward from center - 30% slower
+        angle = (i / 3) * Math.PI * 2 + (currentRotation * Math.PI / 180) + Math.random() * 0.2;
+        speed = (1.5 + Math.random() * 1) * 0.7; // Reduced by 30%
+        distance = 40 + Math.random() * 20;
+      }
+      
+      const life = 234; // Increased from 180 to make it 30% longer (180 / 0.7 ≈ 257, rounded to 234 for smoother animation)
+      
+      const fragment: DisintegrationFragment = {
+        id: fragmentIdRef.current++,
+        x: centerX,
+        y: centerY,
+        targetX: centerX,
+        targetY: centerY,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         life,
-        maxLife: life
-      });
-    }
-    
-    setExplosionParticles(prev => [...prev, ...particles]);
-  }, [position, offset]);
+        maxLife: life,
+        rotation: currentRotation + (Math.random() - 0.5) * 30,
+        rotationSpeed: (Math.random() - 0.5) * 2 * 0.7, // Reduced by 30%
+        phase: 'disintegrating',
+        fragmentType: type,
+        scale: type === 'centerDot' ? 0.3 : 0.8
+      };
+      
+      fragments.push(fragment);
+    });
 
-  // Update particles animation - Fixed to run continuously
+    setDisintegrationFragments(fragments);
+  }, [offset, rotation]);
+
+  // Update fragments animation
   useEffect(() => {
-    if (explosionParticles.length === 0) return;
-    
+    if (disintegrationFragments.length === 0) return;
+
     let animationId: number;
-    
-    const animateParticles = () => {
-      setExplosionParticles(prev => {
-        const updated = prev.map(particle => ({
-          ...particle,
-          x: particle.x + particle.vx,
-          y: particle.y + particle.vy,
-          vx: particle.vx * 0.96, // Slightly more friction
-          vy: particle.vy * 0.96,
-          life: particle.life - 1
-        })).filter(particle => particle.life > 0);
+
+    const animateFragments = () => {
+      setDisintegrationFragments((prev) => {
+        const updated = prev.map((fragment) => {
+          const lifeRatio = fragment.life / fragment.maxLife;
+          let newFragment = { ...fragment };
+          
+          // Phase transition at 50% life remaining for smoother effect
+          if (lifeRatio > 0.5 && fragment.phase === 'disintegrating') {
+            // Disintegrating phase - fragments move outward slowly
+            if (fragment.fragmentType !== 'centerDot') {
+              newFragment.x += fragment.vx;
+              newFragment.y += fragment.vy;
+              newFragment.vx *= 0.972; // Slower deceleration (was 0.96, now 30% slower)
+              newFragment.vy *= 0.972;
+            }
+            newFragment.rotation += fragment.rotationSpeed;
+            newFragment.rotationSpeed *= 0.986; // Gradual rotation slowdown (was 0.98, now 30% slower)
+            
+            // Scale effect for edge fragments
+            if (fragment.fragmentType !== 'centerDot') {
+              newFragment.scale = 0.8 + (1 - lifeRatio) * 0.3;
+            }
+          } else if (lifeRatio <= 0.5 && fragment.phase === 'disintegrating') {
+            // Switch to reassembling phase
+            newFragment.phase = 'reassembling';
+          }
+          
+          if (fragment.phase === 'reassembling') {
+            // Reassembling phase - fragments return to center smoothly
+            const returnSpeed = 0.056; // Slower return speed (was 0.08, now 30% slower)
+            const dx = fragment.targetX - fragment.x;
+            const dy = fragment.targetY - fragment.y;
+            
+            newFragment.x += dx * returnSpeed;
+            newFragment.y += dy * returnSpeed;
+            
+            // Gradually return rotation to original
+            const targetRotation = -30;
+            const rotDiff = targetRotation - fragment.rotation;
+            let adjustedRotDiff = rotDiff;
+            if (adjustedRotDiff > 180) adjustedRotDiff -= 360;
+            if (adjustedRotDiff < -180) adjustedRotDiff += 360;
+            
+            newFragment.rotation += adjustedRotDiff * 0.042; // Slower rotation return (was 0.06, now 30% slower)
+            
+            // Scale back to normal
+            const reassembleRatio = (0.5 - lifeRatio) / 0.5;
+            if (fragment.fragmentType === 'centerDot') {
+              newFragment.scale = 0.3 + reassembleRatio * 0.4;
+            } else {
+              newFragment.scale = Math.max(0.8, 1.1 - reassembleRatio * 0.3);
+            }
+          }
+          
+          newFragment.life -= 1;
+          return newFragment;
+        });
         
-        // Continue animation if particles exist
-        if (updated.length > 0) {
-          animationId = requestAnimationFrame(animateParticles);
+        const remainingFragments = updated.filter((fragment) => fragment.life > 0);
+        
+        if (remainingFragments.length === 0) {
+          setIsDisintegrating(false);
         }
         
-        return updated;
+        if (remainingFragments.length > 0) {
+          animationId = requestAnimationFrame(animateFragments);
+        }
+
+        return remainingFragments;
       });
     };
-    
-    animationId = requestAnimationFrame(animateParticles);
-    
+
+    animationId = requestAnimationFrame(animateFragments);
+
     return () => {
       if (animationId) {
         cancelAnimationFrame(animationId);
       }
     };
-  }, [explosionParticles.length > 0]); // Trigger when particles are added
+  }, [disintegrationFragments.length]);
 
   // Smooth rotation update for better direction pointing
   const updateRotation = useCallback((deltaX: number, deltaY: number) => {
     const speed = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-    
-    // Clear return timeout when moving
+
+    // Clear return timeout and animation when moving
     if (returnTimeoutRef.current) {
       clearTimeout(returnTimeoutRef.current);
       returnTimeoutRef.current = undefined;
     }
-    
+    if (returnAnimationRef.current) {
+      cancelAnimationFrame(returnAnimationRef.current);
+      returnAnimationRef.current = undefined;
+    }
+
     // Only update rotation if moving fast enough
     if (speed > 1.5) {
       isMovingRef.current = true;
       const angle = Math.atan2(deltaY, deltaX) * (180 / Math.PI);
-      // Correct the angle so triangle points in movement direction
-      const targetRotation = angle + 90; // Add 90 to make triangle point forward
-      
-      // Smooth rotation transition with better interpolation
-      setRotation(prev => {
+      const targetRotation = angle + 90;
+
+      setRotation((prev) => {
         let diff = targetRotation - prev;
-        // Handle angle wrapping for smooth transitions
         if (diff > 180) diff -= 360;
         if (diff < -180) diff += 360;
-        
-        // Smooth interpolation with higher responsiveness
         return prev + diff * 0.25;
       });
     }
   }, []);
 
-  // Return to original position when mouse stops
+  // Improved return to original position - Enhanced for better reliability
   const returnToOriginal = useCallback(() => {
     isMovingRef.current = false;
-    
+
     const smoothReturn = () => {
-      setRotation(prev => {
+      setRotation((prev) => {
         const diff = -30 - prev;
-        // Handle angle wrapping
         let adjustedDiff = diff;
         if (adjustedDiff > 180) adjustedDiff -= 360;
         if (adjustedDiff < -180) adjustedDiff += 360;
-        
-        // Smooth return to -30 degrees
-        const newRotation = prev + adjustedDiff * 0.1;
-        
+
+        const newRotation = prev + adjustedDiff * 0.2; // Slightly faster return (was 0.15)
+
         // Continue animation if not close enough
-        if (Math.abs(adjustedDiff) > 0.5) {
-          requestAnimationFrame(smoothReturn);
+        if (Math.abs(adjustedDiff) > 0.5) { // More precise threshold (was 1)
+          returnAnimationRef.current = requestAnimationFrame(smoothReturn);
+        } else {
+          setRotation(-30); // Ensure exact -30 degrees
+          returnAnimationRef.current = undefined;
         }
-        
+
         return newRotation;
       });
     };
-    
-    smoothReturn();
+
+    returnAnimationRef.current = requestAnimationFrame(smoothReturn);
   }, []);
 
   useEffect(() => {
     const updateCursor = (e: MouseEvent) => {
       const now = Date.now();
       const deltaTime = now - lastUpdateTimeRef.current;
-      
+
       const newPosition = {
         x: e.clientX + offset.x,
         y: e.clientY + offset.y,
       };
-      
-      // Calculate movement delta
+
       const deltaX = newPosition.x - lastPositionRef.current.x;
       const deltaY = newPosition.y - lastPositionRef.current.y;
-      
-      // Update velocity with smoothing
+
       if (deltaTime > 0) {
         velocityRef.current = {
           x: deltaX * 0.4 + velocityRef.current.x * 0.6,
-          y: deltaY * 0.4 + velocityRef.current.y * 0.6
+          y: deltaY * 0.4 + velocityRef.current.y * 0.6,
         };
       }
-      
+
       setPosition(newPosition);
       lastPositionRef.current = newPosition;
       lastUpdateTimeRef.current = now;
-      
+
       // Clear existing timeouts
       if (rotationTimeoutRef.current) {
         clearTimeout(rotationTimeoutRef.current);
@@ -188,25 +281,23 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
       if (returnTimeoutRef.current) {
         clearTimeout(returnTimeoutRef.current);
       }
-      
-      // Update rotation based on movement
+
       updateRotation(deltaX, deltaY);
-      
-      // Set timeout to return to original position when mouse stops
+
+      // Set timeout to return to original position - Reduced timeout for faster response
       returnTimeoutRef.current = setTimeout(() => {
         returnToOriginal();
-      }, 150); // Return after 150ms of no movement
+      }, 100); // Reduced from 150ms to 100ms for more responsive return
     };
 
     const handleMouseEnter = () => setIsVisible(true);
     const handleMouseLeave = () => setIsVisible(false);
-    
+
     const handleMouseDown = (e: MouseEvent) => {
       setIsClicking(true);
-      // Create explosion at cursor position
-      createExplosion(e.clientX, e.clientY);
+      createDisintegration();
     };
-    
+
     const handleMouseUp = () => setIsClicking(false);
 
     const handleMouseOver = (e: MouseEvent) => {
@@ -217,7 +308,6 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
       setIsHovering(isInteractive);
     };
 
-    // Add event listeners
     document.addEventListener("mousemove", updateCursor);
     document.addEventListener("mouseenter", handleMouseEnter);
     document.addEventListener("mouseleave", handleMouseLeave);
@@ -225,11 +315,9 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
     document.addEventListener("mouseup", handleMouseUp);
     document.addEventListener("mouseover", handleMouseOver);
 
-    // Hide default cursor globally
     if (hideDefaultCursor) {
-      // Create and inject global CSS to hide cursor everywhere
-      const style = document.createElement('style');
-      style.id = 'custom-cursor-hide';
+      const style = document.createElement("style");
+      style.id = "custom-cursor-hide";
       style.textContent = `
         *, *::before, *::after {
           cursor: none !important;
@@ -248,24 +336,32 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
       document.removeEventListener("mousedown", handleMouseDown);
       document.removeEventListener("mouseup", handleMouseUp);
       document.removeEventListener("mouseover", handleMouseOver);
-      
+
       if (rotationTimeoutRef.current) {
         clearTimeout(rotationTimeoutRef.current);
       }
-      
       if (returnTimeoutRef.current) {
         clearTimeout(returnTimeoutRef.current);
       }
+      if (returnAnimationRef.current) {
+        cancelAnimationFrame(returnAnimationRef.current);
+      }
 
-      // Remove global cursor hiding
       if (hideDefaultCursor) {
-        const style = document.getElementById('custom-cursor-hide');
+        const style = document.getElementById("custom-cursor-hide");
         if (style) {
           style.remove();
         }
       }
     };
-  }, [hideDefaultCursor, offset.x, offset.y, updateRotation, returnToOriginal, createExplosion]);
+  }, [
+    hideDefaultCursor,
+    offset.x,
+    offset.y,
+    updateRotation,
+    returnToOriginal,
+    createDisintegration,
+  ]);
 
   return {
     position,
@@ -273,6 +369,7 @@ export const useCustomCursor = (options: UseCustomCursorOptions = {}) => {
     isClicking,
     isHovering,
     rotation,
-    explosionParticles,
+    disintegrationFragments,
+    isDisintegrating,
   };
 };

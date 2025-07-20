@@ -65,7 +65,7 @@ export const TriangleLineCanvas: React.FC<TriangleLineCanvasProps> = ({
         ctx.lineCap = 'round'
         ctx.shadowColor = '#3b82f6'
         ctx.shadowBlur = 4
-        
+
         ctx.beginPath()
         ctx.moveTo(startX, startY)
         ctx.lineTo(endX, endY)
@@ -90,7 +90,7 @@ export const TriangleLineCanvas: React.FC<TriangleLineCanvasProps> = ({
         // Check if mouse has moved recently
         const now = Date.now()
         const timeSinceLastMove = now - lastMouseMoveRef.current
-        
+
         if (timeSinceLastMove < 2000) { // Show line for 2 seconds after mouse movement
             setIsMoving(true)
             progressRef.current += 0.008 // Speed of line movement
