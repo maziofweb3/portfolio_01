@@ -12,7 +12,7 @@ export default function Home() {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
-      <section className="min-h-[80vh] flex flex-col justify-center">
+      <section id="hero-section" className="min-h-[80vh] flex flex-col justify-center">
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -21,13 +21,16 @@ export default function Home() {
             className="space-y-6"
           >
             <motion.h1
+              id="main-title"
               className="text-4xl md:text-6xl font-bold tracking-tight"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
-              <div className="w-fit text-2xl md:text-5xl">
+              <div
+                data-focal-priority="high"
 
+                className="w-fit text-2xl md:text-5xl" >
                 MaziOfWeb3 | Somtochukwu
               </div>
             </motion.h1>
@@ -60,6 +63,8 @@ export default function Home() {
             </motion.p>
 
             <motion.div
+              id="cta-buttons"
+              data-focal-priority="high"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.8, duration: 0.5 }}
@@ -77,6 +82,7 @@ export default function Home() {
           </motion.div>
 
           <motion.div
+            id="profile-image"
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5 }}
@@ -85,6 +91,8 @@ export default function Home() {
             <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-background rounded-full blur-3xl opacity-50" />
             <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden backdrop-blur-sm bg-background/50">
               <Image
+                data-focal-priority="high"
+
                 src={"/ghibliMe.jpg"}
                 alt={""}
                 className="h-full w-full object-cover"
@@ -98,6 +106,7 @@ export default function Home() {
 
       {/* Tech Stack Section */}
       <motion.section
+        id="tech-stack-section"
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}

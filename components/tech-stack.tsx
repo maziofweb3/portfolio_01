@@ -32,8 +32,12 @@ export default function TechStack() {
             viewport={{ once: true }}
             transition={{ duration: 0.3, delay: index * 0.1 }}
           >
-            <Card className="overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80 hover:bg-card/90 transition-colors">
-              <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-2">
+            <Card
+              className="overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80 hover:bg-card/90 transition-colors">
+              <CardContent
+                data-focal-priority="high"
+
+                className="p-6 flex flex-col items-center justify-center text-center gap-2">
                 <span className="text-3xl">{tech.icon}</span>
                 <span className="font-medium">{tech.name}</span>
               </CardContent>

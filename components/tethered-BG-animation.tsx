@@ -76,6 +76,122 @@ interface ShapeObject {
     size: number;
     color: string;
     shape: "circle" | "triangle" | "square";
+    initialRadius: number; // Store original radius for convergence effect
+}
+
+// Enhanced focal points for most important elements
+interface FocalPoint {
+    id: string;
+    x: number; // absolute pixel position
+    y: number; // absolute pixel position
+    priority: 'critical' | 'high' | 'medium' | 'low';
+    intensity: number; // 0-1, affects animation strength
+    scrollPosition: number; // 0-1, where this element appears in scroll
+    index: number; // element index for alternating positions
+}
+
+function getPriorityWeight(priority: string): number {
+    switch (priority) {
+        case 'critical': return 1.0;
+        case 'high': return 0.8;
+        case 'medium': return 0.6;
+        case 'low': return 0.4;
+        default: return 0.5;
+    }
+}
+
+function getElementFocalPoints(): FocalPoint[] {
+    const points: FocalPoint[] = [];
+    
+    // Only track sections on the landing page
+    if (window.location.pathname === '/') {
+        const scrollHeight = document.documentElement.scrollHeight;
+        const clientHeight = window.innerHeight;
+        const maxScroll = Math.max(1, scrollHeight - clientHeight);
+        
+        // Get all elements with focal priority
+        const priorityElements = document.querySelectorAll('[data-focal-priority]');
+        
+        priorityElements.forEach((element, index) => {
+            const rect = element.getBoundingClientRect();
+            const scrollY = window.scrollY;
+            
+            // Alternate between top-left and top-right for successive elements
+            const useTopRight = index % 2 === 1;
+            const focalX = useTopRight ? rect.right : rect.left;
+            const focalY = scrollY + rect.top;
+            
+            // Calculate scroll position where this element appears
+            const elementScrollPosition = Math.max(0, Math.min(1, (scrollY + rect.top - clientHeight * 0.5) / maxScroll));
+            
+            const priority = element.getAttribute('data-focal-priority') as 'critical' | 'high' | 'medium' | 'low';
+            const intensity = getPriorityWeight(priority);
+            
+            points.push({
+                id: element.id || `element-${points.length}`,
+                x: focalX,
+                y: focalY,
+                priority,
+                intensity,
+                scrollPosition: elementScrollPosition,
+                index
+            });
+        });
+        
+        // Sort by scroll position
+        points.sort((a, b) => a.scrollPosition - b.scrollPosition);
+    }
+    
+    return points;
+}
+
+function getCurrentFocalPoint(scrollRatio: number, focalPoints: FocalPoint[], screenWidth: number, screenHeight: number): { x: number; y: number; intensity: number } {
+    // Always start from top-left corner (0, 0)
+    const startPoint = { x: 0, y: 0, intensity: 1.0 };
+    
+    if (focalPoints.length === 0) {
+        return startPoint;
+    }
+    
+    // Create a virtual first segment from (0,0) to first element
+    const firstElement = focalPoints[0];
+    const segmentSize = 1 / (focalPoints.length + 1); // +1 to account for initial position
+    
+    // Determine which segment we're in
+    const segmentIndex = Math.floor(scrollRatio / segmentSize);
+    const segmentProgress = (scrollRatio % segmentSize) / segmentSize;
+    
+    let fromPoint, toPoint;
+    
+    if (segmentIndex === 0) {
+        // First segment: from (0,0) to first element
+        fromPoint = startPoint;
+        toPoint = firstElement;
+    } else if (segmentIndex < focalPoints.length) {
+        // Subsequent segments: between elements
+        fromPoint = focalPoints[segmentIndex - 1];
+        toPoint = focalPoints[segmentIndex];
+    } else {
+        // Last segment or beyond: stay at last element
+        return {
+            x: focalPoints[focalPoints.length - 1].x,
+            y: focalPoints[focalPoints.length - 1].y,
+            intensity: focalPoints[focalPoints.length - 1].intensity
+        };
+    }
+    
+    // Smooth easing function for consistent speed
+    const easeInOutCubic = (t: number): number => {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    };
+    
+    const easedProgress = easeInOutCubic(segmentProgress);
+    
+    return {
+        x: fromPoint.x + (toPoint.x - fromPoint.x) * easedProgress,
+        y: fromPoint.y + (toPoint.y - fromPoint.y) * easedProgress,
+        intensity: fromPoint.intensity + (toPoint.intensity - fromPoint.intensity) * easedProgress
+    };
 }
 
 export const TetheredBGAnimation: React.FC = () => {
@@ -84,10 +200,42 @@ export const TetheredBGAnimation: React.FC = () => {
     const [scrollRatio, setScrollRatio] = useState(0);
     const [dimensions, setDimensions] = useState({ width: 0, height: 0, scrollHeight: 0 });
     const [isResetting, setIsResetting] = useState(false);
+    const [convergenceProgress, setConvergenceProgress] = useState(0);
+    const [hasInitialized, setHasInitialized] = useState(false);
+    const [focalPoints, setFocalPoints] = useState<FocalPoint[]>([]);
+    const [isTransitioning, setIsTransitioning] = useState(false);
     const scrollRatioRef = useRef(scrollRatio);
+    const lastScrollY = useRef(0);
+    const transitionStartTime = useRef(0);
+    const targetScrollRatio = useRef(0);
+    
     scrollRatioRef.current = scrollRatio;
 
-    const pathname = usePathname(); // App Router
+    const pathname = usePathname();
+
+    // Update focal points when dimensions change or on landing page
+    useEffect(() => {
+        if (pathname === '/') {
+            const updateFocalPoints = () => {
+                const points = getElementFocalPoints();
+                setFocalPoints(points);
+            };
+            
+            // Update immediately and on resize
+            updateFocalPoints();
+            window.addEventListener('resize', updateFocalPoints);
+            
+            // Also update after a short delay to ensure DOM is ready
+            const timeout = setTimeout(updateFocalPoints, 100);
+            
+            return () => {
+                window.removeEventListener('resize', updateFocalPoints);
+                clearTimeout(timeout);
+            };
+        } else {
+            setFocalPoints([]);
+        }
+    }, [pathname, dimensions]);
 
     // Generate stars based on area
     useEffect(() => {
@@ -109,7 +257,7 @@ export const TetheredBGAnimation: React.FC = () => {
             const color = STAR_COLORS[Math.floor(Math.random() * STAR_COLORS.length)];
             const SHAPES: Array<"circle" | "triangle" | "square"> = ["circle", "triangle", "square"];
             const shape = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-            stars.push({ angle, radius, maxZ, size, color, shape });
+            stars.push({ angle, radius, maxZ, size, color, shape, initialRadius: radius });
         }
         for (let i = 0; i < ASTRAL_COUNT; i++) {
             const angle = randomBetween(-Math.PI, Math.PI);
@@ -119,10 +267,34 @@ export const TetheredBGAnimation: React.FC = () => {
             const color = ASTRAL_COLOR;
             const SHAPES: Array<"circle" | "triangle" | "square"> = ["circle", "triangle", "square"];
             const shape: "circle" | "triangle" | "square" = SHAPES[Math.floor(Math.random() * SHAPES.length)];
-            stars.push({ angle, radius, maxZ, size, color, shape });
+            stars.push({ angle, radius, maxZ, size, color, shape, initialRadius: radius });
         }
         starsRef.current = stars;
     }, [dimensions.width, dimensions.scrollHeight]);
+
+    // Initial convergence animation on first load
+    useEffect(() => {
+        if (!hasInitialized && starsRef.current.length > 0) {
+            setHasInitialized(true);
+            let start: number | null = null;
+            const duration = 2000; // 2 seconds for convergence effect
+
+            function animateConvergence(ts: number) {
+                if (!start) start = ts;
+                const elapsed = ts - start;
+                const progress = Math.min(1, elapsed / duration);
+
+                // Ease-out function for smooth animation
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+                setConvergenceProgress(easeOut);
+
+                if (progress < 1) {
+                    requestAnimationFrame(animateConvergence);
+                }
+            }
+            requestAnimationFrame(animateConvergence);
+        }
+    }, [hasInitialized, starsRef.current.length]);
 
     // Animate scrollRatio to 0 on route change
     useEffect(() => {
@@ -149,31 +321,79 @@ export const TetheredBGAnimation: React.FC = () => {
         // eslint-disable-next-line
     }, [pathname]);
 
-    // Track scroll and window size
+    // Enhanced scroll handling with transition control
     useEffect(() => {
         const handleScroll = () => {
+            if (isTransitioning) return; // Block scroll during transitions
+            
             const scrollY = window.scrollY || window.pageYOffset;
             const scrollHeight = document.documentElement.scrollHeight;
             const clientHeight = window.innerHeight;
             const maxScroll = Math.max(1, scrollHeight - clientHeight);
-            setScrollRatio(Math.min(1, Math.max(0, scrollY / maxScroll)));
+            const newScrollRatio = Math.min(1, scrollY / maxScroll);
+            
+            // Check if we need to transition to next focal point
+            const segmentSize = 1 / (focalPoints.length + 1);
+            const currentSegment = Math.floor(scrollRatioRef.current / segmentSize);
+            const newSegment = Math.floor(newScrollRatio / segmentSize);
+            
+            if (newSegment !== currentSegment && focalPoints.length > 0) {
+                // Start controlled transition
+                setIsTransitioning(true);
+                transitionStartTime.current = performance.now();
+                targetScrollRatio.current = newScrollRatio;
+                
+                // Animate focal point transition at constant speed
+                const transitionDuration = 800; // ms for consistent speed
+                const startRatio = scrollRatioRef.current;
+                
+                function animateTransition(timestamp: number) {
+                    const elapsed = timestamp - transitionStartTime.current;
+                    const progress = Math.min(1, elapsed / transitionDuration);
+                    
+                    const currentRatio = startRatio + (targetScrollRatio.current - startRatio) * progress;
+                    setScrollRatio(currentRatio);
+                    
+                    if (progress < 1) {
+                        requestAnimationFrame(animateTransition);
+                    } else {
+                        setScrollRatio(targetScrollRatio.current);
+                        setIsTransitioning(false);
+                        lastScrollY.current = scrollY;
+                    }
+                }
+                
+                requestAnimationFrame(animateTransition);
+            } else {
+                // Normal scroll update
+                setScrollRatio(newScrollRatio);
+                lastScrollY.current = scrollY;
+            }
+            
+            setDimensions(prev => ({
+                ...prev,
+                scrollHeight
+            }));
         };
+    
         const handleResize = () => {
             setDimensions({
                 width: window.innerWidth,
                 height: window.innerHeight,
-                scrollHeight: document.documentElement.scrollHeight,
+                scrollHeight: document.documentElement.scrollHeight
             });
         };
-        window.addEventListener("scroll", handleScroll, { passive: true });
-        window.addEventListener("resize", handleResize);
-        handleScroll();
+    
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        window.addEventListener('resize', handleResize);
         handleResize();
+        handleScroll();
+    
         return () => {
-            window.removeEventListener("scroll", handleScroll);
-            window.removeEventListener("resize", handleResize);
+            window.removeEventListener('scroll', handleScroll);
+            window.removeEventListener('resize', handleResize);
         };
-    }, []);
+    }, [focalPoints.length, isTransitioning]);
 
     // Draw on scroll/resize
     useEffect(() => {
@@ -187,17 +407,25 @@ export const TetheredBGAnimation: React.FC = () => {
         canvas.width = width;
         canvas.height = scrollHeight;
 
-        // Focus point moves from right to left as user scrolls
-        const centerX = width * (1 - scrollRatio);
-        const centerY = scrollHeight * 0.5;
+        // Get current focal point (starts at top-left, moves to element top-left coordinates)
+        const currentFocus = getCurrentFocalPoint(scrollRatio, focalPoints, width, window.innerHeight);
+        const centerX = currentFocus.x;
+        const centerY = currentFocus.y;
+        const focusIntensity = currentFocus.intensity;
 
         ctx.clearRect(0, 0, width, scrollHeight);
 
         for (let star of starsRef.current) {
-            // z is proportional to (1 - scrollRatio): at top, z=maxZ (at focus), at bottom, z=0 (far away)
-            const z = star.maxZ * (1 - scrollRatio) + 1; // avoid div by zero
-            const px = centerX + (Math.cos(star.angle) * star.radius * FOV) / z;
-            const py = centerY + (Math.sin(star.angle) * star.radius * FOV) / z;
+            // Apply convergence effect with focus intensity
+            const currentRadius = star.initialRadius * convergenceProgress * focusIntensity;
+
+            // Enhanced z calculation with focus intensity
+            const baseZ = star.maxZ * (1 - scrollRatio) + 1;
+            const z = baseZ * (0.5 + focusIntensity * 0.5); // More dramatic depth with higher intensity
+            
+            const px = centerX + (Math.cos(star.angle) * currentRadius * FOV) / z;
+            const py = centerY + (Math.sin(star.angle) * currentRadius * FOV) / z;
+
             // If offscreen, skip drawing
             if (
                 px < -100 || px > width + 100 ||
@@ -205,30 +433,44 @@ export const TetheredBGAnimation: React.FC = () => {
             ) {
                 continue;
             }
+
             ctx.save();
-            ctx.globalAlpha = 0.7;
+            // Enhanced glow effect based on focus intensity
+            const glowIntensity = (1 - convergenceProgress * 0.3) * focusIntensity;
+            ctx.globalAlpha = 0.7 * glowIntensity;
+
+            // Enhanced glow for astral bodies with focus intensity
+            if (star.color === "#5B1978" && convergenceProgress < 0.8) {
+                ctx.shadowColor = star.color;
+                ctx.shadowBlur = 15 * (1 - convergenceProgress) * focusIntensity;
+            }
+
             ctx.fillStyle = star.color;
+            
+            // Scale size based on focus intensity
+            const scaledSize = star.size * (0.8 + focusIntensity * 0.4);
+            
             switch (star.shape) {
                 case "circle":
                     ctx.beginPath();
-                    ctx.arc(px, py, star.size, 0, 2 * Math.PI);
+                    ctx.arc(px, py, scaledSize, 0, 2 * Math.PI);
                     ctx.fill();
                     break;
                 case "triangle":
                     ctx.beginPath();
-                    ctx.moveTo(px, py - star.size);
-                    ctx.lineTo(px - star.size, py + star.size);
-                    ctx.lineTo(px + star.size, py + star.size);
+                    ctx.moveTo(px, py - scaledSize);
+                    ctx.lineTo(px - scaledSize, py + scaledSize);
+                    ctx.lineTo(px + scaledSize, py + scaledSize);
                     ctx.closePath();
                     ctx.fill();
                     break;
                 case "square":
-                    ctx.fillRect(px - star.size, py - star.size, star.size * 2, star.size * 2);
+                    ctx.fillRect(px - scaledSize, py - scaledSize, scaledSize * 2, scaledSize * 2);
                     break;
             }
             ctx.restore();
         }
-    }, [scrollRatio, dimensions]);
+    }, [scrollRatio, dimensions, convergenceProgress, focalPoints]);
 
     return (
         <canvas
@@ -246,4 +488,4 @@ export const TetheredBGAnimation: React.FC = () => {
             aria-hidden="true"
         />
     );
-}; 
+};
