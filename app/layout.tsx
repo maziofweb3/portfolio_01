@@ -1,41 +1,47 @@
 import type React from "react";
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import Navbar from "@/components/navbar";
-import { Toaster } from "@/components/ui/toaster";
+import { Toaster } from "@/components/ui/sonner";
 import { CustomCursor } from "@/components/custom-cursor";
-import { CursorProvider } from "@/components/cursor-provider";
 import Footer from "@/components/footer";
 import { Providers } from "@/components/wallet-provider";
-import { Analytics } from "@vercel/analytics/next";
+import { Analytics } from "@vercel/analytics/react";
+import { AuthProvider } from "@/components/providers";
+
+const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "MaziOfWeb3 | FullStack W3B, W2B Developer",
-  description: "Portfolio of Somtochukwu - FullStack W3B, W2B Developer",
+  title: "MaziOfWeb3 | Somtochukwu",
+  description: "FullStack W3B, W2B Developer",
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <body className="antialiased">
-        <Providers>
-          <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
-            <CursorProvider>
-              <CustomCursor size={40} />
-              <div className="flex min-h-screen flex-col">
-                <Navbar />
-                <main className="flex-1">{children}</main>
-                <Footer />
-              </div>
+    <html lang="en">
+      <body className={inter.className}>
+        <AuthProvider>
+          <Providers>
+            <ThemeProvider
+              attribute="class"
+              defaultTheme="dark"
+              enableSystem
+              disableTransitionOnChange
+            >
+              <Navbar />
+              <CustomCursor />
+              <main>{children}</main>
+              <Footer />
               <Toaster />
-            </CursorProvider>
-          </ThemeProvider>
-        </Providers>
+            </ThemeProvider>
+          </Providers>
+        </AuthProvider>
         <Analytics />
       </body>
     </html>

@@ -13,6 +13,7 @@ const navItems = [
   { name: "Projects", path: "/projects" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
+  { name: "Docs", path: "/docs" },
   { name: "Tip Me", path: "/tip_me" },
 ];
 
@@ -31,11 +32,10 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-background/80 backdrop-blur-md shadow-md"
-          : "bg-transparent"
-      }`}
+      className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled
+        ? "bg-background/80 backdrop-blur-md shadow-md"
+        : "bg-transparent"
+        }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
@@ -55,11 +55,10 @@ export default function Navbar() {
                   className="relative group py-2"
                 >
                   <span
-                    className={`transition-colors ${
-                      isActive
-                        ? "text-primary"
-                        : "text-foreground/80 hover:text-foreground"
-                    }`}
+                    className={`transition-colors ${isActive
+                      ? "text-primary"
+                      : "text-foreground/80 hover:text-foreground"
+                      }`}
                   >
                     {item.name}
                   </span>
@@ -108,11 +107,10 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
-                className={`block py-2 ${
-                  pathname === item.path
-                    ? "text-primary font-medium"
-                    : "text-foreground/80"
-                }`}
+                className={`block py-2 ${pathname === item.path
+                  ? "text-primary font-medium"
+                  : "text-foreground/80"
+                  }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}
@@ -124,3 +122,13 @@ export default function Navbar() {
     </header>
   );
 }
+
+// Remove the unused duplicate navigationItems array at the bottom (lines 129-135)
+// Delete these lines:
+// const navigationItems = [
+//   { name: 'Home', href: '/' },
+//   { name: 'About', href: '/about' },
+//   { name: 'Projects', href: '/projects' },
+//   { name: 'Contact', href: '/contact' },
+//   { name: 'Docs', href: '/docs' },
+// ];
