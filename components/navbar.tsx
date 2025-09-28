@@ -14,7 +14,6 @@ const navItems = [
   { name: "Projects", path: "/projects" },
   { name: "About", path: "/about" },
   { name: "Contact", path: "/contact" },
-  { name: "Docs", path: "/docs" },
   { name: "Tip Me", path: "/tip_me" },
 ];
 
