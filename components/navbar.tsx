@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 
 const navItems = [
   { name: "Home", path: "/" },
@@ -39,8 +40,11 @@ export default function Navbar() {
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
-          <Link href="/" className="text-xl font-bold">
-            Somtochukwu
+          <Link href="/" className="text-xl flex font-bold space-x-2">
+            <Image src={"/ghibliMe.jpg"} alt={""} className="rounded" width={30} height={20}></Image>
+            <span>
+              Somtochukwu
+            </span>
           </Link>
 
           {/* Desktop Navigation */}
