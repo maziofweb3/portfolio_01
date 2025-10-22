@@ -12,7 +12,10 @@ export default function Home() {
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
-      <section id="hero-section" className="min-h-[80vh] flex flex-col justify-center">
+      <section
+        id="hero-section"
+        className="min-h-[80vh] flex flex-col justify-center"
+      >
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
@@ -29,8 +32,8 @@ export default function Home() {
             >
               <div
                 data-focal-priority="high"
-
-                className="w-fit text-2xl md:text-5xl" >
+                className="w-fit text-2xl md:text-5xl"
+              >
                 MaziOfWeb3 | Somtochukwu
               </div>
             </motion.h1>
@@ -92,8 +95,7 @@ export default function Home() {
             <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden backdrop-blur-sm bg-background/50">
               <Image
                 data-focal-priority="high"
-
-                src={"/ghibliMe.jpg"}
+                src={"/maziofweb3.png"}
                 alt={""}
                 className="h-full w-full object-cover"
                 width={1000}

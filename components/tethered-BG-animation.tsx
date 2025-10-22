@@ -155,11 +155,21 @@ function getCurrentFocalPoint(scrollRatio: number, focalPoints: FocalPoint[], sc
     
     // Create a virtual first segment from (0,0) to first element
     const firstElement = focalPoints[0];
-    const segmentSize = 1 / (focalPoints.length + 1); // +1 to account for initial position
-    
-    // Determine which segment we're in
-    const segmentIndex = Math.floor(scrollRatio / segmentSize);
-    const segmentProgress = (scrollRatio % segmentSize) / segmentSize;
+    if (!firstElement || typeof firstElement.x !== 'number' || typeof firstElement.y !== 'number') {
+        return startPoint;
+    }
+
+    // Calculate segment sizing safely
+    const totalSegments = focalPoints.length + 1;
+    const segmentSize = totalSegments > 0 ? 1 / totalSegments : 1; // avoid divide-by-zero
+
+    // Determine which segment we're in (clamped)
+    let segmentIndex = Math.floor(scrollRatio / segmentSize);
+    if (!Number.isFinite(segmentIndex)) segmentIndex = 0;
+    segmentIndex = Math.max(0, Math.min(segmentIndex, focalPoints.length));
+
+    const segmentProgressRaw = (scrollRatio % segmentSize) / segmentSize;
+    const segmentProgress = Math.max(0, Math.min(segmentProgressRaw, 1));
     
     let fromPoint, toPoint;
     
@@ -173,11 +183,20 @@ function getCurrentFocalPoint(scrollRatio: number, focalPoints: FocalPoint[], sc
         toPoint = focalPoints[segmentIndex];
     } else {
         // Last segment or beyond: stay at last element
+        const last = focalPoints[focalPoints.length - 1];
+        if (!last || typeof last.x !== 'number' || typeof last.y !== 'number' || typeof last.intensity !== 'number') {
+            return startPoint;
+        }
         return {
-            x: focalPoints[focalPoints.length - 1].x,
-            y: focalPoints[focalPoints.length - 1].y,
-            intensity: focalPoints[focalPoints.length - 1].intensity
+            x: last.x,
+            y: last.y,
+            intensity: last.intensity
         };
+    }
+
+    // Guard against undefined points
+    if (!fromPoint || !toPoint || typeof toPoint.x !== 'number' || typeof toPoint.y !== 'number') {
+        return startPoint;
     }
     
     // Smooth easing function for consistent speed

@@ -16,7 +16,7 @@ export default function AboutPage() {
         transition={{ duration: 0.5 }}
         className="space-y-12"
       >
-        <div className="grid md:grid-cols-2 gap-8 items-center">
+        <div className="grid md:grid-cols-2 gap-8 ">
           <motion.div
             initial={{ opacity: 0, x: -20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -27,7 +27,7 @@ export default function AboutPage() {
                 <div className="aspect-square rounded-xl overflow-hidden mb-6">
                   <Image
                     alt=""
-                    src="/maziofweb3.jpg"
+                    src="/maziofweb3.png"
                     width={650}
                     height={650}
                   ></Image>
@@ -137,7 +137,7 @@ export default function AboutPage() {
                         Hackathon: BlockchainUNN Blockathon
                       </p>
                       <p className="mt-2">
-                        Smart contract Developer, FrontEnd Integrator 
+                        Smart contract Developer, FrontEnd Integrator
                       </p>
                     </div>
                     {/*  */}
@@ -145,11 +145,9 @@ export default function AboutPage() {
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <h3 className="font-semibold">Team Cyberhack</h3>
                       <p className="text-muted-foreground">2023</p>
+                      <p className="mt-2">Hackathon: Klaytn bounty</p>
                       <p className="mt-2">
-                        Hackathon: Klaytn bounty 
-                      </p>
-                      <p className="mt-2">
-                        Smart contract Developer, FrontEnd Integrator 
+                        Smart contract Developer, FrontEnd Integrator
                       </p>
                     </div>
                     <div>
@@ -163,11 +161,14 @@ export default function AboutPage() {
                   <CardContent className="p-6 space-y-6">
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
-                      <h3 className="font-semibold">
-                        FullStack Web3 Building
-                      </h3>
+                      <h3 className="font-semibold">FullStack Web3 Building</h3>
                       <p className="text-muted-foreground">
-                        <Link href={"https://x.com/LiskAfrica/status/1910349663917515062"} target="_n">
+                        <Link
+                          href={
+                            "https://x.com/LiskAfrica/status/1910349663917515062"
+                          }
+                          target="_n"
+                        >
                           Lisk Africa Developer's Bootcamp
                         </Link>{" "}
                         • 2025
@@ -190,7 +191,7 @@ export default function AboutPage() {
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <div className="flex items-center">
-                        <FaCheckCircle /> {" "}
+                        <FaCheckCircle />{" "}
                         <h3 className="font-semibold ">
                           Smart Contract Development (Solidity)
                         </h3>
@@ -210,10 +211,9 @@ export default function AboutPage() {
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <div className="flex items-center">
-                        <FaCheckCircle /> {" "}
+                        <FaCheckCircle />{" "}
                         <h3 className="font-semibold ">
-                          dAPP Building/Development (React,
-                          Wagmi, Ethers){" "}
+                          dAPP Building/Development (React, Wagmi, Ethers){" "}
                         </h3>
                       </div>
                       <p className="text-muted-foreground">
@@ -231,13 +231,11 @@ export default function AboutPage() {
                     <div className="border-l-2 border-primary pl-4 relative">
                       <div className="absolute w-3 h-3 bg-primary rounded-full -left-[7px] top-1" />
                       <h3 className="font-semibold">
-                        SELF-THOUGHT FULL-STACK WEB2 DEV. WITH HTML, CSS, JAVASCRIPT, NODEJS, REACT, EXPRESS.JS, HEROKU & MONGODB
+                        SELF-THOUGHT FULL-STACK WEB2 DEV. WITH HTML, CSS,
+                        JAVASCRIPT, NODEJS, REACT, EXPRESS.JS, HEROKU & MONGODB
                       </h3>
                       <p className="text-muted-foreground">
-                        <Link href={"#"}>
-                          My Room
-                        </Link>{" "}
-                        • 2019-2021
+                        <Link href={"#"}>My Room</Link> • 2019-2021
                       </p>
                     </div>
                   </CardContent>
@@ -246,7 +244,7 @@ export default function AboutPage() {
             </Tabs>
           </motion.div>
         </div>
-      </motion.div >
-    </div >
+      </motion.div>
+    </div>
   );
 }
