@@ -32,18 +32,23 @@ export default function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${isScrolled
-        ? "bg-background/80 backdrop-blur-md shadow-md"
-        : "bg-transparent"
-        }`}
+      className={`sticky top-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-background/80 backdrop-blur-md shadow-md"
+          : "bg-transparent"
+      }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="text-xl flex font-bold space-x-2">
-            <Image src={"/ghibliMe.jpg"} alt={""} className="rounded" width={30} height={20}></Image>
-            <span>
-              Somtochukwu
-            </span>
+            <Image
+              src={"/maziofweb3.png"}
+              alt={""}
+              className="rounded"
+              width={30}
+              height={20}
+            ></Image>
+            <span>Somtochukwu</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -58,10 +63,11 @@ export default function Navbar() {
                   className="relative group py-2"
                 >
                   <span
-                    className={`transition-colors ${isActive
-                      ? "text-primary"
-                      : "text-foreground/80 hover:text-foreground"
-                      }`}
+                    className={`transition-colors ${
+                      isActive
+                        ? "text-primary"
+                        : "text-foreground/80 hover:text-foreground"
+                    }`}
                   >
                     {item.name}
                   </span>
@@ -110,10 +116,11 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
-                className={`block py-2 ${pathname === item.path
-                  ? "text-primary font-medium"
-                  : "text-foreground/80"
-                  }`}
+                className={`block py-2 ${
+                  pathname === item.path
+                    ? "text-primary font-medium"
+                    : "text-foreground/80"
+                }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}
