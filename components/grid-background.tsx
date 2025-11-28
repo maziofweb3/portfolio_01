@@ -41,9 +41,10 @@ export default function GridBackground({
 
         // Draw grid with glow effect
         const draw = () => {
-            // Clear canvas
-            ctx.fillStyle = '#000000';
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            // Clear canvas with theme-aware background
+            const isDark = document.documentElement.classList.contains('dark')
+            ctx.fillStyle = isDark ? '#0a0a0f' : '#fafafa'
+            ctx.fillRect(0, 0, canvas.width, canvas.height)
 
             const { x: mouseX, y: mouseY } = mousePos.current;
             const effectRadius = gridSize * glowRadius;
@@ -64,13 +65,13 @@ export default function GridBackground({
                     const distance = Math.sqrt(dx * dx + dy * dy);
 
                     // Determine vertex brightness based on distance
-                    let alpha = 0.15; // Base alpha for grid
+                    let alpha = isDark ? 0.15 : 0.25; // Higher alpha in light mode
                     let size = 1; // Base size
 
                     if (distance < effectRadius) {
                         // Calculate glow intensity (inverse of distance)
                         const intensity = 1 - (distance / effectRadius);
-                        alpha = 0.15 + (intensity * 0.85); // Range from 0.15 to 1
+                        alpha = isDark ? 0.15 + (intensity * 0.85) : 0.25 + (intensity * 0.75);
                         size = 1 + (intensity * 2); // Size grows up to 3px
 
                         // Add purple glow for close vertices (matching primary color)
@@ -91,8 +92,8 @@ export default function GridBackground({
                 }
             }
 
-            // Draw grid lines (subtle)
-            ctx.strokeStyle = 'rgba(51, 51, 51, 0.3)';
+            // Draw grid lines (subtle, theme-aware)
+            ctx.strokeStyle = isDark ? 'rgba(51, 51, 51, 0.3)' : 'rgba(200, 200, 200, 0.4)';
             ctx.lineWidth = 0.5;
 
             // Vertical lines
