@@ -27,7 +27,7 @@ import {
 } from "wagmi/chains";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider } from "wagmi";
-import { TetheredBGAnimation } from "./tethered-BG-animation";
+import GridBackground from "./grid-background";
 
 const { wallets } = getDefaultWallets();
 
@@ -75,7 +75,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
           modalSize="compact"
           initialChain={mainnet}
         >
-          <TetheredBGAnimation />
+          <GridBackground gridSize={45} glowRadius={5} />
           {children}
         </RainbowKitProvider>
       </QueryClientProvider>

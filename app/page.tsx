@@ -14,7 +14,7 @@ export default function Home() {
       {/* Hero Section */}
       <section
         id="hero-section"
-        className="min-h-[80vh] flex flex-col justify-center"
+        className="min-h-screen flex flex-col justify-center snap-start"
       >
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div
@@ -25,16 +25,16 @@ export default function Home() {
           >
             <motion.h1
               id="main-title"
-              className="text-4xl md:text-6xl font-bold tracking-tight"
+              className="text-4xl md:text-6xl font-mono font-bold tracking-tight"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.2, duration: 0.5 }}
             >
               <div
                 data-focal-priority="high"
-                className="w-fit text-2xl md:text-5xl"
+                className="w-fit text-2xl md:text-5xl uppercase glow-primary"
               >
-                MaziOfWeb3 | Somtochukwu
+                [ MaziOfWeb3 | Somtochukwu ]
               </div>
             </motion.h1>
 
@@ -42,9 +42,9 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.4, duration: 0.5 }}
-              className="text-xl md:text-2xl font-medium text-muted-foreground"
+              className="text-xl md:text-2xl font-mono font-medium text-muted-foreground uppercase tracking-wider"
             >
-              <span>FullStack </span>
+              <span>&gt; FullStack </span>
               <TypeAnimation
                 sequence={["W3B", 1000, "W2B", 1000]}
                 wrapper="span"
@@ -59,9 +59,9 @@ export default function Home() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.6, duration: 0.5 }}
-              className="text-lg text-muted-foreground max-w-md"
+              className="text-base text-muted-foreground max-w-md font-mono"
             >
-              Building innovative web solutions with modern technologies and
+              &gt; I build innovative web solutions with modern technologies and
               blockchain integration.
             </motion.p>
 
@@ -75,7 +75,7 @@ export default function Home() {
             >
               <Button asChild size="lg">
                 <Link href="/projects">
-                  View Projects <ArrowRight className="ml-2 h-4 w-4" />
+                  View my Projects <ArrowRight className="ml-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" asChild>
@@ -91,8 +91,11 @@ export default function Home() {
             transition={{ duration: 0.5 }}
             className="relative aspect-square max-w-md mx-auto"
           >
-            <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-background rounded-full blur-3xl opacity-50" />
-            <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden backdrop-blur-sm bg-background/50">
+            <div className="absolute -inset-4">
+              <div className="text-6xl text-primary/20 font-mono absolute -top-2 -left-2">[</div>
+              <div className="text-6xl text-primary/20 font-mono absolute -bottom-2 -right-2">]</div>
+            </div>
+            <div className="relative h-full w-full rounded-none border-2 border-primary overflow-hidden bg-background shadow-[0_0_20px_hsl(var(--primary)/0.3)]">
               <Image
                 data-focal-priority="high"
                 src={"/maziofweb3.png"}
@@ -112,7 +115,7 @@ export default function Home() {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="py-16"
+        className="min-h-screen flex flex-col justify-center py-16 snap-start"
       >
         <TechStack />
       </motion.section>

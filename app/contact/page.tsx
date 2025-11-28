@@ -69,9 +69,9 @@ export default function ContactPage() {
         className="space-y-12"
       >
         <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold">Get In Touch</h1>
-          <p className="text-muted-foreground">
-            Have a question or want to work together?
+          <h1 className="text-4xl font-mono font-bold uppercase glow-primary">[Get In Touch]</h1>
+          <p className="text-muted-foreground font-mono text-sm">
+            &gt; Have a question or want to work together?
           </p>
         </div>
 
@@ -81,7 +81,7 @@ export default function ContactPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Card className="h-full border-primary/10 backdrop-blur-sm bg-card/80">
+            <Card className="h-full border-2 border-border bg-card/95">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <MessageSquare className="h-5 w-5 text-primary" />
@@ -158,7 +158,7 @@ export default function ContactPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.4 }}
           >
-            <Card className="border-primary/10 backdrop-blur-sm bg-card/80">
+            <Card className="border-2 border-border bg-card/95">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Send className="h-5 w-5 text-primary" />

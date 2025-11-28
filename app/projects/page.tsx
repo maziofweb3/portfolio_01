@@ -27,8 +27,8 @@ export default function ProjectsPage() {
         className="space-y-12"
       >
         <div className="text-center space-y-2">
-          <h1 className="text-4xl font-bold">Projects</h1>
-          <p className="text-muted-foreground">Some of my recent work</p>
+          <h1 className="text-4xl font-mono font-bold uppercase glow-primary">[Projects]</h1>
+          <p className="text-muted-foreground font-mono text-sm">&gt; Some of my recent work</p>
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -41,7 +41,7 @@ export default function ProjectsPage() {
               whileHover={{ y: -5 }}
               className="h-full"
             >
-              <Card className="h-full overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80 hover:shadow-xl transition-all">
+              <Card className="h-full overflow-hidden border-2 border-border bg-card/95 hover:border-primary transition-all">
                 <div className="overflow-hidden">
                   <motion.img
                     src={project.image}

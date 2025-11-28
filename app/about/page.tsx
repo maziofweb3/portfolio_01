@@ -22,9 +22,9 @@ export default function AboutPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Card className="overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80">
+            <Card className="overflow-hidden border-2 border-border bg-card/95">
               <CardContent className="p-6">
-                <div className="aspect-square rounded-xl overflow-hidden mb-6">
+                <div className="aspect-square rounded-none overflow-hidden mb-6 border-2 border-primary">
                   <Image
                     alt=""
                     src="/maziofweb3.png"
@@ -53,8 +53,8 @@ export default function AboutPage() {
             transition={{ duration: 0.5, delay: 0.4 }}
           >
             <div className="text-center space-y-2 my-4">
-              <h1 className="text-4xl font-bold">About Me</h1>
-              <p className="text-muted-foreground">Get to know me better</p>
+              <h1 className="text-4xl font-mono font-bold uppercase glow-primary">[About Me]</h1>
+              <p className="text-muted-foreground font-mono text-sm">&gt; Get to know me better</p>
             </div>
             <Tabs defaultValue="skills" className="w-full">
               <TabsList className="grid w-full grid-cols-3">

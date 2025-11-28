@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+html {
+  scroll-snap-type: y mandatory;
+  scroll-behavior: smooth;
+}
+
 @layer base {
   :root {
     --background: 0 0% 100%;
@@ -23,7 +28,8 @@
     --border: 240 5.9% 90%;
     --input: 240 5.9% 90%;
     --ring: 262.1 83.3% 57.8%;
-    --radius: 0.75rem;
+    --radius: 0.25rem;
+    --terminal-border: 1px;
   }
 
   .dark {
@@ -53,28 +59,73 @@
   * {
     @apply border-border;
   }
+
   body {
     @apply bg-background text-foreground;
   }
+
   html {
     scroll-behavior: smooth;
   }
 }
 
-/* Custom scrollbar */
+/* Custom scrollbar - Terminal Style */
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
   background: hsl(var(--background));
+  border-left: 1px solid hsl(var(--border));
 }
 
 ::-webkit-scrollbar-thumb {
   background: hsl(var(--muted));
-  border-radius: 5px;
+  border-radius: 0;
+  border: 1px solid hsl(var(--border));
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground));
+  background: hsl(var(--primary));
+}
+
+/* Terminal/CLI Utilities */
+@layer utilities {
+  .glow-primary {
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.5);
+  }
+
+  .glow-primary-strong {
+    text-shadow: 0 0 10px hsl(var(--primary) / 0.8),
+      0 0 20px hsl(var(--primary) / 0.4);
+  }
+
+  .border-terminal {
+    border: var(--terminal-border) solid hsl(var(--border));
+  }
+
+  .border-terminal-primary {
+    border: var(--terminal-border) solid hsl(var(--primary));
+  }
+
+  .text-terminal {
+    font-family: var(--font-jetbrains-mono), monospace;
+    letter-spacing: 0.05em;
+  }
+
+  .ascii-bracket::before {
+    content: '[ ';
+    opacity: 0.5;
+  }
+
+  .ascii-bracket::after {
+    content: ' ]';
+    opacity: 0.5;
+  }
+
+  .terminal-prompt::before {
+    content: '> ';
+    color: hsl(var(--primary));
+    font-family: var(--font-jetbrains-mono), monospace;
+  }
 }
