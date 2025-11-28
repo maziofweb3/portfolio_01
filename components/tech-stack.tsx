@@ -165,10 +165,10 @@ export default function TechStack() {
     <div className="space-y-8 h-full">
       <div className="text-center space-y-2">
         <h2 className="text-3xl font-mono font-bold uppercase glow-primary">
-          [Tech Stack]
+          [My Tech Stack]
         </h2>
         <p className="text-muted-foreground font-mono text-sm">
-          &gt; Interactive physics playground
+          &gt; ...what I'm good at
         </p>
       </div>
 
