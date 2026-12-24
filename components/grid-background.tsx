@@ -29,7 +29,7 @@ export default function GridBackground() {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
-    if (window.matchMedia("(pointer: coarse)").matches) return;
+    const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
 
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
@@ -331,6 +331,8 @@ export default function GridBackground() {
     };
 
     const handleMove = (event: PointerEvent) => {
+      // Touch has no hover; only the tap ripple should draw on coarse devices.
+      if (coarsePointer || event.pointerType === "touch") return;
       pointerX = event.clientX;
       pointerY = event.clientY;
       active = true;
@@ -338,7 +340,10 @@ export default function GridBackground() {
     };
 
     const handleDown = (event: PointerEvent) => {
-      if (!event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary) return;
+      const isTouch = event.pointerType === "touch";
+      if (!isTouch && event.button !== 0) return;
+      if (isTouch) active = false;
       ripples.push({
         x: event.clientX,
         y: event.clientY,
@@ -357,12 +362,16 @@ export default function GridBackground() {
 
     resize();
     window.addEventListener("resize", resize, { passive: true });
-    window.addEventListener("pointermove", handleMove, { passive: true });
+    window.addEventListener("orientationchange", resize, { passive: true });
+    if (!coarsePointer) {
+      window.addEventListener("pointermove", handleMove, { passive: true });
+    }
     window.addEventListener("pointerdown", handleDown, { passive: true });
     document.documentElement.addEventListener("pointerleave", handleLeave);
 
     return () => {
       window.removeEventListener("resize", resize);
+      window.removeEventListener("orientationchange", resize);
       window.removeEventListener("pointermove", handleMove);
       window.removeEventListener("pointerdown", handleDown);
       document.documentElement.removeEventListener("pointerleave", handleLeave);

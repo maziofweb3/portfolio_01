@@ -8,6 +8,7 @@ export const CONTENT_SECTIONS = [
   "blog",
   "site",
   "tip",
+  "quote",
 ] as const;
 export type ContentSection = (typeof CONTENT_SECTIONS)[number];
 
@@ -29,6 +30,13 @@ export const techStackItemSchema = z.object({
   icon: z.string().default("⚡"),
 });
 
+export const heroCtaSchema = z.object({
+  text: z.string().min(1),
+  link: z.string().min(1),
+  variant: z.enum(["primary", "secondary"]).default("secondary"),
+});
+export type HeroCta = z.infer<typeof heroCtaSchema>;
+
 export const heroContentSchema = z.object({
   title: z.string().min(1),
   subtitle: z.string().default("FullStack"),
@@ -38,6 +46,7 @@ export const heroContentSchema = z.object({
   ctaLink: z.string().default("/projects"),
   secondaryCtaText: z.string().default("About Me"),
   secondaryCtaLink: z.string().default("/about"),
+  ctas: z.array(heroCtaSchema).default([]),
   typeAnimationSequence: z.array(z.string()).default([]),
   profileImage: mediaSchema.optional(),
   techStackTitle: z.string().default("[My Tech Stack]"),
@@ -135,20 +144,28 @@ export const blogPostSchema = z.object({
 });
 export type BlogPost = z.infer<typeof blogPostSchema>;
 
+export const trashedBlogPostSchema = blogPostSchema.extend({
+  deletedAt: z.string().default(""),
+  originalIndex: z.number().default(-1),
+});
+export type TrashedBlogPost = z.infer<typeof trashedBlogPostSchema>;
+
 export const blogContentSchema = z.object({
   title: z.string().min(1),
   description: z.string().default(""),
   posts: z.array(blogPostSchema).default([]),
+  trash: z.array(trashedBlogPostSchema).default([]),
 });
 export type BlogContent = z.infer<typeof blogContentSchema>;
 
 export const siteContentSchema = z.object({
   brandName: z.string().min(1).default("Somtochukwu"),
   brandImage: mediaSchema.optional(),
+  backgroundImage: mediaSchema.optional(),
   navItems: z.array(navItemSchema).default([]),
   footerText: z.string().default("SOMTOCHUKWU - ALL RIGHTS RESERVED"),
   footerSourceLabel: z.string().default("[SOURCE]"),
-  footerSourceUrl: z.string().default("https://github.com/soomtochukwu/Portfolio"),
+  footerSourceUrl: z.string().default("https://github.com/maziofweb3/portfolio_01"),
 });
 export type SiteContent = z.infer<typeof siteContentSchema>;
 
@@ -164,6 +181,47 @@ export const tipContentSchema = z.object({
 });
 export type TipContent = z.infer<typeof tipContentSchema>;
 
+export const quoteServiceOptionSchema = z.object({
+  label: z.string().min(1),
+  description: z.string().default(""),
+  low: z.number().min(0).default(0),
+  high: z.number().min(0).default(0),
+  delivery: z.string().default(""),
+});
+
+export const quoteServiceSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  description: z.string().default(""),
+  icon: z.string().default("✦"),
+  baseLow: z.number().min(0).default(0),
+  baseHigh: z.number().min(0).default(0),
+  options: z.array(quoteServiceOptionSchema).default([]),
+  addOns: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        label: z.string().min(1),
+        description: z.string().default(""),
+        low: z.number().min(0).default(0),
+        high: z.number().min(0).default(0),
+      })
+    )
+    .default([]),
+});
+
+export const quoteContentSchema = z.object({
+  title: z.string().min(1).default("Get an Estimate"),
+  eyebrow: z.string().default("[QUOTE]"),
+  description: z.string().default(""),
+  disclaimer: z.string().default(""),
+  currency: z.string().default("USD"),
+  ctaText: z.string().default("Send this estimate"),
+  ctaNote: z.string().default(""),
+  services: z.array(quoteServiceSchema).default([]),
+});
+export type QuoteContent = z.infer<typeof quoteContentSchema>;
+
 export const contentSchemas = {
   hero: heroContentSchema,
   about: aboutContentSchema,
@@ -172,6 +230,7 @@ export const contentSchemas = {
   blog: blogContentSchema,
   site: siteContentSchema,
   tip: tipContentSchema,
+  quote: quoteContentSchema,
 } as const;
 
 export type SectionContentMap = {
@@ -182,4 +241,5 @@ export type SectionContentMap = {
   blog: BlogContent;
   site: SiteContent;
   tip: TipContent;
+  quote: QuoteContent;
 };

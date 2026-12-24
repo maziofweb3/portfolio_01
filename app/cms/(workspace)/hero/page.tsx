@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
+    GripVertical,
     Image as ImageIcon,
     Layers,
     Megaphone,
@@ -34,24 +35,68 @@ import { useUnsavedChanges } from '@/components/cms/use-unsaved-changes';
 import { moveItem, makeKey } from '@/lib/list-utils';
 import type { HeroContent } from '@/lib/validation/content';
 
-type HeroForm = Omit<HeroContent, 'profileImage'>;
 type TechStackRow = { key: string; name: string; icon: string };
 type SequenceRow = { key: string; value: string };
-type HeroFormState = Omit<HeroForm, 'techStack' | 'typeAnimationSequence'> & {
-    techStack: TechStackRow[];
+type CtaRow = {
+    key: string;
+    text: string;
+    link: string;
+    variant: 'primary' | 'secondary';
+};
+type HeroFormState = {
+    title: string;
+    subtitle: string;
+    subtitleSuffix: string;
+    description: string;
+    ctas: CtaRow[];
+    techStackTitle: string;
+    techStackDescription: string;
     typeAnimationSequence: SequenceRow[];
+    techStack: TechStackRow[];
 };
 
 function formFromContent(content: HeroContent): HeroFormState {
+    const ctas: CtaRow[] =
+        content.ctas && content.ctas.length > 0
+            ? content.ctas.map((cta, index) => ({
+                  key: makeKey('cta'),
+                  text: cta.text || '',
+                  link: cta.link || '',
+                  variant:
+                      cta.variant === 'primary'
+                          ? 'primary'
+                          : index === 0
+                          ? 'primary'
+                          : 'secondary',
+              }))
+            : [
+                  ...(content.ctaText
+                      ? [
+                            {
+                                key: makeKey('cta'),
+                                text: content.ctaText,
+                                link: content.ctaLink || '/projects',
+                                variant: 'primary' as const,
+                            },
+                        ]
+                      : []),
+                  ...(content.secondaryCtaText
+                      ? [
+                            {
+                                key: makeKey('cta'),
+                                text: content.secondaryCtaText,
+                                link: content.secondaryCtaLink || '/about',
+                                variant: 'secondary' as const,
+                            },
+                        ]
+                      : []),
+              ];
     return {
         title: content.title || '',
         subtitle: content.subtitle || '',
         subtitleSuffix: content.subtitleSuffix || '',
         description: content.description || '',
-        ctaText: content.ctaText || '',
-        ctaLink: content.ctaLink || '',
-        secondaryCtaText: content.secondaryCtaText || '',
-        secondaryCtaLink: content.secondaryCtaLink || '',
+        ctas,
         techStackTitle: content.techStackTitle || '',
         techStackDescription: content.techStackDescription || '',
         typeAnimationSequence: (content.typeAnimationSequence || []).map(
@@ -140,7 +185,10 @@ export default function HeroCMSEditor() {
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
         const formData = new FormData();
-        const setText = (key: keyof HeroForm, value: string) => {
+        const setText = (
+            key: keyof Omit<HeroFormState, 'ctas' | 'typeAnimationSequence' | 'techStack'>,
+            value: string
+        ) => {
             formData.append(
                 key,
                 locks[key as string] ? 'SKIP_UPDATE' : value
@@ -151,12 +199,22 @@ export default function HeroCMSEditor() {
         setText('subtitle', form.subtitle);
         setText('subtitleSuffix', form.subtitleSuffix);
         setText('description', form.description);
-        setText('ctaText', form.ctaText);
-        setText('ctaLink', form.ctaLink);
-        setText('secondaryCtaText', form.secondaryCtaText);
-        setText('secondaryCtaLink', form.secondaryCtaLink);
         setText('techStackTitle', form.techStackTitle);
         setText('techStackDescription', form.techStackDescription);
+        formData.append(
+            'ctas',
+            locks.ctas
+                ? 'SKIP_UPDATE'
+                : JSON.stringify(
+                      form.ctas
+                          .map((cta) => ({
+                              text: cta.text.trim(),
+                              link: cta.link.trim(),
+                              variant: cta.variant,
+                          }))
+                          .filter((cta) => cta.text && cta.link)
+                  )
+        );
 
         formData.append(
             'typeAnimationSequence',
@@ -210,10 +268,7 @@ export default function HeroCMSEditor() {
         { key: 'subtitle', label: 'Subtitle' },
         { key: 'subtitleSuffix', label: 'Subtitle suffix' },
         { key: 'description', label: 'Description' },
-        { key: 'ctaText', label: 'Primary CTA text' },
-        { key: 'ctaLink', label: 'Primary CTA link' },
-        { key: 'secondaryCtaText', label: 'Secondary CTA text' },
-        { key: 'secondaryCtaLink', label: 'Secondary CTA link' },
+        { key: 'ctas', label: 'Call-to-action buttons' },
         { key: 'typeAnimationSequence', label: 'Typewriter sequence' },
         { key: 'techStackTitle', label: 'Tech stack title' },
         { key: 'techStackDescription', label: 'Tech stack description' },
@@ -262,7 +317,11 @@ export default function HeroCMSEditor() {
                         </CmsField>
 
                         <div className="grid gap-4 md:grid-cols-2">
-                            <CmsField label="Subtitle" htmlFor="hero-subtitle">
+                            <CmsField
+                                label="Subtitle prefix"
+                                htmlFor="hero-subtitle"
+                                hint="Shown before the animated word, e.g. FullStack"
+                            >
                                 <Input
                                     id="hero-subtitle"
                                     value={form.subtitle}
@@ -276,6 +335,7 @@ export default function HeroCMSEditor() {
                             <CmsField
                                 label="Subtitle suffix"
                                 htmlFor="hero-subtitle-suffix"
+                                hint="Shown after the animated word, e.g. Developer"
                             >
                                 <Input
                                     id="hero-subtitle-suffix"
@@ -291,6 +351,15 @@ export default function HeroCMSEditor() {
                                 />
                             </CmsField>
                         </div>
+                        <p className="rounded border border-gray-800 bg-black/30 px-3 py-2 text-[11px] text-gray-500">
+                            Render order: prefix + animated word (from the
+                            sequence below) + suffix. For example:{' '}
+                            <span className="font-mono text-gray-300">
+                                FullStack{' '}
+                                <span className="text-purple-300">W3B</span>{' '}
+                                Developer
+                            </span>
+                        </p>
 
                         <CmsField
                             label="Description"
@@ -311,78 +380,185 @@ export default function HeroCMSEditor() {
 
                     <CmsSectionCard
                         title="Calls to action"
-                        description="Primary and secondary buttons shown under the headline."
+                        description="Buttons shown under the headline. Reorder, duplicate, add or remove them."
                         icon={Megaphone}
+                        actions={
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={() =>
+                                    update('ctas', [
+                                        ...form.ctas,
+                                        {
+                                            key: makeKey('cta'),
+                                            text: '',
+                                            link: '/',
+                                            variant: 'secondary',
+                                        },
+                                    ])
+                                }
+                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                            >
+                                <Plus className="h-3.5 w-3.5 mr-1" />
+                                Add button
+                            </Button>
+                        }
                     >
-                        <div className="grid gap-4 md:grid-cols-2">
-                            <CmsField
-                                label="Primary button text"
-                                htmlFor="hero-cta-text"
-                            >
-                                <Input
-                                    id="hero-cta-text"
-                                    value={form.ctaText}
-                                    onChange={(e) =>
-                                        update('ctaText', e.target.value)
-                                    }
-                                    className={cmsInputClass}
-                                    placeholder="View my Projects"
-                                />
-                            </CmsField>
-                            <CmsField
-                                label="Primary button link"
-                                htmlFor="hero-cta-link"
-                            >
-                                <Input
-                                    id="hero-cta-link"
-                                    value={form.ctaLink}
-                                    onChange={(e) =>
-                                        update('ctaLink', e.target.value)
-                                    }
-                                    className={`${cmsInputClass} font-mono text-sm`}
-                                    placeholder="/projects"
-                                />
-                            </CmsField>
-                            <CmsField
-                                label="Secondary button text"
-                                htmlFor="hero-secondary-text"
-                            >
-                                <Input
-                                    id="hero-secondary-text"
-                                    value={form.secondaryCtaText}
-                                    onChange={(e) =>
-                                        update(
-                                            'secondaryCtaText',
-                                            e.target.value
-                                        )
-                                    }
-                                    className={cmsInputClass}
-                                    placeholder="About Me"
-                                />
-                            </CmsField>
-                            <CmsField
-                                label="Secondary button link"
-                                htmlFor="hero-secondary-link"
-                            >
-                                <Input
-                                    id="hero-secondary-link"
-                                    value={form.secondaryCtaLink}
-                                    onChange={(e) =>
-                                        update(
-                                            'secondaryCtaLink',
-                                            e.target.value
-                                        )
-                                    }
-                                    className={`${cmsInputClass} font-mono text-sm`}
-                                    placeholder="/about"
-                                />
-                            </CmsField>
+                        {form.ctas.length === 0 && (
+                            <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
+                                No buttons yet. Add one or more calls to action
+                                for the hero.
+                            </p>
+                        )}
+                        <div className="space-y-2">
+                            {form.ctas.map((cta, index) => (
+                                <div
+                                    key={cta.key}
+                                    className="rounded-md border border-gray-800 bg-black/30 p-3"
+                                >
+                                    <div className="mb-2 flex items-center justify-between gap-2">
+                                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                            <GripVertical className="h-3.5 w-3.5" />
+                                            Button {index + 1}
+                                        </span>
+                                        <CmsItemActions
+                                            label="call-to-action"
+                                            index={index}
+                                            total={form.ctas.length}
+                                            onMoveUp={() =>
+                                                update(
+                                                    'ctas',
+                                                    moveItem(form.ctas, index, -1)
+                                                )
+                                            }
+                                            onMoveDown={() =>
+                                                update(
+                                                    'ctas',
+                                                    moveItem(form.ctas, index, 1)
+                                                )
+                                            }
+                                            onDuplicate={() =>
+                                                update('ctas', [
+                                                    ...form.ctas.slice(
+                                                        0,
+                                                        index + 1
+                                                    ),
+                                                    {
+                                                        ...cta,
+                                                        key: makeKey('cta'),
+                                                    },
+                                                    ...form.ctas.slice(index + 1),
+                                                ])
+                                            }
+                                            onRemove={() =>
+                                                update(
+                                                    'ctas',
+                                                    form.ctas.filter(
+                                                        (entry) =>
+                                                            entry.key !== cta.key
+                                                    )
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                    <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_auto]">
+                                        <CmsField
+                                            label="Button text"
+                                            htmlFor={`hero-cta-text-${cta.key}`}
+                                        >
+                                            <Input
+                                                id={`hero-cta-text-${cta.key}`}
+                                                value={cta.text}
+                                                onChange={(e) =>
+                                                    update(
+                                                        'ctas',
+                                                        form.ctas.map((entry) =>
+                                                            entry.key === cta.key
+                                                                ? {
+                                                                      ...entry,
+                                                                      text: e
+                                                                          .target
+                                                                          .value,
+                                                                  }
+                                                                : entry
+                                                        )
+                                                    )
+                                                }
+                                                className={cmsInputClass}
+                                                placeholder="View my Projects"
+                                            />
+                                        </CmsField>
+                                        <CmsField
+                                            label="Link"
+                                            htmlFor={`hero-cta-link-${cta.key}`}
+                                        >
+                                            <Input
+                                                id={`hero-cta-link-${cta.key}`}
+                                                value={cta.link}
+                                                onChange={(e) =>
+                                                    update(
+                                                        'ctas',
+                                                        form.ctas.map((entry) =>
+                                                            entry.key === cta.key
+                                                                ? {
+                                                                      ...entry,
+                                                                      link: e
+                                                                          .target
+                                                                          .value,
+                                                                  }
+                                                                : entry
+                                                        )
+                                                    )
+                                                }
+                                                className={`${cmsInputClass} font-mono text-sm`}
+                                                placeholder="/projects"
+                                            />
+                                        </CmsField>
+                                        <CmsField
+                                            label="Style"
+                                            htmlFor={`hero-cta-variant-${cta.key}`}
+                                        >
+                                            <select
+                                                id={`hero-cta-variant-${cta.key}`}
+                                                value={cta.variant}
+                                                onChange={(e) =>
+                                                    update(
+                                                        'ctas',
+                                                        form.ctas.map((entry) =>
+                                                            entry.key === cta.key
+                                                                ? {
+                                                                      ...entry,
+                                                                      variant:
+                                                                          e.target
+                                                                              .value ===
+                                                                          'primary'
+                                                                              ? 'primary'
+                                                                              : 'secondary',
+                                                                  }
+                                                                : entry
+                                                        )
+                                                    )
+                                                }
+                                                className={cmsInputClass}
+                                            >
+                                                <option value="primary">
+                                                    Primary
+                                                </option>
+                                                <option value="secondary">
+                                                    Secondary
+                                                </option>
+                                            </select>
+                                        </CmsField>
+                                    </div>
+                                </div>
+                            ))}
                         </div>
+
                     </CmsSectionCard>
 
                     <CmsSectionCard
                         title="Typewriter sequence"
-                        description="Words animated after the subtitle. Reorder them to change the loop."
+                        description="Words typed between the subtitle prefix and suffix. Reorder them to change the loop."
                         icon={Type}
                         actions={
                             <Button
@@ -709,12 +885,24 @@ export default function HeroCMSEditor() {
                                         'Your hero description appears here.'}
                                 </p>
                                 <div className="flex flex-wrap gap-2">
-                                    <span className="inline-flex items-center rounded border border-purple-500 bg-purple-600 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white">
-                                        {form.ctaText || 'Primary CTA'}
-                                    </span>
-                                    {form.secondaryCtaText && (
-                                        <span className="inline-flex items-center rounded border border-gray-600 bg-black/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-300">
-                                            {form.secondaryCtaText}
+                                    {form.ctas
+                                        .filter((cta) => cta.text.trim())
+                                        .map((cta) => (
+                                            <span
+                                                key={cta.key}
+                                                title={cta.link}
+                                                className={
+                                                    cta.variant === 'primary'
+                                                        ? 'inline-flex items-center rounded border border-purple-500 bg-purple-600 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white'
+                                                        : 'inline-flex items-center rounded border border-gray-600 bg-black/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-300'
+                                                }
+                                            >
+                                                {cta.text}
+                                            </span>
+                                        ))}
+                                    {form.ctas.length === 0 && (
+                                        <span className="inline-flex items-center rounded border border-dashed border-gray-700 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                            No buttons
                                         </span>
                                     )}
                                 </div>

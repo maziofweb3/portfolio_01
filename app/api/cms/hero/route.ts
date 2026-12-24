@@ -54,6 +54,32 @@ export async function POST(request: NextRequest) {
       ),
       ctaText: resolveText(form, "ctaText", existing?.ctaText, "Get Started"),
       ctaLink: resolveText(form, "ctaLink", existing?.ctaLink, "/projects"),
+      ctas: resolveJson(
+        form,
+        "ctas",
+        existing?.ctas,
+        existing
+          ? [
+              {
+                text: existing.ctaText || "Get Started",
+                link: existing.ctaLink || "/projects",
+                variant: "primary",
+              },
+              ...(existing.secondaryCtaText
+                ? [
+                    {
+                      text: existing.secondaryCtaText,
+                      link: existing.secondaryCtaLink || "/about",
+                      variant: "secondary",
+                    },
+                  ]
+                : []),
+            ]
+          : [
+              { text: "Get Started", link: "/projects", variant: "primary" },
+              { text: "About Me", link: "/about", variant: "secondary" },
+            ]
+      ),
       secondaryCtaText: resolveText(
         form,
         "secondaryCtaText",

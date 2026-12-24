@@ -13,6 +13,10 @@ const articles = [
     file: "free-models-and-browse-cli.md",
     exportName: "freeModelsBrowseArticleContent",
   },
+  {
+    file: "how-this-portfolio-works.md",
+    exportName: "howThisPortfolioWorksArticleContent",
+  },
 ];
 
 const lines = [

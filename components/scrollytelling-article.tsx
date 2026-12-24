@@ -9,9 +9,14 @@ import {
 } from "react";
 
 import { MarkdownBody } from "@/components/markdown-content";
+import { useSoftSnap } from "@/components/soft-snap";
 import { parseBlogArticle } from "@/lib/blog-sections";
 
-const HIDE_COLLAPSE_DELAY_MS = 720;
+// Wait for the slower media/content exit transition to finish before the
+// layout collapses the media slot and recenters the text.
+const HIDE_COLLAPSE_DELAY_MS = 1250;
+const REVEAL_SECTION_RATIO = 0.225;
+const HIDE_SECTION_RATIO = 0.2;
 
 function renderCaption(caption: string) {
   return caption.split(/(`[^`]+`)/g).map((part, index) => {
@@ -67,11 +72,18 @@ export default function ScrollytellingArticle({
     };
   }, [parsed]);
 
+  useSoftSnap({
+    rootRef,
+    targetsSelector: ".scrolly-intro, .scrolly-section",
+    enabled:
+      parsed.sections.some((section) => section.snap) ||
+      (parsed.intro.trim() !== "" && parsed.sections.length > 0),
+  });
+
   useEffect(() => {
-    const nodes = rootRef.current?.querySelectorAll<HTMLElement>(
-      "[data-scrolly-media]"
-    );
-    if (!nodes || nodes.length === 0) return;
+    const root = rootRef.current;
+    const nodes = root?.querySelectorAll<HTMLElement>("[data-scrolly-media]");
+    if (!root || !nodes || nodes.length === 0) return;
 
     let cancelled = false;
     visibleRef.current = {};
@@ -128,12 +140,30 @@ export default function ScrollytellingArticle({
       typeof window.matchMedia === "function" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    if (prefersReducedMotion || typeof IntersectionObserver === "undefined") {
+    if (
+      prefersReducedMotion ||
+      typeof window.requestAnimationFrame !== "function"
+    ) {
       markAllVisible();
       return () => {
         cancelled = true;
         clearAllTimers();
       };
+    }
+
+    // Find the real scrolling viewport: the CMS preview container or window.
+    let scrollParent: HTMLElement | null = root.parentElement;
+    let scroller: HTMLElement | null = null;
+    while (scrollParent) {
+      const style = window.getComputedStyle(scrollParent);
+      if (
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        scrollParent.scrollHeight > scrollParent.clientHeight + 1
+      ) {
+        scroller = scrollParent;
+        break;
+      }
+      scrollParent = scrollParent.parentElement;
     }
 
     const show = (id: string) => {
@@ -198,25 +228,64 @@ export default function ScrollytellingArticle({
       timersRef.current.set(id, timer);
     };
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const id = (entry.target as HTMLElement).dataset.scrollyMedia;
-          if (!id) continue;
-          if (entry.isIntersecting) show(id);
-          else hide(id);
-        }
-      },
-      {
-        threshold: 0,
-        rootMargin: "-18% 0px -8% 0px",
-      }
-    );
+    const evaluate = () => {
+      if (cancelled) return;
+      const viewportTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const viewportHeight = scroller
+        ? scroller.clientHeight
+        : window.innerHeight;
+      if (viewportHeight <= 0) return;
+      const viewportBottom = viewportTop + viewportHeight;
 
-    nodes.forEach((node) => observer.observe(node));
+      nodes.forEach((node) => {
+        const id = node.dataset.scrollyMedia;
+        if (!id) return;
+        const rect = node.getBoundingClientRect();
+        const visibleHeight = Math.max(
+          0,
+          Math.min(rect.bottom, viewportBottom) -
+            Math.max(rect.top, viewportTop)
+        );
+        const ratio = visibleHeight / viewportHeight;
+        const wanted = desiredRef.current[id] === true;
+
+        if (!wanted) {
+          if (ratio >= REVEAL_SECTION_RATIO) show(id);
+        } else if (ratio < HIDE_SECTION_RATIO) {
+          hide(id);
+        }
+      });
+    };
+
+    let frame = 0;
+    const schedule = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        evaluate();
+      });
+    };
+
+    // Measure the connected section's overlap with the scrolling viewport.
+    // Media only starts when 22.5% of the viewport height shows its section.
+    schedule();
+    const listener: EventTarget = scroller ?? window;
+    listener.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule, { passive: true });
+
+    const observer =
+      typeof ResizeObserver !== "undefined"
+        ? new ResizeObserver(schedule)
+        : null;
+    observer?.observe(root);
+    if (scroller) observer?.observe(scroller);
+
     return () => {
       cancelled = true;
-      observer.disconnect();
+      if (frame) window.cancelAnimationFrame(frame);
+      listener.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      observer?.disconnect();
       clearAllTimers();
     };
   }, [parsed]);
@@ -274,7 +343,7 @@ export default function ScrollytellingArticle({
                       className="scrolly-media-card"
                       style={
                         {
-                          "--scrolly-delay": `${index * 120}ms`,
+                          "--scrolly-delay": `${index * 180}ms`,
                         } as CSSProperties
                       }
                     >

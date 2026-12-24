@@ -12,7 +12,9 @@ export function getMailTransporter() {
 
   return nodemailer.createTransport({
     service: "gmail",
-    auth: { user, pass },
+    // Google displays App Passwords in groups of four; strip any whitespace
+    // pasted from the Google Account page so auth receives the 16 real chars.
+    auth: { user, pass: pass.replace(/\s+/g, "") },
   });
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import TechStack from "@/components/tech-stack";
 import { TypeAnimation } from "react-type-animation";
@@ -8,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import type { HeroContent } from "@/lib/validation/content";
+import { useSoftSnap } from "@/components/soft-snap";
 
 export default function HomeClient({ hero }: { hero: HeroContent }) {
   const profileImage = hero.profileImage?.url || "/maziofweb3.webp";
@@ -15,6 +17,35 @@ export default function HomeClient({ hero }: { hero: HeroContent }) {
     word,
     1000,
   ]);
+  const ctas =
+    hero.ctas && hero.ctas.length > 0
+      ? hero.ctas
+      : [
+          {
+            text: hero.ctaText || "View my Projects",
+            link: hero.ctaLink || "/projects",
+            variant: "primary" as const,
+          },
+          ...(hero.secondaryCtaText
+            ? [
+                {
+                  text: hero.secondaryCtaText,
+                  link: hero.secondaryCtaLink || "/about",
+                  variant: "secondary" as const,
+                },
+              ]
+            : []),
+        ];
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.add("home-snap-root");
+    return () => root.classList.remove("home-snap-root");
+  }, []);
+
+  useSoftSnap({
+    targetsSelector: "#hero-section, #tech-stack-section",
+  });
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -81,19 +112,21 @@ export default function HomeClient({ hero }: { hero: HeroContent }) {
               transition={{ delay: 0.8, duration: 0.5 }}
               className="flex flex-wrap gap-4"
             >
-              <Button asChild size="lg">
-                <Link href={hero.ctaLink || "/projects"}>
-                  {hero.ctaText || "View my Projects"}{" "}
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-              {hero.secondaryCtaText && (
-                <Button variant="outline" size="lg" asChild>
-                  <Link href={hero.secondaryCtaLink || "/about"}>
-                    {hero.secondaryCtaText}
+              {ctas.map((cta, index) => (
+                <Button
+                  key={`${cta.text}-${index}`}
+                  variant={cta.variant === "secondary" ? "outline" : "default"}
+                  size="lg"
+                  asChild
+                >
+                  <Link href={cta.link || "/projects"}>
+                    {cta.text}
+                    {cta.variant !== "secondary" && (
+                      <ArrowRight className="ml-2 h-4 w-4" />
+                    )}
                   </Link>
                 </Button>
-              )}
+              ))}
             </motion.div>
           </motion.div>
 

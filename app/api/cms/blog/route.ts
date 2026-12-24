@@ -89,6 +89,16 @@ export async function POST(request: NextRequest) {
       throw new BadRequestError(`Duplicate blog slug: "${duplicate}"`);
     }
 
+    const trashData = resolveJson<unknown[]>(
+      form,
+      "trash",
+      existing?.trash,
+      []
+    );
+    if (!Array.isArray(trashData)) {
+      throw new BadRequestError('Field "trash" must be an array');
+    }
+
     const data = {
       title: resolveEditableText(form, "title", existing?.title, "Blog"),
       description: resolveEditableText(
@@ -98,6 +108,7 @@ export async function POST(request: NextRequest) {
         "Thoughts and notes on Web3 and software engineering."
       ),
       posts: postsData,
+      trash: trashData,
     };
 
     const parsed = blogContentSchema.safeParse(data);

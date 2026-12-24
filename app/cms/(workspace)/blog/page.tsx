@@ -18,10 +18,21 @@ import {
     Save,
     Settings,
     Terminal,
+    RotateCcw,
     Trash2,
     X,
 } from 'lucide-react';
 
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import { LoadingButton } from '@/components/ui/loading-button';
 import { CmsBlogSkeleton } from '@/components/loading/skeletons';
@@ -36,7 +47,7 @@ import { BlogStepsBuilder } from '@/components/blog-steps-builder';
 import { BlogEditorGuide } from '@/components/blog-editor-guide';
 import { BlogMediaLibrary } from '@/components/blog-media-library';
 import ScrollytellingArticle from '@/components/scrollytelling-article';
-import type { BlogPost } from '@/lib/validation/content';
+import type { BlogPost, TrashedBlogPost } from '@/lib/validation/content';
 
 type EditablePost = Omit<BlogPost, 'tags'> & {
     key: string;
@@ -240,6 +251,13 @@ export default function BlogCMSEditor() {
     const [pageTitle, setPageTitle] = useState('');
     const [pageDescription, setPageDescription] = useState('');
     const [posts, setPosts] = useState<EditablePost[]>([]);
+    const [trash, setTrash] = useState<TrashedBlogPost[]>([]);
+    const [confirmState, setConfirmState] = useState<
+        | { type: 'post'; index: number }
+        | { type: 'permanent'; key: string }
+        | { type: 'empty' }
+        | null
+    >(null);
     const [activeKey, setActiveKey] = useState('');
     const [activeTab, setActiveTab] = useState<EditorTab>('content');
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
@@ -265,6 +283,7 @@ export default function BlogCMSEditor() {
                       )
                     : [];
                 setPosts(mapped);
+                setTrash(Array.isArray(data.trash) ? data.trash : []);
                 if (mapped.length > 0) {
                     setActiveKey(mapped[0].key);
                 }
@@ -299,8 +318,9 @@ export default function BlogCMSEditor() {
                 (total, post) => total + (post.media?.length || 0),
                 0
             ),
+            trash: trash.length,
         }),
-        [posts]
+        [posts, trash]
     );
 
     const updatePost = <K extends keyof EditablePost>(
@@ -357,13 +377,81 @@ export default function BlogCMSEditor() {
     const removePost = (index: number) => {
         const removing = posts[index];
         if (!removing) return;
+        const {
+            key: _key,
+            tagsText,
+            coverFile: _coverFile,
+            removeCover: _removeCover,
+            ...rest
+        } = removing;
+        void _key;
+        void _coverFile;
+        void _removeCover;
+        const trashed: TrashedBlogPost = {
+            ...rest,
+            tags: tagsText
+                .split(',')
+                .map((tag) => tag.trim())
+                .filter(Boolean),
+            deletedAt: new Date().toISOString(),
+            originalIndex: index,
+        };
+        setTrash((prev) => [trashed, ...prev]);
         const remaining = posts.filter((_, i) => i !== index);
         setPosts(remaining);
         if (removing.key === activePost?.key) {
             const next = remaining[Math.min(index, remaining.length - 1)];
             setActiveKey(next?.key || '');
         }
-        toast.success('Post removed');
+        toast.success('Post moved to trash', {
+            description: 'Restore it from Trash before saving a permanent delete.',
+        });
+    };
+
+    const restoreFromTrash = (trashed: TrashedBlogPost) => {
+        const existingSlugs = new Set(posts.map((post) => post.slug));
+        let slug = slugify(trashed.slug || trashed.title) || 'post';
+        if (existingSlugs.has(slug)) {
+            let counter = 2;
+            const base = slug;
+            while (existingSlugs.has(`${base}-${counter}`)) counter += 1;
+            slug = `${base}-${counter}`;
+        }
+        const restored = toEditablePost({ ...trashed, slug });
+        const insertAt =
+            trashed.originalIndex >= 0
+                ? Math.min(trashed.originalIndex, posts.length)
+                : posts.length;
+        setPosts((prev) => [
+            ...prev.slice(0, insertAt),
+            restored,
+            ...prev.slice(insertAt),
+        ]);
+        setTrash((prev) =>
+            prev.filter(
+                (entry) =>
+                    !(
+                        entry.slug === trashed.slug &&
+                        entry.deletedAt === trashed.deletedAt
+                    )
+            )
+        );
+        setActiveKey(restored.key);
+        setActiveTab('content');
+        toast.success('Post restored from trash');
+    };
+
+    const permanentlyDelete = (trashed: TrashedBlogPost) => {
+        setTrash((prev) =>
+            prev.filter(
+                (entry) =>
+                    !(
+                        entry.slug === trashed.slug &&
+                        entry.deletedAt === trashed.deletedAt
+                    )
+            )
+        );
+        toast.success('Post permanently deleted');
     };
 
     const movePost = (index: number, direction: -1 | 1) => {
@@ -493,6 +581,7 @@ export default function BlogCMSEditor() {
             });
 
             submitData.append('posts', JSON.stringify(serializedPosts));
+            submitData.append('trash', JSON.stringify(trash));
 
             const response = await fetch('/api/cms/blog', {
                 method: 'POST',
@@ -518,6 +607,7 @@ export default function BlogCMSEditor() {
                               toEditablePost(post)
                           )
                         : [];
+                    setTrash(Array.isArray(saved.trash) ? saved.trash : []);
                     const activeSlug = activePost
                         ? slugify(activePost.slug || activePost.title)
                         : '';
@@ -827,6 +917,96 @@ export default function BlogCMSEditor() {
 
                                 <Card className="shrink-0 bg-black/60 border-gray-700 backdrop-blur-md">
                                     <CardHeader className="pb-2 pt-4">
+                                        <div className="flex items-center justify-between gap-2">
+                                            <CardTitle className="flex items-center gap-2 text-base text-white">
+                                                <Trash2 className="h-4 w-4 text-rose-400" />
+                                                Trash ({trash.length})
+                                            </CardTitle>
+                                            {trash.length > 0 && (
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() =>
+                                                        setConfirmState({
+                                                            type: 'empty',
+                                                        })
+                                                    }
+                                                    className="h-7 border-rose-500/30 bg-rose-500/5 px-2 text-[10px] text-rose-300 hover:bg-rose-500/10"
+                                                >
+                                                    Empty
+                                                </Button>
+                                            )}
+                                        </div>
+                                    </CardHeader>
+                                    <CardContent className="space-y-2">
+                                        {trash.length === 0 ? (
+                                            <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-[11px] text-gray-500">
+                                                Deleted posts rest here until
+                                                you restore or permanently
+                                                delete them.
+                                            </p>
+                                        ) : (
+                                            trash.map((item) => (
+                                                <div
+                                                    key={`${item.slug}-${item.deletedAt}`}
+                                                    className="rounded-md border border-gray-700 bg-black/30 p-2.5"
+                                                >
+                                                    <p className="truncate text-xs font-medium text-white">
+                                                        {item.title ||
+                                                            'Untitled post'}
+                                                    </p>
+                                                    <p className="mt-0.5 truncate font-mono text-[10px] text-gray-500">
+                                                        /{item.slug}
+                                                    </p>
+                                                    <p className="mt-1 text-[10px] text-gray-500">
+                                                        Deleted{' '}
+                                                        {item.deletedAt
+                                                            ? new Date(
+                                                                  item.deletedAt
+                                                              ).toLocaleString()
+                                                            : 'just now'}
+                                                    </p>
+                                                    <div className="mt-2 flex gap-1.5">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                restoreFromTrash(
+                                                                    item
+                                                                )
+                                                            }
+                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] text-emerald-300 transition hover:bg-emerald-500/20"
+                                                        >
+                                                            <RotateCcw className="h-3 w-3" />
+                                                            Restore
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() =>
+                                                                setConfirmState({
+                                                                    type: 'permanent',
+                                                                    key: `${item.slug}-${item.deletedAt}`,
+                                                                })
+                                                            }
+                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-300 transition hover:bg-rose-500/20"
+                                                        >
+                                                            <Trash2 className="h-3 w-3" />
+                                                            Delete forever
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                        <p className="text-[10px] leading-relaxed text-gray-500">
+                                            Trash changes are saved with the
+                                            blog. Save after restoring or
+                                            deleting forever.
+                                        </p>
+                                    </CardContent>
+                                </Card>
+
+                                <Card className="shrink-0 bg-black/60 border-gray-700 backdrop-blur-md">
+                                    <CardHeader className="pb-2 pt-4">
                                         <CardTitle className="text-base text-white">
                                             Blog Page Settings
                                         </CardTitle>
@@ -879,7 +1059,7 @@ export default function BlogCMSEditor() {
                     <main className="min-w-0 flex-1 space-y-5 p-4 lg:overflow-y-auto lg:p-6">
                         <BlogEditorGuide />
 
-                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+                        <div className="grid grid-cols-2 gap-3 sm:grid-cols-6">
                             {[
                                 { label: 'Total Posts', value: stats.total },
                                 {
@@ -889,6 +1069,7 @@ export default function BlogCMSEditor() {
                                 { label: 'Drafts', value: stats.drafts },
                                 { label: 'Featured', value: stats.featured },
                                 { label: 'Media Items', value: stats.media },
+                                { label: 'In Trash', value: stats.trash },
                             ].map((stat) => (
                                 <Card
                                     key={stat.label}
@@ -990,13 +1171,14 @@ export default function BlogCMSEditor() {
                                                         size="sm"
                                                         variant="destructive"
                                                         onClick={() =>
-                                                            removePost(
-                                                                activeIndex
-                                                            )
+                                                            setConfirmState({
+                                                                type: 'post',
+                                                                index: activeIndex,
+                                                            })
                                                         }
                                                     >
                                                         <Trash2 className="h-4 w-4 mr-1" />
-                                                        Delete
+                                                        Move to trash
                                                     </Button>
                                                 </div>
                                             </div>
@@ -1695,6 +1877,112 @@ export default function BlogCMSEditor() {
                         </div>
                     </aside>
                 </form>
+
+                <AlertDialog
+                    open={confirmState !== null}
+                    onOpenChange={(open) => {
+                        if (!open) setConfirmState(null);
+                    }}
+                >
+                    <AlertDialogContent className="border-gray-700 bg-zinc-950 text-white">
+                        {confirmState?.type === 'post' && (
+                            <>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Move this post to trash?
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription className="text-gray-400">
+                                        &ldquo;
+                                        {posts[confirmState.index]?.title ||
+                                            'Untitled post'}
+                                        &rdquo; will be moved to Trash. You
+                                        can restore it before saving or
+                                        permanently delete it later.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                        Cancel
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        onClick={() => {
+                                            removePost(confirmState.index);
+                                            setConfirmState(null);
+                                        }}
+                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                    >
+                                        Move to trash
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </>
+                        )}
+                        {confirmState?.type === 'permanent' && (
+                            <>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Permanently delete this post?
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription className="text-gray-400">
+                                        This cannot be undone after you save
+                                        the blog.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                        Cancel
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        onClick={() => {
+                                            const target = trash.find(
+                                                (entry) =>
+                                                    `${entry.slug}-${entry.deletedAt}` ===
+                                                    confirmState.key
+                                            );
+                                            if (target)
+                                                permanentlyDelete(target);
+                                            setConfirmState(null);
+                                        }}
+                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                    >
+                                        Delete forever
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </>
+                        )}
+                        {confirmState?.type === 'empty' && (
+                            <>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>
+                                        Empty the trash?
+                                    </AlertDialogTitle>
+                                    <AlertDialogDescription className="text-gray-400">
+                                        All {trash.length} item
+                                        {trash.length === 1 ? '' : 's'} in
+                                        Trash will be permanently deleted when
+                                        you save.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                        Cancel
+                                    </AlertDialogCancel>
+                                    <AlertDialogAction
+                                        onClick={() => {
+                                            setTrash([]);
+                                            setConfirmState(null);
+                                            toast.success(
+                                                'Trash emptied. Save to apply.'
+                                            );
+                                        }}
+                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                    >
+                                        Empty trash
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </>
+                        )}
+                    </AlertDialogContent>
+                </AlertDialog>
             </div>
         </div>
     );

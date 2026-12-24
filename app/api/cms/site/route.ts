@@ -75,6 +75,24 @@ export async function POST(request: NextRequest) {
       data.brandImage = existing.brandImage;
     }
 
+    const backgroundFile = getFile(form, "backgroundImage");
+    if (backgroundFile) {
+      const upload = await uploadToCloudinary(
+        backgroundFile,
+        "portfolio/site"
+      );
+      data.backgroundImage = {
+        url: upload.secure_url,
+        alt: "",
+        type: "image",
+        filename: backgroundFile.name,
+      };
+    } else if (form.get("remove_background_image") === "true") {
+      delete data.backgroundImage;
+    } else if (existing?.backgroundImage) {
+      data.backgroundImage = existing.backgroundImage;
+    }
+
     const parsed = siteContentSchema.safeParse(data);
     if (!parsed.success) {
       return NextResponse.json(

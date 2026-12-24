@@ -11,12 +11,20 @@ import Image from "next/image";
 import type { SiteContent } from "@/lib/validation/content";
 import { defaultSiteContent } from "@/lib/content-defaults";
 
-export default function Navbar({ site = defaultSiteContent }: { site?: SiteContent }) {
+export default function Navbar({
+  site = defaultSiteContent,
+  profileImage = "",
+}: {
+  site?: SiteContent;
+  profileImage?: string;
+}) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
   const navItems = site.navItems.length > 0 ? site.navItems : defaultSiteContent.navItems;
-  const brandImage = site.brandImage?.url || "/maziofweb3.webp";
+  // The header icon always mirrors the hero profile image.
+  const brandImage =
+    profileImage || site.brandImage?.url || "/maziofweb3.webp";
 
   useEffect(() => {
     let ticking = false;
@@ -48,7 +56,7 @@ export default function Navbar({ site = defaultSiteContent }: { site?: SiteConte
           <Link href="/" className="text-base flex font-mono font-bold space-x-2 uppercase tracking-wider">
             <Image
               src={brandImage}
-              alt={site.brandImage?.alt || site.brandName}
+              alt={site.brandName}
               className="rounded-none border border-primary object-cover"
               width={30}
               height={20}

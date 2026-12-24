@@ -94,15 +94,12 @@ const guideItems = [
 
 export function BlogEditorGuide() {
   return (
-    <details
-      open
-      className="mb-5 rounded-lg border border-gray-700 bg-black/60 px-4 py-3 text-gray-300"
-    >
+    <details className="mb-5 rounded-lg border border-gray-700 bg-black/60 px-4 py-3 text-gray-300">
       <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm font-medium text-white">
         <BookOpen className="h-4 w-4 text-blue-400" />
         Editor guide: what every tool does
         <span className="text-[11px] font-normal text-gray-500">
-          (click to collapse)
+          (click to expand)
         </span>
       </summary>
       <div className="mt-3 grid gap-x-6 gap-y-2.5 md:grid-cols-2 xl:grid-cols-3">

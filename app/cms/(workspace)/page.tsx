@@ -8,10 +8,12 @@ import {
     ArrowUpRight,
     BookOpen,
     Briefcase,
+    Calculator,
     Coins,
     FileText,
     FolderGit2,
     Globe,
+    HardDrive,
     Home,
     Image as ImageIcon,
     Mail,
@@ -122,21 +124,89 @@ const SECTIONS = [
             'from-yellow-500/20 to-amber-500/5 text-yellow-300 border-yellow-500/20',
     },
     {
+        href: '/cms/quote',
+        publicHref: '/quote',
+        title: 'Quote Page',
+        description:
+            'Estimate calculator services, tiers, add-ons, USD ranges and enquiry copy.',
+        icon: Calculator,
+        accent:
+            'from-cyan-500/20 to-sky-500/5 text-cyan-300 border-cyan-500/20',
+    },
+    {
         href: '/cms/site',
         publicHref: '/',
         title: 'Site & Footer',
         description:
-            'Brand name, navbar links, footer text, source label and source link.',
+            'Brand name, background image, navbar links, footer text, source label and source link.',
         icon: Settings,
         accent:
             'from-slate-500/20 to-zinc-500/5 text-slate-300 border-slate-500/20',
     },
 ];
 
+type StorageSummary = {
+    usedBytes: number;
+    limitBytes: number;
+    remainingBytes: number;
+    percentUsed: number;
+    buckets: { name: string; objects: number; bytes: number }[];
+};
+
+function formatBytes(bytes: number) {
+    if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
+    const index = Math.min(
+        units.length - 1,
+        Math.floor(Math.log(bytes) / Math.log(1024))
+    );
+    const value = bytes / Math.pow(1024, index);
+    return `${value >= 10 || index === 0 ? value.toFixed(0) : value.toFixed(1)} ${
+        units[index]
+    }`;
+}
+
 export default function CMSDashboard() {
     const { data: session } = useSession();
     const [summary, setSummary] = useState<DashboardSummary>(EMPTY_SUMMARY);
     const [loadingSummary, setLoadingSummary] = useState(true);
+    const [storage, setStorage] = useState<StorageSummary | null>(null);
+    const [loadingStorage, setLoadingStorage] = useState(true);
+    const [storageError, setStorageError] = useState('');
+    const [storageRetryKey, setStorageRetryKey] = useState(0);
+
+    useEffect(() => {
+        let cancelled = false;
+        fetch('/api/cms/storage')
+            .then(async (res) => {
+                const body = await res.json().catch(() => null);
+                if (!res.ok) {
+                    throw new Error(
+                        body?.error || 'Failed to read storage usage'
+                    );
+                }
+                return body as StorageSummary;
+            })
+            .then((body) => {
+                if (cancelled) return;
+                setStorage(body);
+                setStorageError('');
+            })
+            .catch((error: unknown) => {
+                if (cancelled) return;
+                setStorageError(
+                    error instanceof Error
+                        ? error.message
+                        : 'Failed to read storage usage'
+                );
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingStorage(false);
+            });
+        return () => {
+            cancelled = true;
+        };
+    }, [storageRetryKey]);
 
     useEffect(() => {
         let cancelled = false;
@@ -346,7 +416,7 @@ export default function CMSDashboard() {
                                 Manage content
                             </h2>
                             <span className="text-xs text-gray-500">
-                                7 editable sections
+                                {SECTIONS.length} editable sections
                             </span>
                         </div>
 
@@ -489,6 +559,119 @@ export default function CMSDashboard() {
 
                         <Card className="border-gray-700 bg-black/50 backdrop-blur-sm">
                             <CardContent className="p-4">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-gray-300">
+                                        <HardDrive className="h-4 w-4 text-cyan-300" />
+                                        Supabase storage
+                                    </h2>
+                                    {storage && !loadingStorage && (
+                                        <span className="font-mono text-[11px] text-gray-400">
+                                            {formatBytes(storage.usedBytes)} /{' '}
+                                            {formatBytes(storage.limitBytes)}
+                                        </span>
+                                    )}
+                                </div>
+
+                                {loadingStorage && (
+                                    <div className="mt-3 space-y-2">
+                                        <Skeleton className="h-3 w-full bg-zinc-800" />
+                                        <Skeleton className="h-3 w-32 bg-zinc-800" />
+                                    </div>
+                                )}
+
+                                {!loadingStorage && storageError && (
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-[11px] text-rose-300">
+                                        <span>{storageError}</span>
+                                        <Button
+                                            type="button"
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => {
+                                                setLoadingStorage(true);
+                                                setStorageError('');
+                                                setStorageRetryKey(
+                                                    (key) => key + 1
+                                                );
+                                            }}
+                                            className="h-7 border-rose-500/30 bg-black/30 px-2 text-[10px] text-rose-200 hover:bg-rose-500/10"
+                                        >
+                                            Retry
+                                        </Button>
+                                    </div>
+                                )}
+
+                                {!loadingStorage && storage && (
+                                    <>
+                                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+                                            <div
+                                                className={`h-full rounded-full transition-all ${
+                                                    storage.percentUsed >= 90
+                                                        ? 'bg-rose-500'
+                                                        : storage.percentUsed >=
+                                                          70
+                                                        ? 'bg-amber-400'
+                                                        : 'bg-cyan-400'
+                                                }`}
+                                                style={{
+                                                    width: `${Math.min(
+                                                        100,
+                                                        Math.max(
+                                                            0,
+                                                            storage.percentUsed
+                                                        )
+                                                    )}%`,
+                                                }}
+                                            />
+                                        </div>
+                                        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-400">
+                                            <span>
+                                                {storage.percentUsed.toFixed(1)}%
+                                                used
+                                            </span>
+                                            <span className="font-mono text-emerald-300">
+                                                {formatBytes(
+                                                    storage.remainingBytes
+                                                )}{' '}
+                                                remaining
+                                            </span>
+                                        </div>
+                                        {storage.buckets.length > 0 && (
+                                            <div className="mt-3 space-y-1.5 border-t border-gray-800 pt-3">
+                                                {storage.buckets.map(
+                                                    (bucket) => (
+                                                        <div
+                                                            key={bucket.name}
+                                                            className="flex items-center justify-between gap-2 text-[11px]"
+                                                        >
+                                                            <span className="truncate font-mono text-gray-400">
+                                                                {bucket.name}
+                                                            </span>
+                                                            <span className="shrink-0 font-mono text-gray-500">
+                                                                {bucket.objects}{' '}
+                                                                files ·{' '}
+                                                                {formatBytes(
+                                                                    bucket.bytes
+                                                                )}
+                                                            </span>
+                                                        </div>
+                                                    )
+                                                )}
+                                            </div>
+                                        )}
+                                        <p className="mt-3 text-[10px] leading-relaxed text-gray-500">
+                                            Includes files in every Supabase
+                                            storage bucket. The 1 GiB figure
+                                            is the default free-tier budget;
+                                            set SUPABASE_STORAGE_LIMIT_BYTES
+                                            to match your plan.
+                                        </p>
+                                    </>
+                                )}
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-gray-700 bg-black/50 backdrop-blur-sm">
+                            <CardContent className="p-4">
                                 <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300">
                                     Live pages
                                 </h2>
@@ -504,6 +687,10 @@ export default function CMSDashboard() {
                                         {
                                             href: '/contact',
                                             label: 'Contact',
+                                        },
+                                        {
+                                            href: '/quote',
+                                            label: 'Quote page',
                                         },
                                         {
                                             href: '/tip_me',

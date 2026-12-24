@@ -6,9 +6,23 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Only the home page (identified by its hero section) opts into gentle snapping. */
-html:has(#hero-section) {
+/* The home page opts into gentle snapping while mounted. */
+html.home-snap-root {
   scroll-snap-type: y proximity;
+  scroll-padding-top: 5.5rem;
+}
+
+html.home-snap-root #hero-section,
+html.home-snap-root #tech-stack-section {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+/* JS soft-snap owns the scroll while active; disable native snap so the two
+   never fight over the same animation. */
+.soft-snap-active {
+  scroll-snap-type: none !important;
+  scroll-behavior: auto !important;
 }
 
 @layer base {
@@ -293,8 +307,10 @@ html.custom-cursor-enabled *::after {
     scroll-behavior: auto;
   }
 
-  html:has(#hero-section) {
-    scroll-snap-type: none;
+  .home-snap-root,
+  .blog-snap-root,
+  .blog-snap-scroller {
+    scroll-snap-type: none !important;
   }
 
   .star-twinkle,
@@ -719,7 +735,7 @@ html.blog-snap-root {
 .scrolly-intro[data-snap="true"],
 .scrolly-section[data-snap="true"] {
   scroll-snap-align: start;
-  scroll-snap-stop: normal;
+  scroll-snap-stop: always;
 }
 
 .scrolly-section[data-snap="false"] {
@@ -791,16 +807,17 @@ html.blog-snap-root {
 
 .scrolly-media-card {
   --scrolly-delay: 0ms;
-  --scrolly-enter-x: 72px;
+  --scrolly-enter-x: 76px;
   --scrolly-clip-hidden: inset(0 0 0 100%);
+  --scrolly-media-ease: cubic-bezier(0.22, 1, 0.36, 1);
   margin: 0;
   opacity: 0;
   transform: translate3d(var(--scrolly-enter-x), 0, 0);
   clip-path: var(--scrolly-clip-hidden);
   transition:
-    opacity 460ms ease,
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1),
-    clip-path 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 900ms ease,
+    transform 1150ms var(--scrolly-media-ease),
+    clip-path 1150ms var(--scrolly-media-ease);
   transition-delay: 0ms;
   will-change: opacity, transform, clip-path;
 }
@@ -878,17 +895,17 @@ html.blog-snap-root {
     margin-inline: auto;
     padding-inline: clamp(1.5rem, 4vw, 4rem);
     transition:
-      transform 720ms cubic-bezier(0.16, 1, 0.3, 1) 160ms,
-      opacity 560ms ease 160ms;
+      transform 1200ms cubic-bezier(0.22, 1, 0.36, 1) 280ms,
+      opacity 900ms ease 280ms;
     will-change: transform, opacity;
   }
 
   .scrolly-section.has-media.is-right .scrolly-content {
-    --scrolly-content-enter-x: 64px;
+    --scrolly-content-enter-x: 68px;
   }
 
   .scrolly-section.has-media.is-left .scrolly-content {
-    --scrolly-content-enter-x: -64px;
+    --scrolly-content-enter-x: -68px;
   }
 
   /* Before the media arrives, snap text to the media edge with no transition... */
@@ -957,12 +974,9 @@ html.blog-snap-root {
     align-self: start;
     max-width: none;
     margin-inline: 0;
-    max-height: calc(
-      100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap)
-    );
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
+    /* Never an inner scroll container: wheel/touch over media must scroll the
+       article, so the rail stays in normal flow and images are viewport-capped. */
+    overflow: visible;
   }
 
   .scrolly-section.has-media .scrolly-media-frame img {
@@ -984,6 +998,18 @@ html.blog-snap-root {
         3
     );
   }
+
+  .scrolly-media[data-count="4"] .scrolly-media-frame img,
+  .scrolly-media:not([data-count="1"]):not([data-count="2"]):not(
+      [data-count="3"]
+    )
+    .scrolly-media-frame img {
+    max-height: calc(
+      (100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap) - 14rem) /
+        4
+    );
+  }
+
 }
 
 @media (prefers-reduced-motion: reduce) {

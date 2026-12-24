@@ -66,11 +66,15 @@ export default function SiteCMSEditor() {
     const [brandImageUrl, setBrandImageUrl] = useState('');
     const [brandFile, setBrandFile] = useState<File | null>(null);
     const [removeBrand, setRemoveBrand] = useState(false);
+    const [backgroundImageUrl, setBackgroundImageUrl] = useState('');
+    const [backgroundFile, setBackgroundFile] = useState<File | null>(null);
+    const [removeBackground, setRemoveBackground] = useState(false);
     const [baseline, setBaseline] = useState<string | null>(null);
     const [draggedKey, setDraggedKey] = useState<string | null>(null);
     const [dragOverKey, setDragOverKey] = useState<string | null>(null);
 
     const filePreviewUrl = useObjectUrl(brandFile);
+    const backgroundPreviewUrl = useObjectUrl(backgroundFile);
 
     const applyContent = useCallback((content: SiteContent) => {
         const next = formFromContent(content);
@@ -79,7 +83,12 @@ export default function SiteCMSEditor() {
         setBrandImageUrl(content.brandImage?.url || '');
         setBrandFile(null);
         setRemoveBrand(false);
-        setBaseline(JSON.stringify({ form: next, image: 'KEEP' }));
+        setBackgroundImageUrl(content.backgroundImage?.url || '');
+        setBackgroundFile(null);
+        setRemoveBackground(false);
+        setBaseline(
+            JSON.stringify({ form: next, image: 'KEEP', background: 'KEEP' })
+        );
     }, []);
 
     useEffect(() => {
@@ -114,6 +123,11 @@ export default function SiteCMSEditor() {
         image: brandFile
             ? `FILE:${brandFile.name}:${brandFile.size}`
             : removeBrand
+            ? 'REMOVE'
+            : 'KEEP',
+        background: backgroundFile
+            ? `FILE:${backgroundFile.name}:${backgroundFile.size}`
+            : removeBackground
             ? 'REMOVE'
             : 'KEEP',
     });
@@ -169,6 +183,12 @@ export default function SiteCMSEditor() {
             formData.append('remove_brand_image', 'true');
         }
 
+        if (backgroundFile) {
+            formData.append('backgroundImage', backgroundFile);
+        } else if (removeBackground) {
+            formData.append('remove_background_image', 'true');
+        }
+
         try {
             const saved = await save(formData);
             applyContent(saved);
@@ -183,6 +203,9 @@ export default function SiteCMSEditor() {
     const previewBrandImage = removeBrand
         ? ''
         : filePreviewUrl || brandImageUrl;
+    const previewBackgroundImage = removeBackground
+        ? ''
+        : backgroundPreviewUrl || backgroundImageUrl || '/maziofw3b.webp';
 
     return (
         <div className="flex min-h-full flex-col">
@@ -207,8 +230,8 @@ export default function SiteCMSEditor() {
             >
                 <div className="min-w-0 space-y-5">
                     <CmsSectionCard
-                        title="Brand"
-                        description="Shown in the navbar and footer."
+                        title="Brand & background"
+                        description="Brand name, header icon fallback and the right-side background image."
                         icon={Settings}
                     >
                         <CmsField
@@ -228,9 +251,15 @@ export default function SiteCMSEditor() {
                             />
                         </CmsField>
 
+                        <div className="rounded-md border border-blue-500/20 bg-blue-500/5 px-3 py-2 text-[11px] leading-relaxed text-blue-200/80">
+                            The navbar header icon always mirrors the Hero
+                            profile image. Change it from the Hero editor. The
+                            brand image below is only used as a fallback.
+                        </div>
+
                         <CmsImageField
                             id="site-brand-image"
-                            label="Brand image"
+                            label="Brand image (fallback)"
                             currentUrl={brandImageUrl}
                             alt={form.brandName || 'Brand image'}
                             file={brandFile}
@@ -249,6 +278,31 @@ export default function SiteCMSEditor() {
                                 clearSaved();
                                 setRemoveBrand(false);
                             }}
+                            hint="Shown only if the hero profile image is unavailable."
+                        />
+
+                        <CmsImageField
+                            id="site-background-image"
+                            label="Background image"
+                            currentUrl={backgroundImageUrl}
+                            alt="Page background image"
+                            file={backgroundFile}
+                            onFileChange={(file) => {
+                                clearSaved();
+                                setBackgroundFile(file);
+                                if (file) setRemoveBackground(false);
+                            }}
+                            remove={removeBackground}
+                            onRemove={() => {
+                                clearSaved();
+                                setRemoveBackground(true);
+                                setBackgroundFile(null);
+                            }}
+                            onUndoRemove={() => {
+                                clearSaved();
+                                setRemoveBackground(false);
+                            }}
+                            hint="Large decorative image shown on the right side of public pages. Defaults to /maziofw3b.webp when removed."
                         />
                     </CmsSectionCard>
 
@@ -575,10 +629,27 @@ export default function SiteCMSEditor() {
                                 </div>
                             </div>
 
+                            <div className="overflow-hidden rounded-lg border border-gray-800 bg-black/40">
+                                <p className="border-b border-gray-800 px-3 py-2 font-mono text-[9px] uppercase tracking-widest text-gray-600">
+                                    Background
+                                </p>
+                                {previewBackgroundImage ? (
+                                    <img
+                                        src={previewBackgroundImage}
+                                        alt="Background preview"
+                                        className="h-28 w-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex h-28 items-center justify-center text-[10px] text-gray-600">
+                                        Default CSS background
+                                    </div>
+                                )}
+                            </div>
+
                             <p className="flex items-center gap-1.5 text-[10px] text-gray-500">
                                 <ImageIcon className="h-3 w-3" />
-                                Brand image, navbar links and footer update
-                                together.
+                                Header icon mirrors the Hero profile image;
+                                background, links and footer update together.
                             </p>
                         </div>
                     </CmsPreviewPanel>

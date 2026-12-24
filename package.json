@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "setup-admin": "tsx scripts/setup-admin.ts",
     "typecheck": "tsc --noEmit",
-    "seed-content": "tsx scripts/seed-content.ts"
+    "seed-content": "tsx scripts/seed-content.ts",
+    "test-mail": "tsx scripts/test-mail.ts"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "latest",

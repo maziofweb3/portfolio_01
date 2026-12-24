@@ -61,7 +61,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const site = await getPublicSection("site");
+  const [site, hero] = await Promise.all([
+    getPublicSection("site"),
+    getPublicSection("hero"),
+  ]);
+  const backgroundImage = site.backgroundImage?.url || "/maziofw3b.webp";
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -91,7 +95,7 @@ export default async function RootLayout({
               }}
             >
               <Image
-                src="/maziofw3b.webp"
+                src={backgroundImage}
                 alt=""
                 fill
                 sizes="37vw"
@@ -103,7 +107,10 @@ export default async function RootLayout({
           </HideOnCms>
 
           <HideOnCms>
-            <Navbar site={site} />
+            <Navbar
+              site={site}
+              profileImage={hero.profileImage?.url || ""}
+            />
           </HideOnCms>
           <CustomCursor />
           <main>{children}</main>

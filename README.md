@@ -24,23 +24,29 @@
 
 # Portfolio Website with CMS
 
-A full-stack personal portfolio and blog with a built-in CMS. Every public page is editable from a protected dashboard, including the homepage hero, about page, projects, contact page, tip page, blog posts, navbar, and footer.
+A full-stack personal portfolio, blog and estimate builder with a built-in CMS. Every public page is editable from a protected dashboard, including the homepage hero, about page, projects, contact page, quote/estimate page, tip page, blog posts, navbar, page background, and footer.
 
 ## Features
 
-- **CMS for every public page:** Edit hero, about, projects, contact, tip, blog, and site chrome content from `/cms`.
-- **Blog Studio:** Markdown editor with live preview, SEO fields, cover images, tags, categories, publish/featured toggles, drag-and-drop ordering, and duplicate/delete actions.
+- **CMS for every public page:** Edit hero, about, projects, contact, quote, tip, blog, and site chrome content from `/cms`.
+- **Hero controls:** Repeatable call-to-action buttons with primary/secondary styles, editable typewriter words, and a navbar header icon that always mirrors the Hero profile image.
+- **Background & branding:** Upload or replace the right-side page background image and fallback brand image from `/cms/site`.
+- **Blog Studio:** Markdown editor with live preview, SEO fields, cover images, tags, categories, publish/featured toggles, drag-and-drop ordering, duplicate actions, and a confirmation-gated trash with restore and permanent delete.
 - **Choice Tabs:** Build accessible OS or tool-choice tabs where each tab keeps its own Markdown and code blocks.
 - **Auto-numbered Steps:** Create ordered step lists with optional titles. Numbers are generated automatically on the published article.
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
 - **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert images at the cursor.
-- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. As media slides in, section text visibly moves away to the opposite side. Side media collapses completely when hidden so text re-centers, and stacks inline on mobile. Article sections also use gentle scroll snapping.
+- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. As media slides in, section text visibly moves away to the opposite side. Side media collapses completely when hidden so text re-centers, and stacks inline on mobile. Transitions start only when 22.5% of the viewport height shows their connected section, and scrolling over media always scrolls the page (never an inner media panel).
+- **Gentle snap scrolling:** Landing and article sections use a slow, one-section-at-a-time soft snap on desktop wheel/keyboard input so sections are never skipped; touch devices keep native `scroll-snap-stop: always`, and reduced-motion users keep normal scrolling. Article sections also support slow media/content transitions with hidden-media layout collapse.
 - **Section controls:** Every top-level heading is a section with an anchor ID and per-section snap toggle, editable from the CMS Sections & snap panel.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
-- **Contact and tip flows:** Contact form email delivery, crypto tipping with wallet connection, transaction confirmation, and email receipts.
-- **Loading states:** Pending indicators for saves, auth checks, uploads, and form submissions.
-- **Visual extras:** Animated grid and cursor, tech-stack physics, and a silhouette aura background kept behind every public component.
+- **Quote & estimate builder:** CMS-managed services, tiers and optional add-ons with transparent USD low/high ranges, a live itemized breakdown, sticky mobile summary, and an enquiry form that emails the selected scope. No payment is taken upfront.
+- **Contact & email flows:** Contact form and quote enquiry delivery through Gmail SMTP with loading, success and error states. The legacy `/tip_me` support page remains CMS-managed if you want to keep it.
+- **CMS dashboard:** Storage usage card showing total Supabase Storage used, percent used, remaining quota and per-bucket breakdown, with loading, error and retry states. Includes quick links to every live page and editor.
+- **Optional Nestuge checkout:** For deposits or client checkout later, connect Nestuge instead of collecting payment in the estimate form. See [Payments and Nestuge](#payments-and-nestuge).
+- **Loading states:** Pending indicators for saves, auth checks, uploads, CMS dashboard cards, and form submissions.
+- **Visual extras:** Animated grid and cursor, touch ripple on mobile, tech-stack physics, and a CMS-managed silhouette aura background kept behind every public component.
 
 ## Tech Stack
 
@@ -50,6 +56,7 @@ A full-stack personal portfolio and blog with a built-in CMS. Every public page 
 - **Authentication:** NextAuth.js credentials provider with JWT sessions
 - **Media Storage:** Cloudinary
 - **Email:** Nodemailer with Gmail app passwords
+- **Payments (optional):** Nestuge checkout/API for deposits if you choose to enable them
 - **Web3:** wagmi, viem, RainbowKit
 - **Markdown:** react-markdown, remark-gfm, remark-directive
 
@@ -58,7 +65,7 @@ A full-stack personal portfolio and blog with a built-in CMS. Every public page 
 - Node.js 20.9+ and npm
 - A Supabase project and the Supabase CLI
 - A Cloudinary account for CMS image uploads
-- A Gmail account with an app password for contact and receipt email
+- A Gmail account with an app password for contact and quote enquiry email (see Email diagnostics)
 - Basic knowledge of Next.js and React
 
 ## Installation
@@ -116,13 +123,14 @@ All values belong in `.env` locally and in your hosting provider's environment s
 | `NEXTAUTH_URL` | Yes | Base URL for NextAuth, e.g. `http://localhost:3000` or your production URL |
 | `ADMIN_EMAIL` | Yes | Email used by `npm run setup-admin` and CMS login |
 | `ADMIN_PASSWORD` | Yes | Password used by `npm run setup-admin` |
-| `MAIL_USER` | Yes | Gmail address used to send contact and receipt emails |
-| `MAIL_PASS` | Yes | Gmail app password |
+| `MAIL_USER` | Yes | Gmail address used to send contact and quote enquiry emails |
+| `MAIL_PASS` | Yes | 16-character Gmail App Password (no spaces) |
 | `CLOUDINARY_CLOUD_NAME` | Yes | Cloudinary cloud name for blog and CMS uploads |
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
 | `SUPABASE_DB_PASSWORD` | Local CLI only | Database password used by the Supabase CLI for `db push` |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Canonical site URL for metadata, sitemap, and robots, e.g. `https://maziofweb3.online` |
+| `SUPABASE_STORAGE_LIMIT_BYTES` | Optional | Storage budget used by the CMS dashboard usage card; defaults to `1073741824` (1 GiB free tier) |
 
 Never expose `SUPABASE_SERVICE_ROLE_KEY`, `NEXTAUTH_SECRET`, `MAIL_PASS`, or Cloudinary secrets with a `NEXT_PUBLIC_` prefix.
 
@@ -136,14 +144,17 @@ After signing in at `/cms/login`, the workspace provides:
 - `/cms/projects` - projects, images, tags, source, and live links
 - `/cms/blog` - full-screen blog studio
 - `/cms/contact` - contact details and social links
+- `/cms/quote` - estimate services, tiers, add-ons, USD ranges, disclaimer and enquiry copy
 - `/cms/tip` - tip page copy, wallet address, tokens, and QR image
-- `/cms/site` - navbar items, brand image, and footer settings
+- `/cms/site` - navbar items, right-side background image, fallback brand image, and footer settings
+
+The dashboard also shows Supabase Storage usage (used, remaining and per-bucket totals) and links to the public `/quote` and `/tip_me` pages. The navbar header icon mirrors the Hero profile image; the Site brand image is only a fallback.
 
 CMS pages use a dedicated dark dashboard shell with no public navbar, footer, or animated background. Saves stay on the current page with a status toast. The CMS is protected by NextAuth; public content reads are exposed through server-only API routes, while all CMS write requests require an authenticated session.
 
 ### Blog Authoring
 
-The Blog Studio saves articles to Supabase in the exact order shown in the sidebar, and that order is used on the public `/blog` listing. Drafts remain hidden publicly.
+The Blog Studio saves articles to Supabase in the exact order shown in the sidebar, and that order is used on the public `/blog` listing. Drafts remain hidden publicly. Deleting a post moves it to Trash first (with confirmation); restore puts it back at its original position, and permanent delete or empty trash is also confirmation-gated and only persists when you save. The editor guide is collapsed by default.
 
 Supported Markdown includes headings, lists, links, tables, quotes, images, and fenced code blocks. Custom directives add richer article blocks:
 
@@ -177,7 +188,7 @@ Do not type numbers into step titles; the renderer numbers each step automatical
 
 **Side media**
 
-Place a standalone image directly under the heading it illustrates, optionally followed by an italic caption:
+Place a standalone image directly under the heading it illustrates, optionally followed by an italic caption. Media never becomes its own scroll container, so scrolling while hovering over an image scrolls the article normally:
 
 ```markdown
 ## Pick a free model
@@ -207,7 +218,7 @@ Every H2-H4 heading starts a section. Give a section a stable anchor ID and cont
 ## Extra notes {#extra-notes .no-snap}
 ```
 
-`snap` is enabled by default, so a plain `## Heading` still snaps and receives an automatic slug ID. Use `{#custom-id .no-snap}` to opt out of snap scrolling for one section. The CMS **Sections & snap** panel detects every section, lets you edit its ID and snap toggle, and can insert an identified heading at the cursor. The published article snaps between sections and uses these IDs for deep links.
+`snap` is enabled by default, so a plain `## Heading` still snaps and receives an automatic slug ID. Use `{#custom-id .no-snap}` to opt out of snap scrolling for one section. The CMS **Sections & snap** panel detects every section, lets you edit its ID and snap toggle, and can insert an identified heading at the cursor. The published article uses slow soft snapping on desktop so one gesture moves at most one section, and uses these IDs for deep links.
 
 ### Local article files
 
@@ -228,25 +239,28 @@ At runtime, Supabase stores the live blog content. Use `/cms/blog` to edit live 
 | `npm run start` | Serve the production build locally |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Run `tsc --noEmit` |
-| `npm run seed-content` | Seed missing Supabase content sections and default articles |
+| `npm run seed-content` | Seed missing Supabase content sections, default articles, quote defaults and safe content migrations |
 | `npm run setup-admin` | Create the CMS admin user from `ADMIN_EMAIL` and `ADMIN_PASSWORD` |
+| `npm run test-mail` | Verify Gmail SMTP login and print actionable 535-5.7.8 App Password fix steps |
 
 ## Project Structure
 
 ```text
 app/
-  api/                    NextAuth, CMS, contact email, and receipt routes
+  api/                    NextAuth, CMS, contact email, quote email, storage and receipt routes
   blog/                   Public blog listing and article pages
+  quote/                  Public estimate builder and enquiry form
   cms/(workspace)/        Authenticated CMS dashboard pages
   cms/login/              CMS login page
   about/ contact/ projects/ tip_me/
-  globals.css             Theme, markdown, steps, tabs, and scrollytelling styles
+  globals.css             Theme, markdown, steps, tabs, snap and scrollytelling styles
   sitemap.ts robots.ts    Generated SEO routes
 components/
   cms/                    CMS shell, primitives, and shared hooks
   ui/                     shadcn/ui components
   blog-*.tsx              Tabs, steps, builders, guide, and media library
   scrollytelling-article.tsx
+  soft-snap.ts            Gentle one-section-at-a-time scroll controller
   markdown-content.tsx
   code-block.tsx
 content/blog/             Local Markdown copies of built-in articles
@@ -258,7 +272,7 @@ lib/
   seo.ts                  Site metadata constants and URL helpers
   content-defaults.ts     Fallback content
 supabase/migrations/      Postgres schema, RLS setup, and default section seeds
-scripts/                  Admin setup, content seeding, and blog generation
+scripts/                  Admin setup, content seeding, mail diagnostics and blog generation
 ```
 
 ## Supabase Notes
@@ -266,8 +280,26 @@ scripts/                  Admin setup, content seeding, and blog generation
 - `supabase/migrations/` creates `admin_users` and `content_sections`.
 - Both tables have RLS enabled with no anon or authenticated policies; public API access to the tables is revoked.
 - The app reads and writes through server-only routes using the service role key, which bypasses RLS.
-- The `content_sections` table stores one JSONB row per section: `hero`, `about`, `contact`, `projects`, `blog`, `site`, and `tip`.
+- The `content_sections` table stores one JSONB row per section: `hero`, `about`, `contact`, `projects`, `blog`, `site`, `tip`, and `quote`. Apply all migrations before saving the Quote page in the CMS.
 - Supabase free-tier projects can pause after inactivity. Open the Supabase dashboard periodically or upgrade the project to keep the site and CMS available.
+
+## Payments and Nestuge
+
+The `/quote` page is an estimate and enquiry flow only: visitors choose services, tiers and add-ons, see a transparent USD range with an itemized breakdown, and email the selected scope. No payment is collected upfront.
+
+If you later want to accept deposits, invoices or client checkout, integrate [Nestuge](https://nestuge.com/). Its integration/API docs are at [https://nestuge.com/integrations#api](https://nestuge.com/integrations#api). Nestuge is optional and is not required for the quote enquiry or any other portfolio feature to work.
+
+The older `/tip_me` support page is still available and CMS-managed under `/cms/tip`. If you do not want to show it, remove the "Tip Me" link from the navigation in `/cms/site` or hide the route in your own deployment.
+
+## Email diagnostics
+
+Contact and quote enquiries use Gmail SMTP via Nodemailer. Verify credentials at any time:
+
+```bash
+npm run test-mail
+```
+
+If Gmail returns `535-5.7.8 Username and Password not accepted`, the code is reaching Gmail but the App Password is invalid or expired. Fix it by enabling 2-Step Verification, creating a new 16-character App Password at `https://myaccount.google.com/apppasswords`, updating `MAIL_PASS` in `.env` (no spaces or quotes), and updating the `MAIL_PASS` and `MAIL_USER` production variables in Vercel before redeploying. Then run `npm run test-mail` again.
 
 ## SEO and Deployment
 
