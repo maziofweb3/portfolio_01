@@ -7,10 +7,48 @@ import Navbar from "@/components/navbar";
 import { Toaster } from "@/components/ui/sonner";
 import { CustomCursor } from "@/components/custom-cursor";
 import Footer from "@/components/footer";
-import { Providers } from "@/components/wallet-provider";
+import GridBackground from "@/components/grid-background";
+import HideOnCms from "@/components/hide-on-cms";
 import { Analytics } from "@vercel/analytics/react";
 import Image from "next/image";
-import { AuthProvider } from "@/components/providers";
+import { getPublicSection } from "@/lib/db/content";
+import {
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: SITE_NAME,
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  authors: [{ name: "Somtochukwu Kelechi Onwuajuese" }],
+  creator: "Somtochukwu Kelechi Onwuajuese",
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    url: SITE_URL,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        alt: SITE_TITLE,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: [DEFAULT_OG_IMAGE],
+  },
+};
 
 const inter = Inter({ subsets: ["latin"] });
 const jetbrainsMono = JetBrains_Mono({
@@ -18,53 +56,62 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const site = await getPublicSection("site");
+
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.className} ${jetbrainsMono.variable}`}>
-        <AuthProvider>
-          <Providers>
-            <ThemeProvider
-              attribute="class"
-              defaultTheme="dark"
-              enableSystem
-              disableTransitionOnChange
-            >
-              {/* Aura background - desktop only */}
-              <div
-                className="hidden md:block fixed right-0 top-0 h-screen pointer-events-none z-0"
-                style={{
-                  width: "37%",
-                  WebkitMaskImage:
-                    "radial-gradient(ellipse at right center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.1) 65%, transparent 90%)",
-                  maskImage:
-                    "radial-gradient(ellipse at right center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 40%, rgba(0,0,0,0.1) 65%, transparent 90%)",
-                }}
-              >
-                <Image
-                  src="/maziofw3b.png"
-                  alt=""
-                  fill
-                  className="object-cover"
-                  style={{ filter: "saturate(1.3) brightness(0.85) blur(2px)" }}
-                  quality={100}
-                  unoptimized
-                  priority
-                />
-              </div>
+      <body
+        className={`${inter.className} ${jetbrainsMono.variable}`}
+        suppressHydrationWarning
+      >
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          enableSystem
+          disableTransitionOnChange
+        >
+          <HideOnCms>
+            {/* Grid background lives at the root for public pages only. */}
+            <GridBackground />
 
-              <Navbar />
-              <CustomCursor />
-              <main>{children}</main>
-              <Footer />
-              <Toaster />
-            </ThemeProvider>
-          </Providers>
-        </AuthProvider>
+            {/* Aura background - desktop only */}
+            <div
+              className="hidden md:block fixed right-0 top-0 h-screen pointer-events-none z-0"
+              style={{
+                width: "37%",
+                WebkitMaskImage:
+                  "radial-gradient(ellipse at right center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 20%, rgba(0,0,0,0.1) 32.5%, transparent 70%)",
+                maskImage:
+                  "radial-gradient(ellipse at right center, rgba(0,0,0,0.8) 0%, rgba(0,0,0,0.4) 20%, rgba(0,0,0,0.1) 32.5%, transparent 70%)",
+              }}
+            >
+              <Image
+                src="/maziofw3b.webp"
+                alt=""
+                fill
+                sizes="37vw"
+                className="object-cover"
+                style={{ filter: "saturate(1.3) brightness(0.85) blur(2px)" }}
+                quality={75}
+              />
+            </div>
+          </HideOnCms>
+
+          <HideOnCms>
+            <Navbar site={site} />
+          </HideOnCms>
+          <CustomCursor />
+          <main>{children}</main>
+          <HideOnCms>
+            <Footer site={site} />
+          </HideOnCms>
+          <Toaster />
+        </ThemeProvider>
         <Analytics />
       </body>
     </html>

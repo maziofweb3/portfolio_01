@@ -1,96 +1,66 @@
-"use client"
+"use client";
 
-import React, { useEffect, useState } from 'react'
+import React from "react";
 
 interface OptimizedLineCanvasProps {
-    size?: number
-    triangleWidth: number
-    triangleHeight: number
-    isActive?: boolean
+  size?: number;
+  triangleWidth: number;
+  triangleHeight: number;
+  isActive?: boolean;
 }
 
+/**
+ * Static SVG edge-trace for the cursor triangle. The three edges draw in turn
+ * using pure CSS keyframe animations (see `.cursor-edge-line`), so there is no
+ * interval, no state updates and no remounting per tick.
+ */
 export const OptimizedLineCanvas: React.FC<OptimizedLineCanvasProps> = ({
-    size = 32,
-    triangleWidth,
-    triangleHeight,
-    isActive = true
+  size = 32,
+  triangleWidth,
+  triangleHeight,
+  isActive = true,
 }) => {
-    const [currentEdge, setCurrentEdge] = useState(0)
-    const [animationKey, setAnimationKey] = useState(0)
+  if (!isActive) return null;
 
-    // Triangle vertices (same calculation as before)
-    const centerX = size / 2
-    const centerY = size / 2
-    const top = { x: centerX, y: (size - triangleHeight) / 2 }
-    const bottomLeft = { x: centerX - triangleWidth / 2, y: (size + triangleHeight) / 2 }
-    const bottomRight = { x: centerX + triangleWidth / 2, y: (size + triangleHeight) / 2 }
+  const centerX = size / 2;
+  const top = { x: centerX, y: (size - triangleHeight) / 2 };
+  const bottomLeft = {
+    x: centerX - triangleWidth / 2,
+    y: (size + triangleHeight) / 2,
+  };
+  const bottomRight = {
+    x: centerX + triangleWidth / 2,
+    y: (size + triangleHeight) / 2,
+  };
 
-    // Define the three edges of the triangle
-    const edges = [
-        { from: top, to: bottomLeft },           // Left edge
-        { from: bottomLeft, to: bottomRight },   // Bottom edge
-        { from: bottomRight, to: top }          // Right edge
-    ]
+  const edges = [
+    { from: top, to: bottomLeft },
+    { from: bottomLeft, to: bottomRight },
+    { from: bottomRight, to: top },
+  ];
 
-    useEffect(() => {
-        if (!isActive) return
-
-        // Cycle through edges every 800ms
-        const interval = setInterval(() => {
-            setCurrentEdge((prev) => (prev + 1) % edges.length)
-            setAnimationKey((prev) => prev + 1) // Force animation restart
-        }, 800)
-
-        return () => clearInterval(interval)
-    }, [isActive, edges.length])
-
-    if (!isActive) return null
-
-    const edge = edges[currentEdge]
-    const pathLength = Math.sqrt(
-        Math.pow(edge.to.x - edge.from.x, 2) +
-        Math.pow(edge.to.y - edge.from.y, 2)
-    )
-
-    return (
-        <>
-            <svg
-                width={size}
-                height={size}
-                className="absolute inset-0"
-                style={{
-                    left: '50%',
-                    top: '50%',
-                    transform: 'translate(-50%, -50%)',
-                    pointerEvents: 'none'
-                }}
-            >
-                {/* Animated line that draws along current edge */}
-                <line
-                    key={animationKey} // Force re-render to restart animation
-                    x1={edge.from.x}
-                    y1={edge.from.y}
-                    x2={edge.to.x}
-                    y2={edge.to.y}
-                    stroke="#8b5cf6"
-                    strokeWidth="2.5"
-                    strokeLinecap="round"
-                    style={{
-                        filter: 'drop-shadow(0 0 4px #8b5cf666)',
-                        strokeDasharray: pathLength,
-                        strokeDashoffset: pathLength,
-                        animation: 'drawLine 800ms ease-out forwards'
-                    }}
-                />
-            </svg>
-
-            <style jsx global>{`
-                @keyframes drawLine {
-                    to {
-                        stroke-dashoffset: 0;
-                    }
-                }
-            `}</style>
-        </>
-    )
-}
+  return (
+    <svg
+      width={size}
+      height={size}
+      className="pointer-events-none absolute inset-0 overflow-visible"
+      aria-hidden
+    >
+      {edges.map((edge, index) => (
+        <line
+          key={index}
+          x1={edge.from.x}
+          y1={edge.from.y}
+          x2={edge.to.x}
+          y2={edge.to.y}
+          pathLength={1}
+          stroke="currentColor"
+          strokeWidth="2.5"
+          strokeLinecap="round"
+          className="cursor-edge-line"
+          style={{ animationDelay: `${index * 0.8}s` }}
+        />
+      ))}
+    </svg>
+  );
+};

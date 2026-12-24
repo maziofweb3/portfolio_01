@@ -27,7 +27,6 @@ import {
 } from "wagmi/chains";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider } from "wagmi";
-import GridBackground from "./grid-background";
 
 const { wallets } = getDefaultWallets();
 
@@ -55,7 +54,7 @@ const config = getDefaultConfig({
     tron,
     ...(process.env.NEXT_PUBLIC_ENABLE_TESTNETS === "true" ? [mainnet] : []),
   ],
-  ssr: true,
+  ssr: false,
 });
 
 const queryClient = new QueryClient();
@@ -75,7 +74,6 @@ export function Providers({ children }: { children: React.ReactNode }) {
           modalSize="compact"
           initialChain={mainnet}
         >
-          <GridBackground gridSize={45} glowRadius={5} />
           {children}
         </RainbowKitProvider>
       </QueryClientProvider>

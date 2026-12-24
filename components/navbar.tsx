@@ -8,25 +8,31 @@ import { ModeToggle } from "@/components/mode-toggle";
 import { Button } from "@/components/ui/button";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
+import type { SiteContent } from "@/lib/validation/content";
+import { defaultSiteContent } from "@/lib/content-defaults";
 
-const navItems = [
-  { name: "Home", path: "/" },
-  { name: "Projects", path: "/projects" },
-  { name: "About", path: "/about" },
-  { name: "Contact", path: "/contact" },
-  { name: "Tip Me", path: "/tip_me" },
-];
-
-export default function Navbar() {
+export default function Navbar({ site = defaultSiteContent }: { site?: SiteContent }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
+  const navItems = site.navItems.length > 0 ? site.navItems : defaultSiteContent.navItems;
+  const brandImage = site.brandImage?.url || "/maziofweb3.webp";
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const next = window.scrollY > 10;
+      setIsScrolled((prev) => (prev === next ? prev : next));
     };
-    window.addEventListener("scroll", handleScroll);
+    const handleScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
@@ -34,26 +40,30 @@ export default function Navbar() {
     <header
       className={`sticky top-0 z-50 transition-all ${isScrolled
           ? "bg-background border-b-2 border-border"
-          : "bg-background/95 border-b border-border"
+          : "bg-background border-b border-border"
         }`}
     >
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           <Link href="/" className="text-base flex font-mono font-bold space-x-2 uppercase tracking-wider">
             <Image
-              src={"/maziofweb3.png"}
-              alt={""}
-              className="rounded-none border border-primary"
+              src={brandImage}
+              alt={site.brandImage?.alt || site.brandName}
+              className="rounded-none border border-primary object-cover"
               width={30}
               height={20}
             ></Image>
-            <span className="glow-primary">Somtochukwu</span>
+            <span className="glow-primary">{site.brandName}</span>
           </Link>
 
           {/* Desktop Navigation */}
           <nav className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => {
-              const isActive = pathname === item.path;
+              const isActive =
+                item.path === "/"
+                  ? pathname === "/"
+                  : pathname === item.path ||
+                    pathname.startsWith(`${item.path}/`);
 
               return (
                 <Link
@@ -114,10 +124,14 @@ export default function Navbar() {
               <Link
                 key={item.path}
                 href={item.path}
-                className={`block py-2 font-mono uppercase text-xs tracking-wider ${pathname === item.path
+                className={`block py-2 font-mono uppercase text-xs tracking-wider ${
+                  (item.path === "/"
+                    ? pathname === "/"
+                    : pathname === item.path ||
+                      pathname.startsWith(`${item.path}/`))
                     ? "text-primary glow-primary font-bold"
                     : "text-foreground/80"
-                  }`}
+                }`}
                 onClick={() => setMobileMenuOpen(false)}
               >
                 {item.name}

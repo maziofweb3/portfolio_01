@@ -26,7 +26,7 @@ export function AboutSection() {
             viewport={{ once: true }}
             transition={{ duration: 0.5, delay: 0.2 }}
           >
-            <Card className="overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80">
+            <Card className="overflow-hidden border-primary/10 bg-card">
               <CardContent className="p-6">
                 <div className="aspect-square rounded-xl overflow-hidden mb-6">
                   <img
@@ -36,7 +36,7 @@ export function AboutSection() {
                   />
                 </div>
                 <p className="text-lg">
-                  I'm a FullStack Web3 and Web2 Developer passionate about building innovative solutions at the
+                  I&apos;m a FullStack Web3 and Web2 Developer passionate about building innovative solutions at the
                   intersection of blockchain and web technologies. With expertise in both traditional web development
                   and decentralized applications, I create seamless experiences that bridge the gap between these
                   worlds.

@@ -64,7 +64,7 @@ export function ProjectsSection() {
               whileHover={{ y: -5 }}
               className="h-full"
             >
-              <Card className="h-full overflow-hidden border-primary/10 backdrop-blur-sm bg-card/80 hover:shadow-xl transition-all">
+              <Card className="h-full overflow-hidden border-primary/10 bg-card hover:shadow-xl transition-all">
                 <div className="overflow-hidden">
                   <motion.img
                     src={project.image}

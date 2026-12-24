@@ -93,7 +93,7 @@ export function HeroSection() {
           className="relative aspect-square max-w-md mx-auto"
         >
           <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-background rounded-full blur-3xl opacity-50" />
-          <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden backdrop-blur-sm bg-background/50">
+          <div className="relative h-full w-full rounded-full border border-primary/20 overflow-hidden bg-background">
             <img
               src="https://sjc.microlink.io/IXi4Eif-MKwhJv_qaQVr8MArPi3-N10euH3N1BWjCVwyoGB7HD4gd3YGCH4IH9O9_0wyep_oZLwn9BmT_eANsw.jpeg"
               alt="Somtochukwu's avatar"

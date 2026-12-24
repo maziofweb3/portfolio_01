@@ -4,19 +4,31 @@ import { useMemo, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import Matter from "matter-js"
 
-const technologies = [
-  { name: "NextJS", icon: "🌐" },
-  { name: "Solidity", icon: "💎" },
-  { name: "Hardhat", icon: "🧢" },
-  { name: "Ether.JS", icon: "💰" },
-  { name: "Express.js", icon: "🚄" },
-  { name: "MongoDB", icon: "🌿" },
-  { name: "Heroku", icon: "☁️" },
-  { name: "Cairo", icon: "🔺" },
-  { name: "React", icon: "⚛️" },
-]
+import { defaultTechStack } from "@/lib/content-defaults"
 
-export default function TechStack() {
+interface TechStackProps {
+  title?: string
+  description?: string
+  items?: { name: string; icon: string }[]
+}
+
+// Deterministic PRNG so server and client agree on the initial layout while
+// keeping the same randomized zone placement as before.
+function mulberry32(seed: number) {
+  let t = seed >>> 0
+  return () => {
+    t += 0x6d2b79f5
+    let r = Math.imul(t ^ (t >>> 15), 1 | t)
+    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r)
+    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export default function TechStack({
+  title = "[My Tech Stack]",
+  description = "> ...what I'm good at",
+  items = defaultTechStack,
+}: TechStackProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const elementRefs = useRef<(HTMLDivElement | null)[]>([])
   const engineRef = useRef<Matter.Engine | null>(null)
@@ -26,11 +38,13 @@ export default function TechStack() {
 
   // Grid Jitter approach: divide screen into zones to prevent clustering
   const positionedTechs = useMemo(() => {
-    const cols = 3
-    const rows = 3
+    const list = items.length > 0 ? items : defaultTechStack
+    const cols = Math.min(3, Math.max(1, list.length))
+    const rows = Math.max(1, Math.ceil(list.length / cols))
     const positions: { top: number; left: number }[] = []
+    const random = mulberry32(1337)
 
-    // Create zones and assign one tech per zone
+    // Create one zone per item and assign a random position inside it.
     for (let row = 0; row < rows; row++) {
       for (let col = 0; col < cols; col++) {
         const zoneTop = (row / rows) * 100
@@ -38,22 +52,31 @@ export default function TechStack() {
         const zoneHeight = 100 / rows
         const zoneWidth = 100 / cols
 
-        // Random position within this zone (with padding to avoid edges)
-        const top = zoneTop + Math.random() * (zoneHeight - 15) + 5
-        const left = zoneLeft + Math.random() * (zoneWidth - 15) + 5
+        const top = Math.min(
+          86,
+          zoneTop + random() * Math.max(0, zoneHeight - 15) + 5
+        )
+        const left = Math.min(
+          86,
+          zoneLeft + random() * Math.max(0, zoneWidth - 15) + 5
+        )
 
         positions.push({ top, left })
       }
     }
 
-    // Shuffle positions and assign to technologies
-    const shuffled = positions.sort(() => Math.random() - 0.5)
+    // Deterministic Fisher-Yates shuffle, then assign to technologies.
+    const shuffled = [...positions]
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1))
+      ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+    }
 
-    return technologies.map((tech, index) => ({
+    return list.map((tech, index) => ({
       ...tech,
-      position: shuffled[index]
+      position: shuffled[index % shuffled.length],
     }))
-  }, [])
+  }, [items])
 
   useEffect(() => {
     if (!containerRef.current) return
@@ -67,34 +90,36 @@ export default function TechStack() {
     engineRef.current = engine
 
     // Create physics bodies for each tech element with springs
-    const bodies = positionedTechs.map((tech, index) => {
-      const el = elementRefs.current[index]
-      if (!el) return null
+    const bodies = positionedTechs
+      .map((tech, index) => {
+        const el = elementRefs.current[index]
+        if (!el) return null
 
-      // Calculate pixel position from percentage
-      const x = (tech.position.left / 100) * containerRect.width
-      const y = (tech.position.top / 100) * containerRect.height
+        // Calculate pixel position from percentage
+        const x = (tech.position.left / 100) * containerRect.width
+        const y = (tech.position.top / 100) * containerRect.height
 
-      // Create circular body (billiard ball)
-      const body = Matter.Bodies.circle(x, y, 50, {
-        friction: 0.3,
-        frictionAir: 0.08,
-        restitution: 0.6,
-        density: 0.001
+        // Create circular body (billiard ball)
+        const body = Matter.Bodies.circle(x, y, 50, {
+          friction: 0.3,
+          frictionAir: 0.08,
+          restitution: 0.6,
+          density: 0.001,
+        })
+
+        // Create spring constraint (rubber band to original position)
+        const constraint = Matter.Constraint.create({
+          pointA: { x, y },
+          bodyB: body,
+          stiffness: 0.05, // Rubber band stiffness
+          damping: 0.1,
+          length: 0,
+        })
+
+        Matter.World.add(engine.world, [body, constraint])
+        return body
       })
-
-      // Create spring constraint (rubber band to original position)
-      const constraint = Matter.Constraint.create({
-        pointA: { x, y },
-        bodyB: body,
-        stiffness: 0.05, // Rubber band stiffness
-        damping: 0.1,
-        length: 0
-      })
-
-      Matter.World.add(engine.world, [body, constraint])
-      return body
-    }).filter(Boolean) as Matter.Body[]
+      .filter(Boolean) as Matter.Body[]
 
     bodiesRef.current = bodies
 
@@ -105,11 +130,11 @@ export default function TechStack() {
       const rect = containerRef.current.getBoundingClientRect()
       mousePositionRef.current = {
         x: e.clientX - rect.left,
-        y: e.clientY - rect.top
+        y: e.clientY - rect.top,
       }
     }
 
-    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener("mousemove", handleMouseMove)
 
     // Animation loop - sync DOM to physics
     const updateLoop = () => {
@@ -126,10 +151,11 @@ export default function TechStack() {
         const distance = Math.sqrt(dx * dx + dy * dy)
 
         if (distance < repulsionRadius && distance > 0) {
-          const forceMagnitude = repulsionStrength * (repulsionRadius - distance) / distance
+          const forceMagnitude =
+            (repulsionStrength * (repulsionRadius - distance)) / distance
           const force = {
             x: dx * forceMagnitude,
-            y: dy * forceMagnitude
+            y: dy * forceMagnitude,
           }
           Matter.Body.applyForce(body, body.position, force)
         }
@@ -151,7 +177,7 @@ export default function TechStack() {
 
     // Cleanup
     return () => {
-      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener("mousemove", handleMouseMove)
       if (animationFrameRef.current) {
         cancelAnimationFrame(animationFrameRef.current)
       }
@@ -165,10 +191,10 @@ export default function TechStack() {
     <div className="space-y-8 h-full">
       <div className="text-center space-y-2">
         <h2 className="text-3xl font-mono font-bold uppercase glow-primary">
-          [My Tech Stack]
+          {title}
         </h2>
         <p className="text-muted-foreground font-mono text-sm">
-          &gt; ...what I'm good at
+          {description}
         </p>
       </div>
 
@@ -180,23 +206,25 @@ export default function TechStack() {
         {positionedTechs.map((tech, index) => (
           <motion.div
             key={tech.name}
-            ref={(el) => { elementRefs.current[index] = el }}
+            ref={(el) => {
+              elementRefs.current[index] = el
+            }}
             initial={{ opacity: 0, scale: 0 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{
               duration: 0.6,
               delay: index * 0.1,
               type: "spring",
-              stiffness: 80
+              stiffness: 80,
             }}
             className="absolute group will-change-transform"
             style={{
               top: 0,
               left: 0,
-              transition: 'none' // Remove CSS transitions - physics handles movement
+              transition: "none", // Remove CSS transitions - physics handles movement
             }}
           >
-            <div className="relative flex flex-col items-center justify-center p-6 rounded-sm border-2 border-border bg-card/95 hover:border-primary hover:shadow-[0_0_15px_hsl(var(--primary)/0.3)] min-w-[120px] min-h-[120px] backdrop-blur-sm cursor-grab active:cursor-grabbing select-none">
+            <div className="relative flex flex-col items-center justify-center p-6 rounded-sm border-2 border-border bg-card hover:border-primary hover:shadow-[0_0_15px_hsl(var(--primary)/0.3)] min-w-[120px] min-h-[120px] cursor-grab active:cursor-grabbing select-none">
               {/* Corner notches - top-left */}
               <div className="absolute -top-[2px] -left-[2px] w-3 h-3 border-t-2 border-l-2 border-primary"></div>
               {/* Corner notches - top-right */}

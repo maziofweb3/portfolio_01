@@ -39,9 +39,9 @@ A modern, dynamic portfolio website with a built-in Content Management System (C
 
 ## 🛠️ Technology Stack
 
-- **Frontend**: Next.js 15, React 19, TypeScript, Tailwind CSS
-- **Backend**: Next.js API Routes, MongoDB Atlas, Mongoose
-- **Authentication**: NextAuth.js with JWT
+- **Frontend**: Next.js 16, React 19, TypeScript, Tailwind CSS
+- **Backend**: Next.js API Routes, Supabase (Postgres + RLS), `@supabase/supabase-js`
+- **Authentication**: NextAuth.js with JWT (credentials stored in `admin_users`)
 - **Media Storage**: Cloudinary CDN
 - **UI Components**: shadcn/ui
 - **Animations**: Framer Motion
@@ -49,8 +49,9 @@ A modern, dynamic portfolio website with a built-in Content Management System (C
 ## 📋 Prerequisites
 
 - Node.js 18+ and npm
-- MongoDB Atlas account
+- Supabase account and project (or the Supabase CLI)
 - Cloudinary account
+- Gmail account with an app password for contact/receipt mail
 - Basic understanding of React/Next.js
 
 ## 🔧 Installation
@@ -60,3 +61,46 @@ A modern, dynamic portfolio website with a built-in Content Management System (C
    git clone <repository-url>
    cd portfolio_01
    ```
+
+2. **Install dependencies and configure environment**
+   ```bash
+   npm install --legacy-peer-deps
+   cp .env.example .env
+   # Fill in SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, NEXTAUTH_*,
+   # ADMIN_EMAIL, ADMIN_PASSWORD, MAIL_*, and CLOUDINARY_* in .env
+   ```
+
+3. **Create the database schema**
+   ```bash
+   supabase login
+   supabase link --project-ref <your-project-ref>
+   supabase db push
+   ```
+
+4. **Seed the CMS admin user**
+   ```bash
+   npm run setup-admin
+   ```
+
+5. **Run the app**
+   ```bash
+   npm run dev
+   ```
+
+### Optional performance checks
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
+
+### Supabase notes
+
+- `supabase/migrations/` contains the schema for `admin_users` and
+  `content_sections`. Both tables have RLS enabled with no public policies;
+  the app reads and writes through server-only API routes using the service
+  role key.
+- Never expose `SUPABASE_SERVICE_ROLE_KEY` with a `NEXT_PUBLIC_` prefix.
+- Supabase free-tier projects pause after about a week of inactivity; open the
+  dashboard or upgrade to keep the CMS and API routes available.
