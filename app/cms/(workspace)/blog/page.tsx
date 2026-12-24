@@ -31,6 +31,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { BlogChoiceTabsBuilder } from '@/components/blog-choice-tabs-builder';
+import { BlogSectionsBuilder } from '@/components/blog-sections-builder';
 import { BlogStepsBuilder } from '@/components/blog-steps-builder';
 import { BlogEditorGuide } from '@/components/blog-editor-guide';
 import { BlogMediaLibrary } from '@/components/blog-media-library';
@@ -1182,6 +1183,25 @@ export default function BlogCMSEditor() {
                                                             the Media Library.
                                                         </p>
                                                     </div>
+
+                                                    <BlogSectionsBuilder
+                                                        content={
+                                                            activePost.content
+                                                        }
+                                                        onChange={(content) =>
+                                                            updatePost(
+                                                                activeIndex,
+                                                                'content',
+                                                                content
+                                                            )
+                                                        }
+                                                        onInsert={(snippet) =>
+                                                            insertAtCursor(
+                                                                activeIndex,
+                                                                snippet
+                                                            )
+                                                        }
+                                                    />
 
                                                     <BlogChoiceTabsBuilder
                                                         onInsert={(snippet) =>

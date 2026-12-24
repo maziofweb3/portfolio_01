@@ -49,10 +49,16 @@ const guideItems = [
       "Upload images to Cloudinary, preview thumbnails, edit alt text, and insert an image at your cursor. Images under a heading automatically become side media. Put each image directly under the heading it illustrates, and keep its alt text and caption specific to that section.",
   },
   {
+    icon: Layers,
+    title: "Sections & snap",
+    description:
+      "Every H2-H4 heading starts a section. Give each one a stable ID for links and toggle Snap scroll per section. The public article snaps between sections while reading. You can also insert an identified section heading like `## Heading {#my-id .snap}` at the cursor.",
+  },
+  {
     icon: ImagePlus,
     title: "Side media (scrollytelling)",
     description:
-      'Each section with images shows them in a sticky rail on the left or right as readers scroll, alternating sides. Use the placement picker (Auto side, Left, Right, Inline) or wrap an image in :::media{side="left"} ... :::. Sections without media stay centered, and when a media rail scrolls out of view it disappears so the text centers again.',
+      'Each section with images shows them in a sticky rail on the left or right as readers scroll, alternating sides. Use the placement picker (Auto side, Left, Right, Inline) or wrap an image in :::media{side="left"} ... :::. As media slides in, the section text visibly slides away to the opposite side, and when a media rail scrolls out of view it disappears so the text centers again.',
   },
   {
     icon: Eye,

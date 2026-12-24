@@ -693,6 +693,16 @@ html.custom-cursor-enabled *::after {
 /* ---------------------------------------------------------------------------
    Scrollytelling side-media layout
 --------------------------------------------------------------------------- */
+html.blog-snap-root {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 5.5rem;
+}
+
+.blog-snap-scroller {
+  scroll-snap-type: y proximity;
+  scroll-padding-top: 1rem;
+}
+
 .blog-scrolly {
   --scrolly-edge: clamp(16px, 1.8vw, 28px);
   --scrolly-sticky-top: 5rem;
@@ -704,6 +714,16 @@ html.custom-cursor-enabled *::after {
   width: 100%;
   max-width: 100%;
   overflow-x: clip;
+}
+
+.scrolly-intro[data-snap="true"],
+.scrolly-section[data-snap="true"] {
+  scroll-snap-align: start;
+  scroll-snap-stop: normal;
+}
+
+.scrolly-section[data-snap="false"] {
+  scroll-snap-align: none;
 }
 
 .scrolly-intro > .blog-prose > :first-child,
@@ -771,14 +791,14 @@ html.custom-cursor-enabled *::after {
 
 .scrolly-media-card {
   --scrolly-delay: 0ms;
-  --scrolly-enter-x: 44px;
+  --scrolly-enter-x: 72px;
   --scrolly-clip-hidden: inset(0 0 0 100%);
   margin: 0;
   opacity: 0;
   transform: translate3d(var(--scrolly-enter-x), 0, 0);
   clip-path: var(--scrolly-clip-hidden);
   transition:
-    opacity 420ms ease,
+    opacity 460ms ease,
     transform 680ms cubic-bezier(0.16, 1, 0.3, 1),
     clip-path 680ms cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: 0ms;
@@ -786,12 +806,12 @@ html.custom-cursor-enabled *::after {
 }
 
 .scrolly-media[data-side="left"] {
-  --scrolly-enter-x: -44px;
+  --scrolly-enter-x: -72px;
   --scrolly-clip-hidden: inset(0 100% 0 0);
 }
 
 .scrolly-media[data-side="right"] {
-  --scrolly-enter-x: 44px;
+  --scrolly-enter-x: 72px;
   --scrolly-clip-hidden: inset(0 0 0 100%);
 }
 
@@ -857,6 +877,38 @@ html.custom-cursor-enabled *::after {
     max-width: 56rem;
     margin-inline: auto;
     padding-inline: clamp(1.5rem, 4vw, 4rem);
+    transition:
+      transform 720ms cubic-bezier(0.16, 1, 0.3, 1) 160ms,
+      opacity 560ms ease 160ms;
+    will-change: transform, opacity;
+  }
+
+  .scrolly-section.has-media.is-right .scrolly-content {
+    --scrolly-content-enter-x: 64px;
+  }
+
+  .scrolly-section.has-media.is-left .scrolly-content {
+    --scrolly-content-enter-x: -64px;
+  }
+
+  /* Before the media arrives, snap text to the media edge with no transition... */
+  .scrolly-section.has-media:not(.is-media-active):not(.is-media-hidden)
+    .scrolly-content {
+    transform: translate3d(var(--scrolly-content-enter-x, 0px), 0, 0);
+    opacity: 0.55;
+    transition: none;
+  }
+
+  /* ...then visibly slides away to make room as the media enters. */
+  .scrolly-section.has-media.is-media-active .scrolly-content {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+
+  .scrolly-section.has-media.is-media-hidden .scrolly-content {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+    transition-delay: 0ms;
   }
 
   .scrolly-section.has-media.is-right .scrolly-content {
@@ -941,6 +993,12 @@ html.custom-cursor-enabled *::after {
     clip-path: none !important;
     transition: none !important;
   }
+
+  .scrolly-section.has-media .scrolly-content {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 @media (scripting: none) {
@@ -948,5 +1006,10 @@ html.custom-cursor-enabled *::after {
     opacity: 1;
     transform: none;
     clip-path: none;
+  }
+
+  .scrolly-section.has-media .scrolly-content {
+    opacity: 1;
+    transform: none;
   }
 }

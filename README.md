@@ -34,7 +34,8 @@ A full-stack personal portfolio and blog with a built-in CMS. Every public page 
 - **Auto-numbered Steps:** Create ordered step lists with optional titles. Numbers are generated automatically on the published article.
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
 - **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert images at the cursor.
-- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. Side media fades in and out with scroll, collapses completely when hidden so text re-centers, and stacks inline on mobile.
+- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. As media slides in, section text visibly moves away to the opposite side. Side media collapses completely when hidden so text re-centers, and stacks inline on mobile. Article sections also use gentle scroll snapping.
+- **Section controls:** Every top-level heading is a section with an anchor ID and per-section snap toggle, editable from the CMS Sections & snap panel.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
 - **Contact and tip flows:** Contact form email delivery, crypto tipping with wallet connection, transaction confirmation, and email receipts.
@@ -195,6 +196,18 @@ Images outside fences, tabs, and steps become section media. Placement can be se
 ```
 
 Auto placement alternates left and right between media sections. Sections without media stay centered.
+
+**Section IDs and snap**
+
+Every H2-H4 heading starts a section. Give a section a stable anchor ID and control scroll snapping with heading attributes:
+
+```markdown
+## Pick a free model {#pick-a-free-model .snap}
+
+## Extra notes {#extra-notes .no-snap}
+```
+
+`snap` is enabled by default, so a plain `## Heading` still snaps and receives an automatic slug ID. Use `{#custom-id .no-snap}` to opt out of snap scrolling for one section. The CMS **Sections & snap** panel detects every section, lets you edit its ID and snap toggle, and can insert an identified heading at the cursor. The published article snaps between sections and uses these IDs for deep links.
 
 ### Local article files
 

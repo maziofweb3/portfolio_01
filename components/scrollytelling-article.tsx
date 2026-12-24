@@ -30,11 +30,42 @@ export default function ScrollytellingArticle({
   const parsed = useMemo(() => parseBlogArticle(content), [content]);
   const rootRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState<Record<string, boolean>>({});
+  const [revealed, setRevealed] = useState<Record<string, boolean>>({});
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
   const visibleRef = useRef<Record<string, boolean>>({});
+  const revealedRef = useRef<Record<string, boolean>>({});
   const collapsedRef = useRef<Record<string, boolean>>({});
   const desiredRef = useRef<Record<string, boolean>>({});
   const timersRef = useRef<Map<string, number>>(new Map());
+
+  useEffect(() => {
+    if (parsed.sections.length === 0) return;
+    if (!parsed.sections.some((section) => section.snap)) return;
+    const root = rootRef.current;
+    if (!root) return;
+
+    let scrollParent: HTMLElement | null = root.parentElement;
+    let scroller: HTMLElement | null = null;
+    while (scrollParent) {
+      const style = window.getComputedStyle(scrollParent);
+      if (
+        (style.overflowY === "auto" || style.overflowY === "scroll") &&
+        scrollParent.scrollHeight > scrollParent.clientHeight + 1
+      ) {
+        scroller = scrollParent;
+        break;
+      }
+      scrollParent = scrollParent.parentElement;
+    }
+
+    const target: HTMLElement | SVGElement = scroller ?? document.documentElement;
+    const className = scroller ? "blog-snap-scroller" : "blog-snap-root";
+    target.classList.add(className);
+
+    return () => {
+      target.classList.remove(className);
+    };
+  }, [parsed]);
 
   useEffect(() => {
     const nodes = rootRef.current?.querySelectorAll<HTMLElement>(
@@ -44,9 +75,11 @@ export default function ScrollytellingArticle({
 
     let cancelled = false;
     visibleRef.current = {};
+    revealedRef.current = {};
     collapsedRef.current = {};
     desiredRef.current = {};
     setVisible({});
+    setRevealed({});
     setCollapsed({});
 
     const clearTimer = (id: string) => {
@@ -66,6 +99,10 @@ export default function ScrollytellingArticle({
       if (!cancelled) setVisible({ ...visibleRef.current });
     };
 
+    const flushRevealed = () => {
+      if (!cancelled) setRevealed({ ...revealedRef.current });
+    };
+
     const flushCollapsed = () => {
       if (!cancelled) setCollapsed({ ...collapsedRef.current });
     };
@@ -77,11 +114,13 @@ export default function ScrollytellingArticle({
         if (id) {
           all[id] = true;
           desiredRef.current[id] = true;
+          revealedRef.current[id] = true;
         }
       });
       visibleRef.current = all;
       collapsedRef.current = {};
       flushVisible();
+      flushRevealed();
       flushCollapsed();
     };
 
@@ -104,14 +143,21 @@ export default function ScrollytellingArticle({
       if (collapsedRef.current[id]) {
         collapsedRef.current[id] = false;
         flushCollapsed();
-        // Let the media rail lay out again before starting its reveal transition.
+        // Paint the restored split layout first so both the text offset and
+        // hidden media start from their pre-entry state, then reveal.
         window.requestAnimationFrame(() => {
-          if (cancelled || collapsedRef.current[id]) return;
-          if (desiredRef.current[id] === false) return;
-          if (visibleRef.current[id] !== true) {
-            visibleRef.current[id] = true;
-            flushVisible();
-          }
+          window.requestAnimationFrame(() => {
+            if (cancelled || collapsedRef.current[id]) return;
+            if (desiredRef.current[id] === false) return;
+            if (revealedRef.current[id] !== true) {
+              revealedRef.current[id] = true;
+              flushRevealed();
+            }
+            if (visibleRef.current[id] !== true) {
+              visibleRef.current[id] = true;
+              flushVisible();
+            }
+          });
         });
         return;
       }
@@ -119,6 +165,10 @@ export default function ScrollytellingArticle({
       if (visibleRef.current[id] !== true) {
         visibleRef.current[id] = true;
         flushVisible();
+      }
+      if (revealedRef.current[id] !== true) {
+        revealedRef.current[id] = true;
+        flushRevealed();
       }
     };
 
@@ -140,7 +190,9 @@ export default function ScrollytellingArticle({
           visibleRef.current[id] === false
         ) {
           collapsedRef.current[id] = true;
+          revealedRef.current[id] = false;
           flushCollapsed();
+          flushRevealed();
         }
       }, HIDE_COLLAPSE_DELAY_MS);
       timersRef.current.set(id, timer);
@@ -174,7 +226,7 @@ export default function ScrollytellingArticle({
   return (
     <div ref={rootRef} className="blog-scrolly">
       {parsed.intro.trim() !== "" && (
-        <div className="scrolly-intro">
+        <div className="scrolly-intro" data-snap="true">
           <MarkdownBody content={parsed.intro} />
         </div>
       )}
@@ -184,17 +236,24 @@ export default function ScrollytellingArticle({
           const mediaId = `scrolly-media-${section.id}`;
           const hasMedia = section.media.length > 0 && section.side !== null;
           const isMediaHidden = Boolean(hasMedia && collapsed[mediaId]);
+          const isMediaActive = Boolean(hasMedia && revealed[mediaId]);
 
           return (
             <section
               key={section.id}
+              id={section.id}
               className={`scrolly-section${
                 hasMedia
-                  ? ` has-media is-${section.side}`
+                  ? ` has-media is-${section.side}${
+                      isMediaActive ? " is-media-active" : ""
+                    }`
                   : " is-centered"
-              }${isMediaHidden ? " is-media-hidden" : ""}`}
+              }${isMediaHidden ? " is-media-hidden" : ""}${
+                section.snap ? "" : " is-no-snap"
+              }`}
               data-side={hasMedia ? section.side ?? undefined : undefined}
               data-scrolly-media={hasMedia ? mediaId : undefined}
+              data-snap={section.snap ? "true" : "false"}
             >
               <div className="scrolly-content">
                 <MarkdownBody content={section.markdown} />
