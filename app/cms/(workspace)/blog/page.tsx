@@ -88,6 +88,8 @@ function toEditablePost(post: Partial<BlogPost>): EditablePost {
         seoTitle: post.seoTitle || '',
         seoDescription: post.seoDescription || '',
         readTime: post.readTime || '',
+        showTableOfContents: post.showTableOfContents ?? true,
+        showReadingProgress: post.showReadingProgress ?? true,
         coverFile: null,
         removeCover: false,
     };
@@ -1427,9 +1429,12 @@ export default function BlogCMSEditor() {
                                                                 renders with
                                                                 choice tabs,
                                                                 numbered
-                                                                steps, images
-                                                                and copyable
-                                                                commands.
+                                                                steps, images,
+                                                                copyable commands,
+                                                                the Table of
+                                                                Contents and the
+                                                                reading progress
+                                                                bar.
                                                             </p>
                                                         </div>
                                                         <Button
@@ -1446,22 +1451,35 @@ export default function BlogCMSEditor() {
                                                             Back to editor
                                                         </Button>
                                                     </div>
-                                                    <div className="max-h-[760px] overflow-y-auto rounded-lg border border-gray-700 bg-card p-5 md:p-7">
-                                                        {activePost.content.trim() ? (
-                                                            <BlogArticle
-                                                                content={
-                                                                    activePost.content
-                                                                }
-                                                            />
-                                                        ) : (
-                                                            <p className="text-sm text-gray-500">
-                                                                Nothing to
-                                                                preview yet.
-                                                                Start writing
-                                                                in the Content
-                                                                tab.
-                                                            </p>
-                                                        )}
+                                                    <div
+                                                        data-blog-reading-scroll
+                                                        className="max-h-[760px] overflow-y-auto rounded-lg border border-gray-700 bg-card"
+                                                    >
+                                                        <div className="p-5 md:p-7">
+                                                            {activePost.content.trim() ? (
+                                                                <BlogArticle
+                                                                    content={
+                                                                        activePost.content
+                                                                    }
+                                                                    mode="preview"
+                                                                    showTableOfContents={
+                                                                        activePost.showTableOfContents
+                                                                    }
+                                                                    showReadingProgress={
+                                                                        activePost.showReadingProgress
+                                                                    }
+                                                                />
+                                                            ) : (
+                                                                <p className="text-sm text-gray-500">
+                                                                    Nothing to
+                                                                    preview yet.
+                                                                    Start
+                                                                    writing in
+                                                                    the Content
+                                                                    tab.
+                                                                </p>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                 </div>
                                             )}
@@ -1743,6 +1761,75 @@ export default function BlogCMSEditor() {
                                                                 posts.
                                                             </p>
                                                         </div>
+                                                    </div>
+
+                                                    <div className="space-y-3 rounded border border-gray-700 bg-black/30 p-4">
+                                                        <div>
+                                                            <Label className="text-gray-300">
+                                                                Reading tools
+                                                            </Label>
+                                                            <p className="mt-1 text-xs text-gray-500">
+                                                                The Table of
+                                                                Contents is
+                                                                built from the
+                                                                H2-H4 headings
+                                                                in Content and
+                                                                appears in the
+                                                                right margin on
+                                                                wide screens
+                                                                when the post
+                                                                has at least two
+                                                                sections. The
+                                                                progress bar
+                                                                shows how far
+                                                                through the
+                                                                article a reader
+                                                                is. Both are on
+                                                                by default.
+                                                            </p>
+                                                        </div>
+                                                        <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={
+                                                                    activePost.showTableOfContents
+                                                                }
+                                                                onChange={(
+                                                                    e
+                                                                ) =>
+                                                                    updatePost(
+                                                                        activeIndex,
+                                                                        'showTableOfContents',
+                                                                        e.target
+                                                                            .checked
+                                                                    )
+                                                                }
+                                                                className="h-4 w-4 accent-purple-600"
+                                                            />
+                                                            Show Table of
+                                                            Contents sidebar
+                                                        </label>
+                                                        <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                            <input
+                                                                type="checkbox"
+                                                                checked={
+                                                                    activePost.showReadingProgress
+                                                                }
+                                                                onChange={(
+                                                                    e
+                                                                ) =>
+                                                                    updatePost(
+                                                                        activeIndex,
+                                                                        'showReadingProgress',
+                                                                        e.target
+                                                                            .checked
+                                                                    )
+                                                                }
+                                                                className="h-4 w-4 accent-purple-600"
+                                                            />
+                                                            Show reading progress
+                                                            bar
+                                                        </label>
                                                     </div>
                                                 </>
                                             )}

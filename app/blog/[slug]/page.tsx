@@ -206,7 +206,11 @@ export default async function BlogPostPage({ params }: PageProps) {
       </div>
 
       <article className="my-10 w-full border-y-2 border-border bg-card py-8 md:py-12">
-        <BlogArticle content={post.content} />
+        <BlogArticle
+          content={post.content}
+          showTableOfContents={post.showTableOfContents}
+          showReadingProgress={post.showReadingProgress}
+        />
       </article>
 
       <div className="mx-auto max-w-4xl space-y-8 px-4">

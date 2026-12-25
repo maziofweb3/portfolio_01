@@ -237,6 +237,8 @@ Thanks for stopping by — more posts are on the way.`,
       seoDescription:
         "Introducing my blog covering Web3, blockchain, and full-stack development.",
       readTime: "2 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
     },
     {
       slug: "how-this-portfolio-works",
@@ -255,6 +257,8 @@ Thanks for stopping by — more posts are on the way.`,
       seoDescription:
         "A behind-the-scenes look at the custom CMS built into my portfolio: Supabase content rows, Zod validation, NextAuth protected editors, Blog Studio and article sections.",
       readTime: "9 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
     },
     {
       slug: "free-models-and-browse-cli",
@@ -304,6 +308,8 @@ Thanks for stopping by — more posts are on the way.`,
       seoDescription:
         "Set up free OpenCode models, install the browse CLI, and let your agent control your real browser via MCP.",
       readTime: "14 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
     },
     {
       slug: "setup-opencode-linux-macos-windows",
@@ -347,6 +353,8 @@ Thanks for stopping by — more posts are on the way.`,
       seoDescription:
         "A complete OpenCode installation and setup guide for Linux, macOS, and Windows, including configuration and troubleshooting.",
       readTime: "11 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
     },
   ],
   trash: [],

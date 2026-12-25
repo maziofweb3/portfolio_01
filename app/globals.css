@@ -293,6 +293,11 @@ html.custom-cursor-enabled *::after {
   .tech-card-enter {
     animation: none !important;
   }
+
+  .blog-toc-link,
+  .blog-toc-dot {
+    transition: none !important;
+  }
 }
 
 /* ---------------------------------------------------------------------------
@@ -682,8 +687,21 @@ html.custom-cursor-enabled *::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Blog article sections
+   Blog article sections, table of contents and reading progress
 --------------------------------------------------------------------------- */
+.blog-reading {
+  position: relative;
+  width: 100%;
+}
+
+.blog-reading-layout {
+  position: relative;
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
 .blog-article {
   display: flex;
   flex-direction: column;
@@ -702,6 +720,14 @@ html.custom-cursor-enabled *::after {
   min-width: 0;
 }
 
+.blog-article-section {
+  scroll-margin-top: 6.5rem;
+}
+
+.blog-reading--preview .blog-article-section {
+  scroll-margin-top: 1.25rem;
+}
+
 .blog-article-intro > .blog-prose > :first-child,
 .blog-article-section > .blog-prose > :first-child {
   margin-top: 0;
@@ -712,6 +738,224 @@ html.custom-cursor-enabled *::after {
   margin-inline: auto;
   max-height: 75vh;
   object-fit: contain;
+}
+
+/* Reading progress bar: fixed at the top of the viewport on public pages,
+   sticky at the top of the preview pane in the CMS. */
+.blog-reading-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 60;
+  pointer-events: none;
+  background: hsl(var(--border) / 0.35);
+}
+
+.blog-reading--preview .blog-reading-progress {
+  position: sticky;
+  left: auto;
+  right: auto;
+  height: 3px;
+  z-index: 20;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--border) / 0.55);
+}
+
+.blog-reading-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, hsl(var(--primary)) 0%, #c084fc 100%);
+  will-change: transform;
+}
+
+/* Sticky table of contents, shown only when the article's own empty right
+   margin can fit the rail without changing the centered reading column. */
+.blog-toc-rail {
+  display: none;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: clamp(1.25rem, 2.5cqw, 2.5rem);
+  width: clamp(12rem, 15cqw, 14rem);
+  z-index: 10;
+  pointer-events: none;
+}
+
+.blog-toc-sticky {
+  position: sticky;
+  top: 6.5rem;
+  max-height: calc(100vh - 8.5rem);
+  padding: 0.25rem 0 0.5rem 1rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-left: 1px solid hsl(var(--border));
+  pointer-events: auto;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--border)) transparent;
+}
+
+.blog-reading--preview .blog-toc-sticky {
+  top: 1.5rem;
+  max-height: 34rem;
+}
+
+.blog-toc-heading {
+  margin: 0 0 0.65rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+}
+
+.blog-toc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.05rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-toc-link {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.36rem 0.25rem 0.36rem 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.blog-toc-link:hover {
+  color: hsl(var(--foreground));
+}
+
+.blog-toc-link:focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.blog-toc-link[aria-current="location"] {
+  color: hsl(var(--foreground));
+  font-weight: 600;
+}
+
+.blog-toc-sticky .blog-toc-link[aria-current="location"]::before {
+  content: "";
+  position: absolute;
+  top: 0.45rem;
+  bottom: 0.45rem;
+  left: calc(-1rem - 1px);
+  width: 2px;
+  border-radius: 999px;
+  background: hsl(var(--primary));
+}
+
+.blog-toc-dot {
+  flex-shrink: 0;
+  width: 0.36rem;
+  height: 0.36rem;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: hsl(var(--border));
+  transition: background 180ms ease, box-shadow 180ms ease;
+}
+
+.blog-toc-link[aria-current="location"] .blog-toc-dot {
+  background: hsl(var(--primary));
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.18);
+}
+
+.blog-toc-label {
+  display: -webkit-box;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* Compact TOC used inside the CMS preview when the pane is too narrow for
+   the right rail; it disappears once the rail fits. */
+.blog-toc-inline {
+  display: none;
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto 1.5rem;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+}
+
+.blog-reading--preview .blog-toc-inline {
+  display: block;
+}
+
+.blog-toc-inline-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.65rem 0.9rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  list-style: none;
+  background: hsl(var(--muted) / 0.35);
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.5rem;
+}
+
+.blog-toc-inline-summary::-webkit-details-marker {
+  display: none;
+}
+
+.blog-toc-inline[open] .blog-toc-inline-summary {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.blog-toc-inline-nav {
+  padding: 0.5rem 0.9rem 0.65rem;
+  background: hsl(var(--muted) / 0.18);
+  border: 1px solid hsl(var(--border));
+  border-top: 0;
+  border-bottom-left-radius: 0.5rem;
+  border-bottom-right-radius: 0.5rem;
+}
+
+.blog-toc-inline .blog-toc-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 0 0.9rem;
+}
+
+.blog-toc-inline .blog-toc-link {
+  padding: 0.3rem 0.2rem 0.3rem 0;
+}
+
+@container (min-width: 84rem) {
+  .blog-toc-rail {
+    display: block;
+  }
+
+  .blog-reading--preview .blog-toc-inline {
+    display: none;
+  }
 }
 
 /* Contact rich-text editor */
@@ -884,5 +1128,17 @@ html.custom-cursor-enabled *::after {
 
   .contact-rich-editor pre {
     font-size: 0.8125rem;
+  }
+}
+
+@media print {
+  .blog-toc-rail,
+  .blog-toc-inline,
+  .blog-reading-progress {
+    display: none !important;
+  }
+
+  .blog-reading-layout {
+    max-width: none;
   }
 }

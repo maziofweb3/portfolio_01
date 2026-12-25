@@ -5,6 +5,7 @@ import {
   Globe,
   ImagePlus,
   Layers,
+  List,
   ListOrdered,
   Save,
   Settings,
@@ -55,16 +56,22 @@ const guideItems = [
       "Every H2-H4 heading starts a section. Give each one a stable ID for deep links. You can also insert an identified section heading like `## Heading {#my-id}` at the cursor.",
   },
   {
+    icon: List,
+    title: "Reading tools",
+    description:
+      "The published article gets a right-side Table of Contents built from its H2-H4 sections, scrollspy highlighting for the section in view, and a top reading progress bar. Toggle each one in Settings & Cover; both are on by default.",
+  },
+  {
     icon: Eye,
     title: "Live Preview",
     description:
-      "See the article exactly as readers will, including tabs, images, formatting and copy buttons before you save.",
+      "See the article exactly as readers will, including tabs, images, formatting, copy buttons, the Table of Contents and reading progress before you save.",
   },
   {
     icon: Settings,
     title: "Settings & Cover",
     description:
-      "Set category, author, read time, publish date, tags, cover image, and published/featured status.",
+      "Set category, author, read time, publish date, tags, cover image, published/featured status, and toggle the Table of Contents and reading progress bar.",
   },
   {
     icon: Globe,

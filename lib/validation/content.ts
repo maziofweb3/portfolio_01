@@ -141,6 +141,8 @@ export const blogPostSchema = z.object({
   seoTitle: z.string().default(""),
   seoDescription: z.string().default(""),
   readTime: z.string().default(""),
+  showTableOfContents: z.boolean().default(true),
+  showReadingProgress: z.boolean().default(true),
 });
 export type BlogPost = z.infer<typeof blogPostSchema>;
 

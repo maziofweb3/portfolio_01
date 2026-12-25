@@ -37,6 +37,7 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
 - **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert inline images at the cursor.
 - **Section anchors:** Every top-level heading is a section with a stable anchor ID for deep links, editable from the CMS Sections & anchors panel.
+- **Reading tools:** Blog articles show a sticky Table of Contents in the empty right margin on wide screens, scrollspy highlighting for the section in view, and a top reading progress bar. Both are generated from CMS headings and can be toggled per post in the CMS.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
 - **Quote & estimate builder:** CMS-managed services, tiers and optional add-ons with transparent USD low/high ranges, a live itemized breakdown, sticky mobile summary, and an enquiry form that emails the selected scope. No payment is taken upfront.
@@ -208,6 +209,10 @@ Every H2-H4 heading starts a section. Give a section a stable anchor ID with hea
 ```
 
 A plain `## Heading` receives an automatic slug ID. The CMS **Sections & anchors** panel detects every section, lets you edit its ID, and can insert an identified heading at the cursor. The published article renders each section with that `id` for deep links.
+
+**Table of Contents and reading progress**
+
+Published articles build a sticky Table of Contents from the H2-H4 sections, highlight the section currently in view, and show a reading progress bar at the top of the page. The sidebar appears only when the empty right margin can fit it without narrowing the article, and stays hidden on smaller screens. In **Settings & Cover → Reading tools**, each post can turn the Table of Contents and progress bar on or off; both default to on. The CMS Live Preview shows the same controls inside the preview pane.
 
 ### Local article files
 
