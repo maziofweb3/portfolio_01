@@ -55,10 +55,6 @@ function SectionRow({
     );
   };
 
-  const mediaLabel = section.media.length
-    ? `${section.side === "left" ? "Left" : "Right"} side media`
-    : "Centered";
-
   return (
     <div className="space-y-2 rounded-md border border-gray-700 bg-black/30 p-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -70,12 +66,12 @@ function SectionRow({
         </p>
         <span
           className={`rounded px-1.5 py-0.5 text-[10px] ${
-            section.media.length
+            section.snap
               ? "bg-blue-500/15 text-blue-300"
               : "bg-gray-800 text-gray-400"
           }`}
         >
-          {mediaLabel}
+          {section.snap ? "Snaps" : "No snap"}
         </span>
       </div>
 
@@ -154,8 +150,7 @@ export function BlogSectionsBuilder({
       <p className="text-xs leading-relaxed text-gray-400">
         Every top-level heading creates an article section. Give sections a
         stable ID for links and choose which ones the page snaps to while
-        scrolling. Sections without media still snap and stay centered. The
-        public article uses these settings at runtime.
+        scrolling. The public article uses these settings at runtime.
       </p>
 
       {sections.length === 0 ? (

@@ -46,7 +46,7 @@ import { BlogSectionsBuilder } from '@/components/blog-sections-builder';
 import { BlogStepsBuilder } from '@/components/blog-steps-builder';
 import { BlogEditorGuide } from '@/components/blog-editor-guide';
 import { BlogMediaLibrary } from '@/components/blog-media-library';
-import ScrollytellingArticle from '@/components/scrollytelling-article';
+import BlogArticle from '@/components/blog-article';
 import type { BlogPost, TrashedBlogPost } from '@/lib/validation/content';
 
 type EditablePost = Omit<BlogPost, 'tags'> & {
@@ -1425,7 +1425,6 @@ export default function BlogCMSEditor() {
                                                                 This is how the
                                                                 article body
                                                                 renders with
-                                                                side media,
                                                                 choice tabs,
                                                                 numbered
                                                                 steps, images
@@ -1449,7 +1448,7 @@ export default function BlogCMSEditor() {
                                                     </div>
                                                     <div className="max-h-[760px] overflow-y-auto rounded-lg border border-gray-700 bg-card p-5 md:p-7">
                                                         {activePost.content.trim() ? (
-                                                            <ScrollytellingArticle
+                                                            <BlogArticle
                                                                 content={
                                                                     activePost.content
                                                                 }

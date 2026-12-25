@@ -35,9 +35,8 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **Choice Tabs:** Build accessible OS or tool-choice tabs where each tab keeps its own Markdown and code blocks.
 - **Auto-numbered Steps:** Create ordered step lists with optional titles. Numbers are generated automatically on the published article.
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
-- **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert images at the cursor.
-- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. Media stays clipped at the edge of its related content and layered beneath it, sliding outward while fading in as section text visibly moves away to the opposite side; on exit it fades and tucks back underneath before collapsing out of the layout so text re-centers. On mobile media emerges vertically from under the stacked content block. Transitions start only when 30% of the viewport height shows their connected section and hide below 27%. Scrolling over media always scrolls the page (never an inner media panel).
-- **Gentle snap scrolling:** Landing and article sections use a slow, one-section-at-a-time soft snap on desktop wheel/keyboard input so sections are never skipped; touch devices keep native `scroll-snap-stop: always`, and reduced-motion users keep normal scrolling. Article sections also support slow media/content transitions with hidden-media layout collapse.
+- **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert inline images at the cursor.
+- **Gentle snap scrolling:** Landing and article sections use a slow, one-section-at-a-time soft snap on desktop wheel/keyboard input so sections are never skipped; touch devices keep native `scroll-snap-stop: always`, and reduced-motion users keep normal scrolling.
 - **Section controls:** Every top-level heading is a section with an anchor ID and per-section snap toggle, editable from the CMS Sections & snap panel.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
@@ -187,9 +186,9 @@ Another step body.
 
 Do not type numbers into step titles; the renderer numbers each step automatically.
 
-**Side media**
+**Images**
 
-Place a standalone image directly under the heading it illustrates, optionally followed by an italic caption. Media never becomes its own scroll container, so scrolling while hovering over an image scrolls the article normally:
+Insert images with the Media Library or plain Markdown; they render inline in the article flow with centered media and captions. Use italic text under an image for a caption:
 
 ```markdown
 ## Pick a free model
@@ -198,16 +197,6 @@ Place a standalone image directly under the heading it illustrates, optionally f
 
 *The free models available on my machine.*
 ```
-
-Images outside fences, tabs, and steps become section media. Placement can be set in the CMS as Auto side, Left, Right, or Inline, or with a directive such as:
-
-```markdown
-:::media{side="left"}
-![Alt text](/blog/example.png)
-:::
-```
-
-Auto placement alternates left and right between media sections. Sections without media stay centered.
 
 **Section IDs and snap**
 
@@ -254,13 +243,13 @@ app/
   cms/(workspace)/        Authenticated CMS dashboard pages
   cms/login/              CMS login page
   about/ contact/ projects/ tip_me/
-  globals.css             Theme, markdown, steps, tabs, snap, scrollytelling and contact-editor styles
+  globals.css             Theme, markdown, steps, tabs, snap and contact-editor styles
   sitemap.ts robots.ts    Generated SEO routes
 components/
   cms/                    CMS shell, primitives, and shared hooks
   ui/                     shadcn/ui components
   blog-*.tsx              Tabs, steps, builders, guide, and media library
-  scrollytelling-article.tsx
+  blog-article.tsx        Public article renderer with section anchors and snap
   contact-message-editor.tsx  TipTap rich-text contact editor with attachments
   soft-snap.ts            Gentle one-section-at-a-time scroll controller
   markdown-content.tsx
@@ -269,8 +258,8 @@ content/blog/             Local Markdown copies of built-in articles
 lib/
   db/                     Supabase content and admin queries
   validation/             Zod content schemas
-  blog-sections.ts        Markdown section and side-media parser
-  remark-blog-tabs.ts     Tabs, steps, and media remark transforms
+  blog-sections.ts        Markdown section and heading-attribute parser
+  remark-blog-tabs.ts     Tabs and steps remark transforms
   seo.ts                  Site metadata constants and URL helpers
   content-defaults.ts     Fallback content
   contact-attachments.ts  Contact attachment limits, types and formatting helpers

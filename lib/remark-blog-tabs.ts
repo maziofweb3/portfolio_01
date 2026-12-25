@@ -66,17 +66,6 @@ function transformDirective(node: DirectiveNode) {
     return;
   }
 
-  if (node.name === "media") {
-    node.data = {
-      ...node.data,
-      hName: "div",
-      hProperties: {
-        className: ["blog-media-inline"],
-      },
-    };
-    return;
-  }
-
   if (node.name === "step") {
     const title = extractLabel(node);
     stripLabelParagraph(node);

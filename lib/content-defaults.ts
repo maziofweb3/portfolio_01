@@ -242,7 +242,7 @@ Thanks for stopping by — more posts are on the way.`,
       slug: "how-this-portfolio-works",
       title: "How This Portfolio Website Works",
       excerpt:
-        "How I built a customised content management system (CMS) into my portfolio website, from Supabase JSON rows and Zod validation to a custom Blog Studio and scrollytelling.",
+        "How I built a customised content management system (CMS) into my portfolio website, from Supabase JSON rows and Zod validation to a custom Blog Studio and article sections.",
       content: howThisPortfolioWorksArticleContent,
       media: [],
       tags: ["Next.js", "Supabase", "CMS", "NextAuth", "TypeScript"],
@@ -253,7 +253,7 @@ Thanks for stopping by — more posts are on the way.`,
       published: true,
       seoTitle: "How This Portfolio Website Works | Somtochukwu",
       seoDescription:
-        "A behind-the-scenes look at the custom CMS built into my portfolio: Supabase content rows, Zod validation, NextAuth protected editors, Blog Studio and scrollytelling.",
+        "A behind-the-scenes look at the custom CMS built into my portfolio: Supabase content rows, Zod validation, NextAuth protected editors, Blog Studio and article sections.",
       readTime: "9 min read",
     },
     {

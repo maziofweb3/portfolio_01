@@ -707,7 +707,7 @@ html.custom-cursor-enabled *::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Scrollytelling side-media layout
+   Blog article sections and snap
 --------------------------------------------------------------------------- */
 html.blog-snap-root {
   scroll-snap-type: y proximity;
@@ -719,11 +719,7 @@ html.blog-snap-root {
   scroll-padding-top: 1rem;
 }
 
-.blog-scrolly {
-  --scrolly-edge: clamp(16px, 1.8vw, 28px);
-  --scrolly-sticky-top: 5rem;
-  --scrolly-bottom-gap: clamp(1rem, 2vh, 1.5rem);
-  container-type: inline-size;
+.blog-article {
   display: flex;
   flex-direction: column;
   gap: 3rem;
@@ -732,345 +728,35 @@ html.blog-snap-root {
   overflow-x: clip;
 }
 
-.scrolly-intro[data-snap="true"],
-.scrolly-section[data-snap="true"] {
+.blog-article-intro,
+.blog-article-section {
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 2rem);
+  min-width: 0;
+}
+
+.blog-article-intro[data-snap="true"],
+.blog-article-section[data-snap="true"] {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
 
-.scrolly-section[data-snap="false"] {
+.blog-article-section[data-snap="false"] {
   scroll-snap-align: none;
 }
 
-.scrolly-intro > .blog-prose > :first-child,
-.scrolly-content > .blog-prose > :first-child {
+.blog-article-intro > .blog-prose > :first-child,
+.blog-article-section > .blog-prose > :first-child {
   margin-top: 0;
 }
 
-.scrolly-intro {
-  width: 100%;
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
-}
-
-.scrolly-intro .blog-prose img {
+.blog-article .blog-prose img {
   display: block;
   margin-inline: auto;
-}
-
-.scrolly-section {
-  --scrolly-row-gap: 1.35rem;
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--scrolly-row-gap);
-  align-items: start;
-  width: 100%;
-  min-width: 0;
-}
-
-.scrolly-content {
-  position: relative;
-  z-index: 2;
-  min-width: 0;
-  width: 100%;
-}
-
-.scrolly-section.is-centered .scrolly-content {
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
-}
-
-/* Once the media rail has faded out, drop its layout slot and re-center. */
-.scrolly-section.has-media.is-media-hidden {
-  grid-template-columns: minmax(0, 1fr);
-}
-
-.scrolly-section.is-media-hidden .scrolly-content {
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-inline: clamp(1.25rem, 4vw, 2rem);
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.scrolly-section.is-media-hidden .scrolly-media {
-  display: none;
-}
-
-.scrolly-media {
-  position: relative;
-  z-index: 1;
-  width: 100%;
-  min-width: 0;
-  padding-inline: var(--scrolly-edge);
-}
-
-/* Clip the media exactly at the edge touching the related content without
-   ever creating an inner scroll container. The negative margin + matching
-   padding stretches only the clip boundary into the grid gap, keeping the
-   cards in their original rail. Cards then slide out from under the content
-   edge while fading in, and tuck back underneath on exit. */
-.scrolly-media-stage {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
-  width: 100%;
-  min-width: 0;
-  margin-top: calc(-1 * var(--scrolly-row-gap));
-  padding-top: var(--scrolly-row-gap);
-  overflow: clip;
-}
-
-.scrolly-media-card {
-  --scrolly-delay: 0ms;
-  --scrolly-enter-x: 0%;
-  --scrolly-enter-y: calc(-100% - var(--scrolly-row-gap));
-  --scrolly-media-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  margin: 0;
-  opacity: 0;
-  transform: translate3d(var(--scrolly-enter-x), var(--scrolly-enter-y), 0);
-  transition:
-    opacity 900ms ease var(--scrolly-delay),
-    transform 1150ms var(--scrolly-media-ease) var(--scrolly-delay);
-  will-change: opacity, transform;
-}
-
-.scrolly-media.is-visible .scrolly-media-card {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-.scrolly-media-frame {
-  position: relative;
-  overflow: hidden;
-  border: 1px solid hsl(var(--border));
-  border-left: 3px solid hsl(var(--primary));
-  background: hsl(var(--background));
-}
-
-.scrolly-media[data-side="right"] .scrolly-media-frame {
-  border-left: 1px solid hsl(var(--border));
-  border-right: 3px solid hsl(var(--primary));
-}
-
-.scrolly-media-frame img {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  height: auto;
   max-height: 75vh;
   object-fit: contain;
-}
-
-.scrolly-media-card figcaption {
-  margin-top: 0.55rem;
-  padding-left: 0.65rem;
-  border-left: 1px solid hsl(var(--border));
-  color: hsl(var(--muted-foreground));
-  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
-  font-size: 0.7rem;
-  line-height: 1.55;
-}
-
-.scrolly-media-card figcaption code {
-  padding: 0.05rem 0.25rem;
-  border: 1px solid hsl(var(--border));
-  background: hsl(var(--muted));
-  color: hsl(var(--primary));
-  font-family: inherit;
-  font-size: 0.68rem;
-}
-
-@container (min-width: 860px) {
-  /* Start each card tucked under the content-facing edge of its rail. */
-  .scrolly-media[data-side="left"] .scrolly-media-card {
-    --scrolly-enter-x: calc(100% + var(--scrolly-column-gap));
-    --scrolly-enter-y: 0%;
-  }
-
-  .scrolly-media[data-side="right"] .scrolly-media-card {
-    --scrolly-enter-x: calc(-100% - var(--scrolly-column-gap));
-    --scrolly-enter-y: 0%;
-  }
-
-  .scrolly-section.has-media {
-    --scrolly-column-gap: clamp(1rem, 2vw, 2rem);
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    column-gap: var(--scrolly-column-gap);
-  }
-
-  .scrolly-media-stage {
-    margin-top: 0;
-    padding-top: 0;
-  }
-
-  .scrolly-section.has-media.is-right .scrolly-media-stage {
-    width: calc(100% + var(--scrolly-column-gap));
-    margin-left: calc(-1 * var(--scrolly-column-gap));
-    padding-left: var(--scrolly-column-gap);
-  }
-
-  .scrolly-section.has-media.is-left .scrolly-media-stage {
-    width: calc(100% + var(--scrolly-column-gap));
-    margin-right: calc(-1 * var(--scrolly-column-gap));
-    padding-right: var(--scrolly-column-gap);
-  }
-
-  .scrolly-section.has-media.is-left {
-    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  }
-
-  .scrolly-section.has-media .scrolly-content {
-    max-width: 56rem;
-    margin-inline: auto;
-    padding-inline: clamp(1.5rem, 4vw, 4rem);
-    transition:
-      transform 1200ms cubic-bezier(0.22, 1, 0.36, 1) 280ms,
-      opacity 900ms ease 280ms;
-    will-change: transform, opacity;
-  }
-
-  .scrolly-section.has-media.is-right .scrolly-content {
-    --scrolly-content-enter-x: 68px;
-  }
-
-  .scrolly-section.has-media.is-left .scrolly-content {
-    --scrolly-content-enter-x: -68px;
-  }
-
-  /* Before the media arrives, snap text to the media edge with no transition... */
-  .scrolly-section.has-media:not(.is-media-active):not(.is-media-hidden)
-    .scrolly-content {
-    transform: translate3d(var(--scrolly-content-enter-x, 0px), 0, 0);
-    opacity: 0.55;
-    transition: none;
-  }
-
-  /* ...then visibly slides away to make room as the media enters. */
-  .scrolly-section.has-media.is-media-active .scrolly-content {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-  }
-
-  .scrolly-section.has-media.is-media-hidden .scrolly-content {
-    transform: translate3d(0, 0, 0);
-    opacity: 1;
-    transition-delay: 0ms;
-  }
-
-  .scrolly-section.has-media.is-right .scrolly-content {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .scrolly-section.has-media.is-right .scrolly-media {
-    grid-column: 2;
-    grid-row: 1;
-    padding-left: 0;
-    padding-right: var(--scrolly-edge);
-  }
-
-  .scrolly-section.has-media.is-left .scrolly-content {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .scrolly-section.has-media.is-left .scrolly-media {
-    grid-column: 1;
-    grid-row: 1;
-    padding-left: var(--scrolly-edge);
-    padding-right: 0;
-  }
-
-  .scrolly-section.has-media.is-media-hidden {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .scrolly-section.has-media.is-media-hidden .scrolly-content {
-    max-width: 52rem;
-    margin-inline: auto;
-    padding-inline: clamp(1.25rem, 4vw, 2rem);
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .scrolly-section.has-media.is-media-hidden .scrolly-media {
-    display: none;
-  }
-
-  .scrolly-section.has-media .scrolly-media {
-    position: sticky;
-    top: var(--scrolly-sticky-top);
-    align-self: start;
-    max-width: none;
-    margin-inline: 0;
-    /* Never an inner scroll container: wheel/touch over media must scroll the
-       article. The inner stage uses overflow: clip only to hide the tucked
-       card; it does not scroll. */
-    overflow: visible;
-  }
-
-  .scrolly-section.has-media .scrolly-media-frame img {
-    max-height: calc(
-      100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap) - 5rem
-    );
-  }
-
-  .scrolly-media[data-count="2"] .scrolly-media-frame img {
-    max-height: calc(
-      (100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap) - 8rem) /
-        2
-    );
-  }
-
-  .scrolly-media[data-count="3"] .scrolly-media-frame img {
-    max-height: calc(
-      (100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap) - 11rem) /
-        3
-    );
-  }
-
-  .scrolly-media[data-count="4"] .scrolly-media-frame img,
-  .scrolly-media:not([data-count="1"]):not([data-count="2"]):not(
-      [data-count="3"]
-    )
-    .scrolly-media-frame img {
-    max-height: calc(
-      (100vh - var(--scrolly-sticky-top) - var(--scrolly-bottom-gap) - 14rem) /
-        4
-    );
-  }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scrolly-media-card {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-
-  .scrolly-section.has-media .scrolly-content {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
-}
-
-@media (scripting: none) {
-  .scrolly-media-card {
-    opacity: 1;
-    transform: none;
-  }
-
-  .scrolly-section.has-media .scrolly-content {
-    opacity: 1;
-    transform: none;
-  }
 }
 
 /* Contact rich-text editor */

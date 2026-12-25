@@ -9,7 +9,7 @@ import {
   User,
 } from "lucide-react";
 
-import ScrollytellingArticle from "@/components/scrollytelling-article";
+import BlogArticle from "@/components/blog-article";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getPublicSection } from "@/lib/db/content";
@@ -206,7 +206,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       </div>
 
       <article className="my-10 w-full border-y-2 border-border bg-card py-8 md:py-12">
-        <ScrollytellingArticle content={post.content} />
+        <BlogArticle content={post.content} />
       </article>
 
       <div className="mx-auto max-w-4xl space-y-8 px-4">

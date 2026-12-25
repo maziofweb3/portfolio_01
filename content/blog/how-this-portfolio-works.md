@@ -21,7 +21,7 @@ The result is fast pages, one source of truth, and a CMS that looks and behaves 
 Off-the-shelf CMS tools are great when your content fits their model. My site did not. I needed:
 
 - A landing hero with a typewriter word sequence, repeatable call-to-action buttons and a physics-based tech stack.
-- Blog posts with custom Markdown directives for choice tabs, auto-numbered steps, copyable command blocks, and sticky side media that reacts to scroll.
+- Blog posts with custom Markdown directives for choice tabs, auto-numbered steps, copyable command blocks, and rich inline media.
 - A transparent estimate builder with services, tiers, add-ons and USD ranges.
 - A dark, keyboard-friendly admin workspace that never shows the public navbar or background.
 
@@ -83,7 +83,7 @@ A Supabase storage usage card that totals every bucket, plus quick links to ever
 :::
 ::::
 
-## Blog Studio and scrollytelling {#blog-studio .snap}
+## Blog Studio and article sections {#blog-studio .snap}
 
 Blog posts are stored inside the `blog` section row as an ordered `posts` array, with a separate `trash` array so deleting a post is reversible. The public blog listing uses the exact order from the studio; drafts stay private.
 
@@ -92,7 +92,7 @@ Instead of plain Markdown only, the renderer supports custom directives:
 - `:::tabs` and `:::tab` become accessible choice tabs.
 - `:::steps` and `:::step` become auto-numbered steps.
 - Fenced code blocks become copyable command blocks.
-- Standalone images become sticky side media on desktop.
+- Images render inline in the article flow with centered media and captions.
 
 Every top-level heading starts a section with an anchor ID and a snap toggle:
 
@@ -102,7 +102,7 @@ Every top-level heading starts a section with an anchor ID and a snap toggle:
 ## Extra notes {#extra-notes .no-snap}
 ```
 
-On desktop, sections with media alternate the media left and right. Media starts sliding out from under its content edge once at least 30% of the viewport height shows its section, while the text shifts the opposite way; on narrow screens it emerges vertically from beneath the stacked content. It tucks back under the same edge on exit, hides again once less than 27% of the viewport height shows the section, and then collapses out of the layout so the text re-centers after the last staggered card finishes. The media rail is never its own scroll container — scrolling while hovering over an image always scrolls the page.
+Headings inside code fences, tabs, and steps are ignored, so only real top-level sections become snap targets. The section ID is rendered as the HTML `id` for deep links, and the page uses slow soft snapping on desktop so one wheel or keyboard gesture moves at most one section; touch devices keep native scroll-stop behavior and reduced-motion users scroll normally.
 
 ## Search, sharing and performance {#seo .snap}
 
@@ -126,6 +126,6 @@ A few lessons from building this:
 - **Start with the schema.** Zod plus defaults made every later feature (trash, repeatable CTAs, quote ranges) a small change instead of a migration crisis.
 - **Keep writes behind one gate.** Checking the session in every write route is repetitive, but it is easy to audit and keeps RLS deny-by-default honest.
 - **Design the CMS for the person using it.** Confirmation dialogs, trash, loading states and a collapsible guide matter as much as the public animations.
-- **Test scroll behaviour on real hardware.** Trackpad momentum, touch ripple and sticky media behave very differently from a desktop mouse; always check the landing page and long articles on a phone.
+- **Test scroll behaviour on real hardware.** Trackpad momentum, touch ripple and snap scrolling behave very differently from a desktop mouse; always check the landing page and long articles on a phone.
 
 The site is open source. You can read the full implementation in the [portfolio repository](https://github.com/maziofweb3/portfolio_01).
