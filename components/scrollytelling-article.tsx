@@ -13,10 +13,12 @@ import { useSoftSnap } from "@/components/soft-snap";
 import { parseBlogArticle } from "@/lib/blog-sections";
 
 // Wait for the slower media/content exit transition to finish before the
-// layout collapses the media slot and recenters the text.
-const HIDE_COLLAPSE_DELAY_MS = 1250;
-const REVEAL_SECTION_RATIO = 0.225;
-const HIDE_SECTION_RATIO = 0.2;
+// layout collapses the media slot and recenters the text. Every extra media
+// item adds a staggered exit delay, so allow for the full stack to finish.
+const HIDE_COLLAPSE_DELAY_BASE_MS = 1250;
+const MEDIA_STAGGER_MS = 180;
+const REVEAL_SECTION_RATIO = 0.3;
+const HIDE_SECTION_RATIO = 0.27;
 
 function renderCaption(caption: string) {
   return caption.split(/(`[^`]+`)/g).map((part, index) => {
@@ -93,6 +95,16 @@ export default function ScrollytellingArticle({
     setVisible({});
     setRevealed({});
     setCollapsed({});
+
+    const mediaCountById: Record<string, number> = {};
+    nodes.forEach((node) => {
+      const id = node.dataset.scrollyMedia;
+      if (!id) return;
+      const count = Number(
+        node.querySelector<HTMLElement>(".scrolly-media")?.dataset.count
+      );
+      mediaCountById[id] = Number.isFinite(count) && count > 0 ? count : 1;
+    });
 
     const clearTimer = (id: string) => {
       const timer = timersRef.current.get(id);
@@ -212,6 +224,9 @@ export default function ScrollytellingArticle({
 
       if (timersRef.current.has(id) || collapsedRef.current[id]) return;
 
+      const count = mediaCountById[id] ?? 1;
+      const collapseDelay =
+        HIDE_COLLAPSE_DELAY_BASE_MS + (count - 1) * MEDIA_STAGGER_MS;
       const timer = window.setTimeout(() => {
         timersRef.current.delete(id);
         if (
@@ -224,7 +239,7 @@ export default function ScrollytellingArticle({
           flushCollapsed();
           flushRevealed();
         }
-      }, HIDE_COLLAPSE_DELAY_MS);
+      }, collapseDelay);
       timersRef.current.set(id, timer);
     };
 
@@ -267,7 +282,7 @@ export default function ScrollytellingArticle({
     };
 
     // Measure the connected section's overlap with the scrolling viewport.
-    // Media only starts when 22.5% of the viewport height shows its section.
+    // Media only starts when 30% of the viewport height shows its section.
     schedule();
     const listener: EventTarget = scroller ?? window;
     listener.addEventListener("scroll", schedule, { passive: true });
@@ -337,30 +352,34 @@ export default function ScrollytellingArticle({
                   data-count={section.media.length}
                   aria-label="Section media"
                 >
-                  {section.media.map((item, index) => (
-                    <figure
-                      key={`${item.url}-${index}`}
-                      className="scrolly-media-card"
-                      style={
-                        {
-                          "--scrolly-delay": `${index * 180}ms`,
-                        } as CSSProperties
-                      }
-                    >
-                      <div className="scrolly-media-frame">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={item.url}
-                          alt={item.alt}
-                          loading="lazy"
-                          decoding="async"
-                        />
-                      </div>
-                      {item.caption && (
-                        <figcaption>{renderCaption(item.caption)}</figcaption>
-                      )}
-                    </figure>
-                  ))}
+                  <div className="scrolly-media-stage">
+                    {section.media.map((item, index) => (
+                      <figure
+                        key={`${item.url}-${index}`}
+                        className="scrolly-media-card"
+                        style={
+                          {
+                            "--scrolly-delay": `${
+                              index * MEDIA_STAGGER_MS
+                            }ms`,
+                          } as CSSProperties
+                        }
+                      >
+                        <div className="scrolly-media-frame">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={item.url}
+                            alt={item.alt}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </div>
+                        {item.caption && (
+                          <figcaption>{renderCaption(item.caption)}</figcaption>
+                        )}
+                      </figure>
+                    ))}
+                  </div>
                 </aside>
               )}
             </section>

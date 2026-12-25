@@ -36,13 +36,13 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **Auto-numbered Steps:** Create ordered step lists with optional titles. Numbers are generated automatically on the published article.
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
 - **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert images at the cursor.
-- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. As media slides in, section text visibly moves away to the opposite side. Side media collapses completely when hidden so text re-centers, and stacks inline on mobile. Transitions start only when 22.5% of the viewport height shows their connected section, and scrolling over media always scrolls the page (never an inner media panel).
+- **Scrollytelling media:** Section images become sticky side media on desktop, alternating left and right. Media stays clipped at the edge of its related content and layered beneath it, sliding outward while fading in as section text visibly moves away to the opposite side; on exit it fades and tucks back underneath before collapsing out of the layout so text re-centers. On mobile media emerges vertically from under the stacked content block. Transitions start only when 30% of the viewport height shows their connected section and hide below 27%. Scrolling over media always scrolls the page (never an inner media panel).
 - **Gentle snap scrolling:** Landing and article sections use a slow, one-section-at-a-time soft snap on desktop wheel/keyboard input so sections are never skipped; touch devices keep native `scroll-snap-stop: always`, and reduced-motion users keep normal scrolling. Article sections also support slow media/content transitions with hidden-media layout collapse.
 - **Section controls:** Every top-level heading is a section with an anchor ID and per-section snap toggle, editable from the CMS Sections & snap panel.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
 - **Quote & estimate builder:** CMS-managed services, tiers and optional add-ons with transparent USD low/high ranges, a live itemized breakdown, sticky mobile summary, and an enquiry form that emails the selected scope. No payment is taken upfront.
-- **Contact & email flows:** Contact form and quote enquiry delivery through Gmail SMTP with loading, success and error states. The legacy `/tip_me` support page remains CMS-managed if you want to keep it.
+- **Contact & email flows:** Contact form with a TipTap rich-text message editor (headings, bold/italic/underline/strikethrough, lists, quotes, inline code/code blocks, links, alignment, undo/redo), inline images and PDF/TXT/DOC/DOCX attachments (up to 4 files and 3.5 MB total, with browser-side image resizing, drag-and-drop and paste). Messages are sanitized server-side and sent through Gmail SMTP as formatted HTML with inline `cid:` images, listed attachments and a plain-text fallback. Quote enquiry delivery uses the same SMTP flow with loading, success and error states. The legacy `/tip_me` support page remains CMS-managed if you want to keep it.
 - **CMS dashboard:** Storage usage card showing total Supabase Storage used, percent used, remaining quota and per-bucket breakdown, with loading, error and retry states. Includes quick links to every live page and editor.
 - **Optional Nestuge checkout:** For deposits or client checkout later, connect Nestuge instead of collecting payment in the estimate form. See [Payments and Nestuge](#payments-and-nestuge).
 - **Loading states:** Pending indicators for saves, auth checks, uploads, CMS dashboard cards, and form submissions.
@@ -55,7 +55,8 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **Database:** Supabase Postgres with RLS enabled and deny-by-default policies
 - **Authentication:** NextAuth.js credentials provider with JWT sessions
 - **Media Storage:** Cloudinary
-- **Email:** Nodemailer with Gmail app passwords
+- **Email:** Nodemailer with Gmail app passwords, sanitized rich-text HTML
+- **Rich text:** TipTap editor with `sanitize-html` server-side allowlist
 - **Payments (optional):** Nestuge checkout/API for deposits if you choose to enable them
 - **Web3:** wagmi, viem, RainbowKit
 - **Markdown:** react-markdown, remark-gfm, remark-directive
@@ -253,13 +254,14 @@ app/
   cms/(workspace)/        Authenticated CMS dashboard pages
   cms/login/              CMS login page
   about/ contact/ projects/ tip_me/
-  globals.css             Theme, markdown, steps, tabs, snap and scrollytelling styles
+  globals.css             Theme, markdown, steps, tabs, snap, scrollytelling and contact-editor styles
   sitemap.ts robots.ts    Generated SEO routes
 components/
   cms/                    CMS shell, primitives, and shared hooks
   ui/                     shadcn/ui components
   blog-*.tsx              Tabs, steps, builders, guide, and media library
   scrollytelling-article.tsx
+  contact-message-editor.tsx  TipTap rich-text contact editor with attachments
   soft-snap.ts            Gentle one-section-at-a-time scroll controller
   markdown-content.tsx
   code-block.tsx
@@ -271,6 +273,8 @@ lib/
   remark-blog-tabs.ts     Tabs, steps, and media remark transforms
   seo.ts                  Site metadata constants and URL helpers
   content-defaults.ts     Fallback content
+  contact-attachments.ts  Contact attachment limits, types and formatting helpers
+  contact-email.ts        Contact HTML sanitizer and formatted email builders
 supabase/migrations/      Postgres schema, RLS setup, and default section seeds
 scripts/                  Admin setup, content seeding, mail diagnostics and blog generation
 ```
@@ -299,7 +303,9 @@ Contact and quote enquiries use Gmail SMTP via Nodemailer. Verify credentials at
 npm run test-mail
 ```
 
-If Gmail returns `535-5.7.8 Username and Password not accepted`, the code is reaching Gmail but the App Password is invalid or expired. Fix it by enabling 2-Step Verification, creating a new 16-character App Password at `https://myaccount.google.com/apppasswords`, updating `MAIL_PASS` in `.env` (no spaces or quotes), and updating the `MAIL_PASS` and `MAIL_USER` production variables in Vercel before redeploying. Then run `npm run test-mail` again.
+If Gmail returns `535-5.7.8 Username and Password not accepted`, the code is reaching Gmail but the App Password is invalid or expired. Fix it by enabling 2-Step Verification, creating a new 16-character App Password at `https://myaccount.google.com/apppasswords`, updating `MAIL_PASS` in `.env` (the mailer strips any spaces copied from Google), and updating the `MAIL_PASS` and `MAIL_USER` production variables in Vercel before redeploying. Then run `npm run test-mail` again.
+
+Contact-form messages support rich-text formatting and attached images/documents. The API sanitizes submitted HTML with an allowlist, drops unsafe links/remote images, embeds supported images inline via `cid:`, attaches documents, and attaches a readable plain-text fallback. Vercel serverless request limits apply, so the form caps attachments at 4 files and 3.5 MB total; larger media or video would need a separate Cloudinary/Supabase upload flow.
 
 ## SEO and Deployment
 

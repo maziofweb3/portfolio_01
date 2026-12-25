@@ -760,15 +760,20 @@ html.blog-snap-root {
 }
 
 .scrolly-section {
+  --scrolly-row-gap: 1.35rem;
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  row-gap: 1.35rem;
+  row-gap: var(--scrolly-row-gap);
   align-items: start;
   width: 100%;
   min-width: 0;
 }
 
 .scrolly-content {
+  position: relative;
+  z-index: 2;
   min-width: 0;
   width: 100%;
 }
@@ -797,46 +802,46 @@ html.blog-snap-root {
 }
 
 .scrolly-media {
-  display: flex;
-  flex-direction: column;
-  gap: 0.85rem;
+  position: relative;
+  z-index: 1;
   width: 100%;
   min-width: 0;
   padding-inline: var(--scrolly-edge);
 }
 
+/* Clip the media exactly at the edge touching the related content without
+   ever creating an inner scroll container. The negative margin + matching
+   padding stretches only the clip boundary into the grid gap, keeping the
+   cards in their original rail. Cards then slide out from under the content
+   edge while fading in, and tuck back underneath on exit. */
+.scrolly-media-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  width: 100%;
+  min-width: 0;
+  margin-top: calc(-1 * var(--scrolly-row-gap));
+  padding-top: var(--scrolly-row-gap);
+  overflow: clip;
+}
+
 .scrolly-media-card {
   --scrolly-delay: 0ms;
-  --scrolly-enter-x: 76px;
-  --scrolly-clip-hidden: inset(0 0 0 100%);
+  --scrolly-enter-x: 0%;
+  --scrolly-enter-y: calc(-100% - var(--scrolly-row-gap));
   --scrolly-media-ease: cubic-bezier(0.22, 1, 0.36, 1);
   margin: 0;
   opacity: 0;
-  transform: translate3d(var(--scrolly-enter-x), 0, 0);
-  clip-path: var(--scrolly-clip-hidden);
+  transform: translate3d(var(--scrolly-enter-x), var(--scrolly-enter-y), 0);
   transition:
-    opacity 900ms ease,
-    transform 1150ms var(--scrolly-media-ease),
-    clip-path 1150ms var(--scrolly-media-ease);
-  transition-delay: 0ms;
-  will-change: opacity, transform, clip-path;
-}
-
-.scrolly-media[data-side="left"] {
-  --scrolly-enter-x: -72px;
-  --scrolly-clip-hidden: inset(0 100% 0 0);
-}
-
-.scrolly-media[data-side="right"] {
-  --scrolly-enter-x: 72px;
-  --scrolly-clip-hidden: inset(0 0 0 100%);
+    opacity 900ms ease var(--scrolly-delay),
+    transform 1150ms var(--scrolly-media-ease) var(--scrolly-delay);
+  will-change: opacity, transform;
 }
 
 .scrolly-media.is-visible .scrolly-media-card {
   opacity: 1;
   transform: translate3d(0, 0, 0);
-  clip-path: inset(0 0 0 0);
-  transition-delay: var(--scrolly-delay);
 }
 
 .scrolly-media-frame {
@@ -881,9 +886,38 @@ html.blog-snap-root {
 }
 
 @container (min-width: 860px) {
+  /* Start each card tucked under the content-facing edge of its rail. */
+  .scrolly-media[data-side="left"] .scrolly-media-card {
+    --scrolly-enter-x: calc(100% + var(--scrolly-column-gap));
+    --scrolly-enter-y: 0%;
+  }
+
+  .scrolly-media[data-side="right"] .scrolly-media-card {
+    --scrolly-enter-x: calc(-100% - var(--scrolly-column-gap));
+    --scrolly-enter-y: 0%;
+  }
+
   .scrolly-section.has-media {
+    --scrolly-column-gap: clamp(1rem, 2vw, 2rem);
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-    column-gap: clamp(1rem, 2vw, 2rem);
+    column-gap: var(--scrolly-column-gap);
+  }
+
+  .scrolly-media-stage {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .scrolly-section.has-media.is-right .scrolly-media-stage {
+    width: calc(100% + var(--scrolly-column-gap));
+    margin-left: calc(-1 * var(--scrolly-column-gap));
+    padding-left: var(--scrolly-column-gap);
+  }
+
+  .scrolly-section.has-media.is-left .scrolly-media-stage {
+    width: calc(100% + var(--scrolly-column-gap));
+    margin-right: calc(-1 * var(--scrolly-column-gap));
+    padding-right: var(--scrolly-column-gap);
   }
 
   .scrolly-section.has-media.is-left {
@@ -975,7 +1009,8 @@ html.blog-snap-root {
     max-width: none;
     margin-inline: 0;
     /* Never an inner scroll container: wheel/touch over media must scroll the
-       article, so the rail stays in normal flow and images are viewport-capped. */
+       article. The inner stage uses overflow: clip only to hide the tucked
+       card; it does not scroll. */
     overflow: visible;
   }
 
@@ -1016,7 +1051,6 @@ html.blog-snap-root {
   .scrolly-media-card {
     opacity: 1 !important;
     transform: none !important;
-    clip-path: none !important;
     transition: none !important;
   }
 
@@ -1031,11 +1065,183 @@ html.blog-snap-root {
   .scrolly-media-card {
     opacity: 1;
     transform: none;
-    clip-path: none;
   }
 
   .scrolly-section.has-media .scrolly-content {
     opacity: 1;
     transform: none;
+  }
+}
+
+/* Contact rich-text editor */
+.contact-rich-editor {
+  min-height: 9rem;
+  padding: 0.85rem 0.95rem;
+  font-size: 0.9375rem;
+  line-height: 1.65;
+  color: hsl(var(--foreground));
+  outline: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.contact-rich-editor:focus,
+.contact-rich-editor:focus-visible {
+  outline: none;
+}
+
+.contact-rich-editor > *:first-child {
+  margin-top: 0;
+}
+
+.contact-rich-editor > *:last-child {
+  margin-bottom: 0;
+}
+
+.contact-rich-editor p {
+  margin: 0 0 0.75rem;
+}
+
+.contact-rich-editor p:last-child {
+  margin-bottom: 0;
+}
+
+.contact-rich-editor h2 {
+  margin: 1.15rem 0 0.55rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.contact-rich-editor h3 {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.contact-rich-editor ul,
+.contact-rich-editor ol {
+  margin: 0 0 0.75rem;
+  padding-left: 1.35rem;
+}
+
+.contact-rich-editor ul {
+  list-style: disc;
+}
+
+.contact-rich-editor ol {
+  list-style: decimal;
+}
+
+.contact-rich-editor li {
+  margin: 0.2rem 0;
+  padding-left: 0.1rem;
+}
+
+.contact-rich-editor li > p {
+  margin: 0;
+}
+
+.contact-rich-editor blockquote {
+  margin: 0.75rem 0;
+  padding: 0.15rem 0 0.15rem 0.85rem;
+  border-left: 3px solid hsl(var(--primary) / 0.55);
+  color: hsl(var(--muted-foreground));
+}
+
+.contact-rich-editor a {
+  color: hsl(var(--primary));
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  text-decoration-thickness: 1px;
+  cursor: pointer;
+}
+
+.contact-rich-editor code {
+  padding: 0.1rem 0.3rem;
+  border-radius: 0.2rem;
+  background: hsl(var(--muted));
+  color: hsl(var(--foreground));
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.9em;
+}
+
+.contact-rich-editor pre {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: 0.35rem;
+  background: hsl(var(--secondary));
+  color: hsl(var(--secondary-foreground));
+  overflow-x: auto;
+  white-space: pre;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.contact-rich-editor pre code {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
+.contact-rich-editor hr {
+  margin: 1rem 0;
+  border: 0;
+  border-top: 1px solid hsl(var(--border));
+}
+
+.contact-rich-editor img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.75rem 0;
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: 0.35rem;
+}
+
+.contact-rich-editor img.ProseMirror-selectednode {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 2px;
+}
+
+.contact-rich-editor p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+  color: hsl(var(--muted-foreground));
+  opacity: 0.85;
+}
+
+.contact-rich-editor ::selection {
+  background: hsl(var(--primary) / 0.28);
+}
+
+@media (max-width: 640px) {
+  .contact-rich-editor {
+    min-height: 8rem;
+    padding: 0.75rem 0.8rem;
+    font-size: 0.9375rem;
+  }
+
+  .contact-rich-editor h2 {
+    font-size: 1.1rem;
+  }
+
+  .contact-rich-editor h3 {
+    font-size: 1rem;
+  }
+
+  .contact-rich-editor pre {
+    font-size: 0.8125rem;
   }
 }

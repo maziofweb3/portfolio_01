@@ -11,8 +11,10 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import ContactMessageEditor, {
+  type ContactAttachmentItem,
+} from "@/components/contact-message-editor";
 import { toast } from "sonner";
 import {
   Clock,
@@ -41,33 +43,61 @@ function SocialIcon({ platform }: { platform: string }) {
   return <Globe className="h-4 w-4" />;
 }
 
+function hasMessageContent(html: string) {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  if (doc.body.querySelector("img[data-attachment-id]")) return true;
+  return (doc.body.textContent || "").replace(/\u00a0/g, " ").trim().length > 0;
+}
+
 export default function ContactClient({ contact }: { contact: ContactContent }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    message: "",
-  });
+  const [isPreparing, setIsPreparing] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
+  const [attachments, setAttachments] = useState<ContactAttachmentItem[]>([]);
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
-  ) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
+  const isBusy = isSubmitting || isPreparing;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isBusy) return;
+
+    if (!hasMessageContent(message)) {
+      toast.error("Message required", {
+        description: "Write a message or add an image before sending.",
+      });
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const res = await fetch("/api/send-a-mail", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(formData),
+      const formData = new FormData();
+      formData.append("name", name);
+      formData.append("email", email);
+      formData.append("message", message);
+      formData.append(
+        "attachmentsMeta",
+        JSON.stringify(
+          attachments.map((attachment) => ({
+            id: attachment.id,
+            kind: attachment.kind,
+          }))
+        )
+      );
+      attachments.forEach((attachment) => {
+        formData.append("attachments", attachment.file, attachment.file.name);
       });
 
-      const body = await res.json().catch(() => null);
+      const res = await fetch("/api/send-a-mail", {
+        method: "POST",
+        body: formData,
+      });
+
+      const body = (await res.json().catch(() => null)) as {
+        message?: string;
+      } | null;
 
       if (!res.ok) {
         throw new Error(body?.message || "Failed to send message");
@@ -76,7 +106,17 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
       toast.success("Message sent!", {
         description: "Thanks for reaching out. I'll get back to you soon.",
       });
-      setFormData({ name: "", email: "", message: "" });
+
+      const sentAttachments = attachments;
+      setName("");
+      setEmail("");
+      setMessage("");
+      setAttachments([]);
+      sentAttachments.forEach((attachment) => {
+        if (attachment.previewUrl) {
+          URL.revokeObjectURL(attachment.previewUrl);
+        }
+      });
     } catch (error) {
       toast.error("Message not sent", {
         description:
@@ -232,7 +272,7 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                 <form
                   onSubmit={handleSubmit}
                   className="space-y-4"
-                  aria-busy={isSubmitting}
+                  aria-busy={isBusy}
                 >
                   <div className="space-y-2">
                     <label htmlFor="name" className="text-sm font-medium">
@@ -242,9 +282,9 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                       id="name"
                       name="name"
                       placeholder="Your name"
-                      value={formData.name}
-                      onChange={handleChange}
-                      disabled={isSubmitting}
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      disabled={isBusy}
                       required
                     />
                   </div>
@@ -257,9 +297,9 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                       name="email"
                       type="email"
                       placeholder="Your email"
-                      value={formData.email}
-                      onChange={handleChange}
-                      disabled={isSubmitting}
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isBusy}
                       required
                     />
                   </div>
@@ -267,23 +307,22 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                     <label htmlFor="message" className="text-sm font-medium">
                       Message
                     </label>
-                    <Textarea
-                      id="message"
-                      name="message"
-                      placeholder="Your message"
-                      rows={5}
-                      value={formData.message}
-                      onChange={handleChange}
+                    <ContactMessageEditor
+                      value={message}
+                      onChange={setMessage}
+                      attachments={attachments}
+                      onAttachmentsChange={setAttachments}
                       disabled={isSubmitting}
-                      required
+                      onBusyChange={setIsPreparing}
+                      onError={(errorMessage) => toast.error(errorMessage)}
                     />
                   </div>
                   <Button
                     type="submit"
                     className="w-full"
-                    disabled={isSubmitting}
+                    disabled={isBusy}
                   >
-                    {isSubmitting ? (
+                    {isBusy ? (
                       <>
                         <svg
                           className="animate-spin -ml-1 mr-2 h-4 w-4 text-white"
@@ -305,7 +344,7 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                             d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
                           ></path>
                         </svg>
-                        Sending...
+                        {isSubmitting ? "Sending..." : "Preparing media..."}
                       </>
                     ) : (
                       "Send Message"

@@ -102,7 +102,7 @@ Every top-level heading starts a section with an anchor ID and a snap toggle:
 ## Extra notes {#extra-notes .no-snap}
 ```
 
-On desktop, sections with media alternate the media left and right. The media only starts transitioning when at least 22.5% of the viewport height shows its section, then slides in slowly while the text shifts the opposite way. Hidden media collapses out of the layout so the text re-centers, and the media rail is never its own scroll container — scrolling while hovering over an image always scrolls the page.
+On desktop, sections with media alternate the media left and right. Media starts sliding out from under its content edge once at least 30% of the viewport height shows its section, while the text shifts the opposite way; on narrow screens it emerges vertically from beneath the stacked content. It tucks back under the same edge on exit, hides again once less than 27% of the viewport height shows the section, and then collapses out of the layout so the text re-centers after the last staggered card finishes. The media rail is never its own scroll container — scrolling while hovering over an image always scrolls the page.
 
 ## Search, sharing and performance {#seo .snap}
 
