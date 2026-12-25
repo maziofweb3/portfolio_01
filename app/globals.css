@@ -6,25 +6,6 @@ html {
   scroll-behavior: smooth;
 }
 
-/* The home page opts into gentle snapping while mounted. */
-html.home-snap-root {
-  scroll-snap-type: y proximity;
-  scroll-padding-top: 5.5rem;
-}
-
-html.home-snap-root #hero-section,
-html.home-snap-root #tech-stack-section {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-/* JS soft-snap owns the scroll while active; disable native snap so the two
-   never fight over the same animation. */
-.soft-snap-active {
-  scroll-snap-type: none !important;
-  scroll-behavior: auto !important;
-}
-
 @layer base {
   :root {
     --background: 0 0% 98%;
@@ -305,12 +286,6 @@ html.custom-cursor-enabled *::after {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .home-snap-root,
-  .blog-snap-root,
-  .blog-snap-scroller {
-    scroll-snap-type: none !important;
   }
 
   .star-twinkle,
@@ -707,18 +682,8 @@ html.custom-cursor-enabled *::after {
 }
 
 /* ---------------------------------------------------------------------------
-   Blog article sections and snap
+   Blog article sections
 --------------------------------------------------------------------------- */
-html.blog-snap-root {
-  scroll-snap-type: y proximity;
-  scroll-padding-top: 5.5rem;
-}
-
-.blog-snap-scroller {
-  scroll-snap-type: y proximity;
-  scroll-padding-top: 1rem;
-}
-
 .blog-article {
   display: flex;
   flex-direction: column;
@@ -735,16 +700,6 @@ html.blog-snap-root {
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 2rem);
   min-width: 0;
-}
-
-.blog-article-intro[data-snap="true"],
-.blog-article-section[data-snap="true"] {
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
-}
-
-.blog-article-section[data-snap="false"] {
-  scroll-snap-align: none;
 }
 
 .blog-article-intro > .blog-prose > :first-child,

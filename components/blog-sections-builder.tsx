@@ -11,7 +11,7 @@ import {
   buildSectionHeading,
   parseBlogArticle,
   slugifySectionId,
-  updateSectionHeadingAttributes,
+  updateSectionHeadingId,
   type BlogArticleSection,
 } from "@/lib/blog-sections";
 
@@ -38,21 +38,7 @@ function SectionRow({
     const clean = slugifySectionId(idDraft) || section.id;
     setIdDraft(clean);
     if (clean === section.id) return;
-    onChange(
-      updateSectionHeadingAttributes(content, index, {
-        id: clean,
-        snap: section.snap,
-      })
-    );
-  };
-
-  const toggleSnap = (next: boolean) => {
-    onChange(
-      updateSectionHeadingAttributes(content, index, {
-        id: section.id,
-        snap: next,
-      })
-    );
+    onChange(updateSectionHeadingId(content, index, clean));
   };
 
   return (
@@ -64,46 +50,26 @@ function SectionRow({
         <p className="min-w-0 flex-1 truncate text-xs font-medium text-white">
           {section.title}
         </p>
-        <span
-          className={`rounded px-1.5 py-0.5 text-[10px] ${
-            section.snap
-              ? "bg-blue-500/15 text-blue-300"
-              : "bg-gray-800 text-gray-400"
-          }`}
-        >
-          {section.snap ? "Snaps" : "No snap"}
-        </span>
       </div>
 
-      <div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
-        <div className="space-y-1">
-          <Label className="text-[11px] text-gray-400">
-            Section ID (anchor used in the deployed article)
-          </Label>
-          <Input
-            value={idDraft}
-            onChange={(e) => setIdDraft(e.target.value)}
-            onBlur={commitId}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault();
-                commitId();
-              }
-            }}
-            className="h-8 bg-black/50 border-gray-600 font-mono text-xs text-white"
-            placeholder="section-id"
-            aria-label={`Section ${index + 1} ID`}
-          />
-        </div>
-        <label className="flex h-8 items-center gap-2 text-xs text-gray-300 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={section.snap}
-            onChange={(e) => toggleSnap(e.target.checked)}
-            className="h-4 w-4 accent-purple-600"
-          />
-          Snap scroll
-        </label>
+      <div className="space-y-1">
+        <Label className="text-[11px] text-gray-400">
+          Section ID (anchor used in the deployed article)
+        </Label>
+        <Input
+          value={idDraft}
+          onChange={(e) => setIdDraft(e.target.value)}
+          onBlur={commitId}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              commitId();
+            }
+          }}
+          className="h-8 bg-black/50 border-gray-600 font-mono text-xs text-white"
+          placeholder="section-id"
+          aria-label={`Section ${index + 1} ID`}
+        />
       </div>
     </div>
   );
@@ -120,7 +86,6 @@ export function BlogSectionsBuilder({
   const [title, setTitle] = useState("");
   const [level, setLevel] = useState<2 | 3 | 4>(2);
   const [id, setId] = useState("");
-  const [snap, setSnap] = useState(true);
 
   const canInsert = title.trim().length > 0 && Boolean(onInsert);
 
@@ -131,7 +96,6 @@ export function BlogSectionsBuilder({
         level,
         title,
         id,
-        snap,
       })
     );
     toast.success("Section heading inserted at the cursor");
@@ -145,18 +109,18 @@ export function BlogSectionsBuilder({
     <div className="rounded-lg border border-gray-700 bg-black/40 p-4 space-y-3">
       <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-200">
         <Layers className="h-4 w-4 text-purple-400" />
-        Sections &amp; snap
+        Sections &amp; anchors
       </div>
       <p className="text-xs leading-relaxed text-gray-400">
         Every top-level heading creates an article section. Give sections a
-        stable ID for links and choose which ones the page snaps to while
-        scrolling. The public article uses these settings at runtime.
+        stable ID for deep links. The public article uses these settings at
+        runtime.
       </p>
 
       {sections.length === 0 ? (
         <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
           Add a Markdown heading such as <code>## My section</code> or insert
-          one below to start creating snap sections.
+          one below to start creating sections.
         </p>
       ) : (
         <div className="space-y-2">
@@ -211,19 +175,10 @@ export function BlogSectionsBuilder({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <label className="flex items-center gap-2 text-xs text-gray-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={snap}
-              onChange={(e) => setSnap(e.target.checked)}
-              className="h-4 w-4 accent-purple-600"
-            />
-            Snap scroll to this section
-          </label>
           <code className="rounded border border-gray-700 bg-black/50 px-2 py-1 font-mono text-[10px] text-gray-400">
             {title.trim()
-              ? buildSectionHeading({ level, title, id, snap })
-              : `## Heading {#${previewId}${snap ? " .snap" : " .no-snap"}}`}
+              ? buildSectionHeading({ level, title, id })
+              : `## Heading {#${previewId}}`}
           </code>
         </div>
         <Button

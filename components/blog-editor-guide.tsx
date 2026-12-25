@@ -50,9 +50,9 @@ const guideItems = [
   },
   {
     icon: Layers,
-    title: "Sections & snap",
+    title: "Sections & anchors",
     description:
-      "Every H2-H4 heading starts a section. Give each one a stable ID for links and toggle Snap scroll per section. The public article snaps between sections while reading. You can also insert an identified section heading like `## Heading {#my-id .snap}` at the cursor.",
+      "Every H2-H4 heading starts a section. Give each one a stable ID for deep links. You can also insert an identified section heading like `## Heading {#my-id}` at the cursor.",
   },
   {
     icon: Eye,

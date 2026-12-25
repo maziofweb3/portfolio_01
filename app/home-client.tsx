@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect } from "react";
 import { motion } from "framer-motion";
 import TechStack from "@/components/tech-stack";
 import { TypeAnimation } from "react-type-animation";
@@ -9,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import type { HeroContent } from "@/lib/validation/content";
-import { useSoftSnap } from "@/components/soft-snap";
 
 export default function HomeClient({ hero }: { hero: HeroContent }) {
   const profileImage = hero.profileImage?.url || "/maziofweb3.webp";
@@ -37,22 +35,12 @@ export default function HomeClient({ hero }: { hero: HeroContent }) {
             : []),
         ];
 
-  useEffect(() => {
-    const root = document.documentElement;
-    root.classList.add("home-snap-root");
-    return () => root.classList.remove("home-snap-root");
-  }, []);
-
-  useSoftSnap({
-    targetsSelector: "#hero-section, #tech-stack-section",
-  });
-
   return (
     <div className="container mx-auto px-4 py-8">
       {/* Hero Section */}
       <section
         id="hero-section"
-        className="min-h-screen flex flex-col justify-center snap-start"
+        className="min-h-screen flex flex-col justify-center"
       >
         <div className="grid md:grid-cols-2 gap-8 items-center">
           <motion.div
@@ -167,7 +155,7 @@ export default function HomeClient({ hero }: { hero: HeroContent }) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, delay: 0.3 }}
-        className="min-h-screen flex flex-col justify-center py-16 snap-start"
+        className="min-h-screen flex flex-col justify-center py-16"
       >
         <TechStack
           title={hero.techStackTitle}

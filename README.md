@@ -36,8 +36,7 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **Auto-numbered Steps:** Create ordered step lists with optional titles. Numbers are generated automatically on the published article.
 - **Copyable command blocks:** Every fenced code block renders with a language label and a Copy button. The CMS also includes a command builder.
 - **Media Library:** Upload images to Cloudinary, manage alt text, preview thumbnails, and insert inline images at the cursor.
-- **Gentle snap scrolling:** Landing and article sections use a slow, one-section-at-a-time soft snap on desktop wheel/keyboard input so sections are never skipped; touch devices keep native `scroll-snap-stop: always`, and reduced-motion users keep normal scrolling.
-- **Section controls:** Every top-level heading is a section with an anchor ID and per-section snap toggle, editable from the CMS Sections & snap panel.
+- **Section anchors:** Every top-level heading is a section with a stable anchor ID for deep links, editable from the CMS Sections & anchors panel.
 - **Responsive and accessible:** Theme switching, keyboard-friendly tabs, reduced-motion support, and mobile navigation.
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
 - **Quote & estimate builder:** CMS-managed services, tiers and optional add-ons with transparent USD low/high ranges, a live itemized breakdown, sticky mobile summary, and an enquiry form that emails the selected scope. No payment is taken upfront.
@@ -198,17 +197,17 @@ Insert images with the Media Library or plain Markdown; they render inline in th
 *The free models available on my machine.*
 ```
 
-**Section IDs and snap**
+**Section IDs**
 
-Every H2-H4 heading starts a section. Give a section a stable anchor ID and control scroll snapping with heading attributes:
+Every H2-H4 heading starts a section. Give a section a stable anchor ID with heading attributes:
 
 ```markdown
-## Pick a free model {#pick-a-free-model .snap}
+## Pick a free model {#pick-a-free-model}
 
-## Extra notes {#extra-notes .no-snap}
+## Extra notes {#extra-notes}
 ```
 
-`snap` is enabled by default, so a plain `## Heading` still snaps and receives an automatic slug ID. Use `{#custom-id .no-snap}` to opt out of snap scrolling for one section. The CMS **Sections & snap** panel detects every section, lets you edit its ID and snap toggle, and can insert an identified heading at the cursor. The published article uses slow soft snapping on desktop so one gesture moves at most one section, and uses these IDs for deep links.
+A plain `## Heading` receives an automatic slug ID. The CMS **Sections & anchors** panel detects every section, lets you edit its ID, and can insert an identified heading at the cursor. The published article renders each section with that `id` for deep links.
 
 ### Local article files
 
@@ -243,15 +242,14 @@ app/
   cms/(workspace)/        Authenticated CMS dashboard pages
   cms/login/              CMS login page
   about/ contact/ projects/ tip_me/
-  globals.css             Theme, markdown, steps, tabs, snap and contact-editor styles
+  globals.css             Theme, markdown, steps, tabs and contact-editor styles
   sitemap.ts robots.ts    Generated SEO routes
 components/
   cms/                    CMS shell, primitives, and shared hooks
   ui/                     shadcn/ui components
   blog-*.tsx              Tabs, steps, builders, guide, and media library
-  blog-article.tsx        Public article renderer with section anchors and snap
+  blog-article.tsx        Public article renderer with section anchors
   contact-message-editor.tsx  TipTap rich-text contact editor with attachments
-  soft-snap.ts            Gentle one-section-at-a-time scroll controller
   markdown-content.tsx
   code-block.tsx
 content/blog/             Local Markdown copies of built-in articles

@@ -2,7 +2,6 @@ export type BlogArticleSection = {
   id: string;
   title: string;
   markdown: string;
-  snap: boolean;
 };
 
 export type ParsedBlogArticle = {
@@ -14,7 +13,6 @@ export type SectionHeadingMeta = {
   line: string;
   title: string;
   id?: string;
-  snap?: boolean;
   hasAttributes: boolean;
 };
 
@@ -69,11 +67,11 @@ function headingDisplayTitle(line: string) {
 /**
  * Reads an optional Markdown attribute block at the end of a section heading:
  *
- *   ## Pick a free model {#pick-a-free-model .snap}
- *   ## Notes {#notes .no-snap}
+ *   ## Pick a free model {#pick-a-free-model}
+ *   ## Notes {#notes}
  *
- * Supported attributes: `#id`, `.snap`, `.no-snap`, `snap=true|false`.
- * Unrecognized brace blocks are left untouched as normal heading text.
+ * Supported attributes: `#id` or `id=...`. Unrecognized brace blocks are left
+ * untouched as normal heading text.
  */
 export function parseSectionHeading(line: string): SectionHeadingMeta {
   const attrMatch = line.match(HEADING_ATTR_RE);
@@ -87,12 +85,10 @@ export function parseSectionHeading(line: string): SectionHeadingMeta {
 
   const tokens = attrMatch[1].trim().split(/\s+/).filter(Boolean);
   let id: string | undefined;
-  let snap: boolean | undefined;
   let recognized = false;
 
   for (const rawToken of tokens) {
     const token = rawToken.trim();
-    const lower = token.toLowerCase();
 
     if (token.startsWith("#") && token.length > 1) {
       const candidate = slugifySectionId(token.slice(1));
@@ -100,25 +96,6 @@ export function parseSectionHeading(line: string): SectionHeadingMeta {
         id = candidate;
         recognized = true;
       }
-      continue;
-    }
-
-    if (lower === ".snap" || lower === "snap") {
-      snap = true;
-      recognized = true;
-      continue;
-    }
-
-    if (lower === ".no-snap" || lower === ".nosnap" || lower === "no-snap") {
-      snap = false;
-      recognized = true;
-      continue;
-    }
-
-    const snapValue = lower.match(/^snap\s*=\s*["']?(true|false|1|0|yes|no)["']?$/);
-    if (snapValue) {
-      snap = ["true", "1", "yes"].includes(snapValue[1]);
-      recognized = true;
       continue;
     }
 
@@ -145,7 +122,6 @@ export function parseSectionHeading(line: string): SectionHeadingMeta {
     line: cleanedLine,
     title: headingDisplayTitle(cleanedLine),
     id,
-    snap,
     hasAttributes: true,
   };
 }
@@ -226,7 +202,7 @@ function ensureUniqueId(base: string, used: Set<string>, fallback: string) {
 
 /**
  * Splits an article into top-level heading sections and assigns deterministic
- * anchor IDs and snap defaults.
+ * anchor IDs.
  */
 export function parseBlogArticle(content: string): ParsedBlogArticle {
   const { intro, rawSections } = splitTopLevelSections(content);
@@ -243,7 +219,6 @@ export function parseBlogArticle(content: string): ParsedBlogArticle {
       id,
       title: heading.title || `Section ${index + 1}`,
       markdown: raw,
-      snap: heading.snap !== false,
     };
   });
 
@@ -255,13 +230,13 @@ export function parseBlogArticle(content: string): ParsedBlogArticle {
 
 /**
  * Rewrites the attributes on a top-level section heading so the CMS can give
- * each section a stable anchor ID and toggle scroll snapping. This mirrors the
- * parser's fence/directive handling so only real section headings are touched.
+ * each section a stable anchor ID. This mirrors the parser's fence/directive
+ * handling so only real section headings are touched.
  */
-export function updateSectionHeadingAttributes(
+export function updateSectionHeadingId(
   content: string,
   sectionIndex: number,
-  updates: { id?: string; snap?: boolean }
+  id: string
 ): string {
   const normalized = content.replace(/\r\n?/g, "\n");
   const lines = normalized.split("\n");
@@ -307,21 +282,11 @@ export function updateSectionHeadingAttributes(
 
       const parsed = parseSectionHeading(line);
       const nextId =
-        slugifySectionId(
-          updates.id !== undefined
-            ? updates.id
-            : parsed.id || parsed.title
-        ) ||
+        slugifySectionId(id || parsed.id || parsed.title) ||
         slugifySectionId(parsed.title) ||
         `section-${sectionIndex + 1}`;
-      const nextSnap =
-        updates.snap !== undefined
-          ? updates.snap
-          : parsed.snap !== false;
 
-      lines[i] = `${prefix} ${parsed.title} {#${nextId}${
-        nextSnap ? " .snap" : " .no-snap"
-      }}`;
+      lines[i] = `${prefix} ${parsed.title} {#${nextId}}`;
       return lines.join("\n");
     }
 
@@ -335,15 +300,11 @@ export function buildSectionHeading(options: {
   level?: 2 | 3 | 4;
   title: string;
   id?: string;
-  snap?: boolean;
 }) {
   const level = options.level ?? 2;
   const title = options.title.trim().replace(/\s+/g, " ");
   const id =
     slugifySectionId(options.id || title) ||
     `section-${Date.now().toString(36)}`;
-  const snap = options.snap !== false;
-  return `${"#".repeat(level)} ${title} {#${id}${
-    snap ? " .snap" : " .no-snap"
-  }}`;
+  return `${"#".repeat(level)} ${title} {#${id}}`;
 }
