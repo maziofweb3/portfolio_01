@@ -911,6 +911,19 @@ export function mergeSectionContent<K extends ContentSection>(
     ].filter(Boolean);
   }
 
+  if (section === "blog" && stored && Array.isArray(stored.posts)) {
+    const defaultPosts = Array.isArray(defaults.posts) ? defaults.posts : [];
+    const defaultsBySlug = new Map(
+      (defaultPosts as Array<{ slug: string }>).map((post) => [post.slug, post])
+    );
+    merged.posts = stored.posts.map((post) => {
+      if (!post || typeof post !== "object") return post;
+      const storedPost = post as Record<string, unknown>;
+      const defaultsForPost = defaultsBySlug.get(String(storedPost.slug || ""));
+      return defaultsForPost ? { ...defaultsForPost, ...storedPost } : storedPost;
+    });
+  }
+
   const parsed = contentSchemas[section].safeParse(merged);
   return (parsed.success
     ? parsed.data

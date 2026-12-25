@@ -243,6 +243,8 @@ Drafts, trash, prompts and every write tool require a token.
 
 Apply `supabase/migrations/20261225000000_add_mcp_tables.sql` to create `mcp_tokens` and `mcp_audit_log` before creating tokens from the CMS. Until then, an optional `MCP_API_TOKEN` environment variable can be used as a full-scope static token.
 
+All `/cms/**` pages and `/api/cms/**` routes require an authenticated NextAuth admin session. Only the public MCP read allowlist above is accessible without a token; drafts, trash, prompts, audit logs, token management and every write operation are gated.
+
 Public-only client example (no credentials):
 
 ```json

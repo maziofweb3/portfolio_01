@@ -10,6 +10,11 @@ import { tipContentSchema } from "@/lib/validation/content";
 export const runtime = "nodejs";
 
 export async function GET() {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
   try {
     const content = await getMergedSection("tip");
     return NextResponse.json(content);
