@@ -8,6 +8,7 @@ import {
   Check,
   Calculator,
   Clock,
+  ExternalLink,
   FileText,
   Info,
   Mail,
@@ -183,6 +184,19 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
             <p className="mx-auto max-w-2xl font-mono text-sm leading-relaxed text-muted-foreground">
               &gt; {quote.description}
             </p>
+          )}
+          {quote.highlights.length > 0 && (
+            <ul className="mx-auto flex max-w-2xl flex-wrap justify-center gap-2">
+              {quote.highlights.map((highlight) => (
+                <li
+                  key={highlight}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs text-muted-foreground"
+                >
+                  <Check className="h-3 w-3 shrink-0 text-primary" />
+                  {highlight}
+                </li>
+              ))}
+            </ul>
           )}
         </header>
 
@@ -590,6 +604,17 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
                   <ArrowDown className="mr-2 h-4 w-4" />
                   {quote.ctaText || "Send this estimate"}
                 </Button>
+                {activeService.nestugeUrl && (
+                  <a
+                    href={activeService.nestugeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 inline-flex h-10 w-full items-center justify-center gap-2 rounded-md border-2 border-primary/50 bg-primary/10 px-4 text-sm font-medium text-primary transition hover:bg-primary/20"
+                  >
+                    Book &amp; pay with Nestuge
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
               </div>
 
               <div className="rounded-xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
@@ -610,6 +635,40 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
           </p>
           <p className="mt-2">{quote.disclaimer}</p>
         </div>
+
+        {quote.faqs.length > 0 && (
+          <section
+            aria-labelledby="quote-faq-heading"
+            className="mx-auto max-w-3xl space-y-4"
+          >
+            <div className="text-center">
+              <p className="font-mono text-xs uppercase tracking-[0.25em] text-primary">
+                [FAQ]
+              </p>
+              <h2
+                id="quote-faq-heading"
+                className="mt-2 font-mono text-2xl font-bold text-foreground"
+              >
+                Hiring African IT talent — questions answered
+              </h2>
+            </div>
+            <div className="space-y-3">
+              {quote.faqs.map((faq) => (
+                <details
+                  key={faq.question}
+                  className="group rounded-lg border-2 border-border bg-card p-4 open:border-primary/60"
+                >
+                  <summary className="cursor-pointer list-none font-mono text-sm font-semibold text-card-foreground marker:hidden">
+                    {faq.question}
+                  </summary>
+                  <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+                    {faq.answer}
+                  </p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
       </motion.div>
 
       {/* Sticky mobile estimate summary */}

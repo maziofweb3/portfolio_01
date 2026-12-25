@@ -65,6 +65,46 @@ export async function POST(request: NextRequest) {
         ["ETH"]
       ),
       note: resolveEditableText(form, "note", existing?.note, ""),
+      nestugeEnabled:
+        form.get("nestugeEnabled") === null
+          ? Boolean(existing?.nestugeEnabled)
+          : form.get("nestugeEnabled") === "true",
+      nestugeUrl: resolveEditableText(
+        form,
+        "nestugeUrl",
+        existing?.nestugeUrl,
+        ""
+      ),
+      nestugeTitle: resolveEditableText(
+        form,
+        "nestugeTitle",
+        existing?.nestugeTitle,
+        "Tip with Nestuge"
+      ),
+      nestugeDescription: resolveEditableText(
+        form,
+        "nestugeDescription",
+        existing?.nestugeDescription,
+        "Pay securely with card, bank transfer or mobile money via Nestuge."
+      ),
+      nestugeButtonText: resolveEditableText(
+        form,
+        "nestugeButtonText",
+        existing?.nestugeButtonText,
+        "Continue to Nestuge"
+      ),
+      nestugeAmounts: resolveJson(
+        form,
+        "nestugeAmounts",
+        existing?.nestugeAmounts,
+        ["5", "10", "25", "50"]
+      ),
+      showCrypto:
+        form.get("showCrypto") === null
+          ? existing?.showCrypto === undefined
+            ? true
+            : Boolean(existing.showCrypto)
+          : form.get("showCrypto") === "true",
     };
 
     const qrFile = getFile(form, "qrImage");

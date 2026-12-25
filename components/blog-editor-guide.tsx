@@ -80,6 +80,12 @@ const guideItems = [
       "Override the search title and description and preview how the result could look in search.",
   },
   {
+    icon: Globe,
+    title: "X Sharing",
+    description:
+      "Paste the X announcement post URL and optional quote text. The blog share button then offers Like, Repost and Quote actions, plus WhatsApp sharing.",
+  },
+  {
     icon: FileText,
     title: "Blog page settings",
     description:

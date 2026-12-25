@@ -15,10 +15,11 @@ import {
     GripVertical,
     Image as ImageIcon,
     Plus,
+    RotateCcw,
     Save,
     Settings,
+    Share2,
     Terminal,
-    RotateCcw,
     Trash2,
     X,
 } from 'lucide-react';
@@ -90,6 +91,8 @@ function toEditablePost(post: Partial<BlogPost>): EditablePost {
         readTime: post.readTime || '',
         showTableOfContents: post.showTableOfContents ?? true,
         showReadingProgress: post.showReadingProgress ?? true,
+        xPostUrl: post.xPostUrl || '',
+        xQuoteText: post.xQuoteText || '',
         coverFile: null,
         removeCover: false,
     };
@@ -1875,6 +1878,56 @@ export default function BlogCMSEditor() {
                                                             rows={3}
                                                             className="bg-black/50 border-gray-600 text-white"
                                                             placeholder="Optional meta description"
+                                                        />
+                                                    </div>
+                                                    <div className="space-y-2 rounded-md border border-gray-700 bg-black/30 p-3">
+                                                        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300">
+                                                            <Share2 className="h-3.5 w-3.5 text-purple-400" />
+                                                            X Sharing
+                                                        </p>
+                                                        <p className="text-[11px] leading-relaxed text-gray-500">
+                                                            Paste the announcement
+                                                            post URL to enable
+                                                            Like, Repost and Quote
+                                                            actions in the blog
+                                                            share button.
+                                                        </p>
+                                                        <Label className="text-gray-300">
+                                                            X post URL
+                                                        </Label>
+                                                        <Input
+                                                            value={
+                                                                activePost.xPostUrl
+                                                            }
+                                                            onChange={(e) =>
+                                                                updatePost(
+                                                                    activeIndex,
+                                                                    'xPostUrl',
+                                                                    e.target
+                                                                        .value
+                                                                )
+                                                            }
+                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            placeholder="https://x.com/tweetSomto/status/..."
+                                                        />
+                                                        <Label className="text-gray-300">
+                                                            Quote text override
+                                                        </Label>
+                                                        <Textarea
+                                                            value={
+                                                                activePost.xQuoteText
+                                                            }
+                                                            onChange={(e) =>
+                                                                updatePost(
+                                                                    activeIndex,
+                                                                    'xQuoteText',
+                                                                    e.target
+                                                                        .value
+                                                                )
+                                                            }
+                                                            rows={2}
+                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            placeholder="Optional copy used when visitors click Quote on X (mentions @tweetSomto automatically)"
                                                         />
                                                     </div>
                                                     <div className="rounded border border-gray-700 bg-white p-4">

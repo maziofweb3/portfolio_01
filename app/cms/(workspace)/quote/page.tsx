@@ -6,7 +6,9 @@ import {
     Calculator,
     CircleDollarSign,
     FileText,
+    Globe,
     GripVertical,
+    HelpCircle,
     Plus,
     Settings2,
 } from 'lucide-react';
@@ -52,8 +54,14 @@ type ServiceRow = {
     icon: string;
     baseLow: string;
     baseHigh: string;
+    nestugeUrl: string;
     options: OptionRow[];
     addOns: AddOnRow[];
+};
+type FaqRow = {
+    key: string;
+    question: string;
+    answer: string;
 };
 type QuoteFormState = {
     title: string;
@@ -63,6 +71,11 @@ type QuoteFormState = {
     currency: string;
     ctaText: string;
     ctaNote: string;
+    seoTitle: string;
+    seoDescription: string;
+    seoKeywordsText: string;
+    highlightsText: string;
+    faqs: FaqRow[];
     services: ServiceRow[];
 };
 
@@ -83,6 +96,15 @@ function formFromContent(content: QuoteContent): QuoteFormState {
         currency: content.currency || 'USD',
         ctaText: content.ctaText || '',
         ctaNote: content.ctaNote || '',
+        seoTitle: content.seoTitle || '',
+        seoDescription: content.seoDescription || '',
+        seoKeywordsText: (content.seoKeywords || []).join(', '),
+        highlightsText: (content.highlights || []).join('\n'),
+        faqs: (content.faqs || []).map((faq) => ({
+            key: makeKey('faq'),
+            question: faq.question,
+            answer: faq.answer || '',
+        })),
         services: (content.services || []).map((service) => ({
             key: makeKey('service'),
             id: service.id,
@@ -91,6 +113,7 @@ function formFromContent(content: QuoteContent): QuoteFormState {
             icon: service.icon || '✦',
             baseLow: String(service.baseLow ?? 0),
             baseHigh: String(service.baseHigh ?? 0),
+            nestugeUrl: service.nestugeUrl || '',
             options: (service.options || []).map((option) => ({
                 key: makeKey('option'),
                 label: option.label,
@@ -121,6 +144,7 @@ function serializeServices(services: ServiceRow[]) {
             icon: service.icon.trim() || '✦',
             baseLow: Math.max(0, Number(service.baseLow) || 0),
             baseHigh: Math.max(0, Number(service.baseHigh) || 0),
+            nestugeUrl: service.nestugeUrl.trim(),
             options: service.options
                 .map((option) => ({
                     label: option.label.trim(),
@@ -222,6 +246,40 @@ export default function QuoteCMSEditor() {
         formData.append('currency', form.currency || 'USD');
         formData.append('ctaText', form.ctaText);
         formData.append('ctaNote', form.ctaNote);
+        formData.append(
+            'seoTitle',
+            form.seoTitle
+        );
+        formData.append('seoDescription', form.seoDescription);
+        formData.append(
+            'seoKeywords',
+            JSON.stringify(
+                form.seoKeywordsText
+                    .split(/[\n,]+/)
+                    .map((keyword) => keyword.trim())
+                    .filter(Boolean)
+            )
+        );
+        formData.append(
+            'highlights',
+            JSON.stringify(
+                form.highlightsText
+                    .split('\n')
+                    .map((highlight) => highlight.trim())
+                    .filter(Boolean)
+            )
+        );
+        formData.append(
+            'faqs',
+            JSON.stringify(
+                form.faqs
+                    .map((faq) => ({
+                        question: faq.question.trim(),
+                        answer: faq.answer.trim(),
+                    }))
+                    .filter((faq) => faq.question)
+            )
+        );
         formData.append('services', JSON.stringify(serializeServices(form.services)));
 
         try {
@@ -411,6 +469,7 @@ export default function QuoteCMSEditor() {
                                         icon: '✦',
                                         baseLow: '0',
                                         baseHigh: '0',
+                                        nestugeUrl: '',
                                         options: [
                                             {
                                                 key: makeKey('option'),
@@ -639,6 +698,29 @@ export default function QuoteCMSEditor() {
                                         />
                                     </CmsField>
                                 </div>
+
+                                <CmsField
+                                    label="Nestuge checkout link (optional)"
+                                    htmlFor={`service-nestuge-${service.key}`}
+                                    hint="When set, visitors see a 'Book & pay with Nestuge' button next to the estimate CTA. Leave empty until your Nestuge payment link is ready."
+                                >
+                                    <Input
+                                        id={`service-nestuge-${service.key}`}
+                                        type="url"
+                                        value={service.nestugeUrl}
+                                        onChange={(e) =>
+                                            updateService(
+                                                serviceIndex,
+                                                (entry) => ({
+                                                    ...entry,
+                                                    nestugeUrl: e.target.value,
+                                                })
+                                            )
+                                        }
+                                        className={`${cmsInputClass} font-mono text-xs`}
+                                        placeholder="https://nestuge.com/pay/..."
+                                    />
+                                </CmsField>
 
                                 <div className="mt-4 space-y-2 rounded-md border border-gray-800 bg-black/20 p-3">
                                     <div className="flex items-center justify-between gap-2">
@@ -1120,6 +1202,200 @@ export default function QuoteCMSEditor() {
                         ))}
                     </div>
                 </CmsSectionCard>
+
+                <div className="grid gap-5 xl:grid-cols-2">
+                    <CmsSectionCard
+                        title="Highlights & SEO"
+                        description="Short proof points shown under the page intro, plus search metadata for /quote."
+                        icon={Globe}
+                    >
+                        <CmsField
+                            label="Highlights"
+                            htmlFor="quote-highlights"
+                            hint="One highlight per line. Shown as check chips under the page intro."
+                        >
+                            <Textarea
+                                id="quote-highlights"
+                                value={form.highlightsText}
+                                onChange={(e) =>
+                                    update('highlightsText', e.target.value)
+                                }
+                                rows={5}
+                                className={cmsInputClass}
+                                placeholder="Remote-ready African IT talent at transparent rates"
+                            />
+                        </CmsField>
+                        <CmsField
+                            label="SEO title"
+                            htmlFor="quote-seo-title"
+                            hint="Falls back to the page title if left empty."
+                        >
+                            <Input
+                                id="quote-seo-title"
+                                value={form.seoTitle}
+                                onChange={(e) =>
+                                    update('seoTitle', e.target.value)
+                                }
+                                className={cmsInputClass}
+                                placeholder="Hire Cheap African Labour | Affordable African Developers"
+                            />
+                        </CmsField>
+                        <CmsField
+                            label="SEO description"
+                            htmlFor="quote-seo-description"
+                            hint="Aim for 150–160 characters."
+                        >
+                            <Textarea
+                                id="quote-seo-description"
+                                value={form.seoDescription}
+                                onChange={(e) =>
+                                    update('seoDescription', e.target.value)
+                                }
+                                rows={3}
+                                className={cmsInputClass}
+                                placeholder="Hire affordable African developers for remote IT projects..."
+                            />
+                        </CmsField>
+                        <CmsField
+                            label="SEO keywords"
+                            htmlFor="quote-seo-keywords"
+                            hint="Separate with commas or new lines."
+                        >
+                            <Textarea
+                                id="quote-seo-keywords"
+                                value={form.seoKeywordsText}
+                                onChange={(e) =>
+                                    update('seoKeywordsText', e.target.value)
+                                }
+                                rows={4}
+                                className={`${cmsInputClass} font-mono text-xs`}
+                                placeholder="hire cheap african labour, hire african developers"
+                            />
+                        </CmsField>
+                    </CmsSectionCard>
+
+                    <CmsSectionCard
+                        title="FAQs"
+                        description="Questions shown on /quote. They are also emitted as FAQPage structured data for search engines."
+                        icon={HelpCircle}
+                        actions={
+                            <Button
+                                type="button"
+                                size="sm"
+                                onClick={() =>
+                                    update('faqs', [
+                                        ...form.faqs,
+                                        {
+                                            key: makeKey('faq'),
+                                            question: '',
+                                            answer: '',
+                                        },
+                                    ])
+                                }
+                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                            >
+                                <Plus className="h-3.5 w-3.5 mr-1" />
+                                Add FAQ
+                            </Button>
+                        }
+                    >
+                        {form.faqs.length === 0 && (
+                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                No FAQs yet. Add common questions about
+                                pricing, reliability, payments and timelines.
+                            </p>
+                        )}
+                        <div className="space-y-3">
+                            {form.faqs.map((faq, faqIndex) => (
+                                <div
+                                    key={faq.key}
+                                    className="rounded-lg border border-gray-700 bg-black/30 p-3"
+                                >
+                                    <div className="mb-2 flex items-center justify-between gap-2">
+                                        <span className="font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                            FAQ {faqIndex + 1}
+                                        </span>
+                                        <CmsItemActions
+                                            label="FAQ"
+                                            index={faqIndex}
+                                            total={form.faqs.length}
+                                            onMoveUp={() =>
+                                                update(
+                                                    'faqs',
+                                                    moveItem(
+                                                        form.faqs,
+                                                        faqIndex,
+                                                        -1
+                                                    )
+                                                )
+                                            }
+                                            onMoveDown={() =>
+                                                update(
+                                                    'faqs',
+                                                    moveItem(
+                                                        form.faqs,
+                                                        faqIndex,
+                                                        1
+                                                    )
+                                                )
+                                            }
+                                            onRemove={() =>
+                                                update(
+                                                    'faqs',
+                                                    form.faqs.filter(
+                                                        (entry) =>
+                                                            entry.key !==
+                                                            faq.key
+                                                    )
+                                                )
+                                            }
+                                        />
+                                    </div>
+                                    <Input
+                                        value={faq.question}
+                                        onChange={(e) =>
+                                            update(
+                                                'faqs',
+                                                form.faqs.map((entry) =>
+                                                    entry.key === faq.key
+                                                        ? {
+                                                              ...entry,
+                                                              question:
+                                                                  e.target
+                                                                      .value,
+                                                          }
+                                                        : entry
+                                                )
+                                            )
+                                        }
+                                        className={cmsInputClass}
+                                        placeholder="Question"
+                                    />
+                                    <Textarea
+                                        value={faq.answer}
+                                        onChange={(e) =>
+                                            update(
+                                                'faqs',
+                                                form.faqs.map((entry) =>
+                                                    entry.key === faq.key
+                                                        ? {
+                                                              ...entry,
+                                                              answer: e.target
+                                                                  .value,
+                                                          }
+                                                        : entry
+                                                )
+                                            )
+                                        }
+                                        rows={3}
+                                        className={`${cmsInputClass} mt-2`}
+                                        placeholder="Answer shown when the question is opened"
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    </CmsSectionCard>
+                </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3">
                     <CmsSaveStatus

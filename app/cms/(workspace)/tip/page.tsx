@@ -6,6 +6,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import {
     Coins,
+    CreditCard,
+    ExternalLink,
     FileText,
     Plus,
     QrCode,
@@ -41,6 +43,13 @@ type TipFormState = {
     walletAddress: string;
     acceptedTokens: string[];
     note: string;
+    nestugeEnabled: boolean;
+    nestugeUrl: string;
+    nestugeTitle: string;
+    nestugeDescription: string;
+    nestugeButtonText: string;
+    nestugeAmountsText: string;
+    showCrypto: boolean;
 };
 
 function formFromContent(content: TipContent): TipFormState {
@@ -55,6 +64,16 @@ function formFromContent(content: TipContent): TipFormState {
                 ? [...content.acceptedTokens]
                 : ['ETH'],
         note: content.note || '',
+        nestugeEnabled: Boolean(content.nestugeEnabled),
+        nestugeUrl: content.nestugeUrl || '',
+        nestugeTitle: content.nestugeTitle || 'Tip with Nestuge',
+        nestugeDescription:
+            content.nestugeDescription ||
+            'Pay securely with card, bank transfer or mobile money via Nestuge.',
+        nestugeButtonText:
+            content.nestugeButtonText || 'Continue to Nestuge',
+        nestugeAmountsText: (content.nestugeAmounts || []).join(', '),
+        showCrypto: content.showCrypto !== false,
     };
 }
 
@@ -160,6 +179,21 @@ export default function TipCMSEditor() {
             JSON.stringify(form.acceptedTokens.filter((token) => token.trim()))
         );
         formData.append('note', form.note);
+        formData.append('nestugeEnabled', String(form.nestugeEnabled));
+        formData.append('nestugeUrl', form.nestugeUrl);
+        formData.append('nestugeTitle', form.nestugeTitle);
+        formData.append('nestugeDescription', form.nestugeDescription);
+        formData.append('nestugeButtonText', form.nestugeButtonText);
+        formData.append(
+            'nestugeAmounts',
+            JSON.stringify(
+                form.nestugeAmountsText
+                    .split(/[\n,]+/)
+                    .map((amount) => amount.trim())
+                    .filter(Boolean)
+            )
+        );
+        formData.append('showCrypto', String(form.showCrypto));
 
         if (qrFile) {
             formData.append('qrImage', qrFile);
@@ -185,7 +219,7 @@ export default function TipCMSEditor() {
             <CmsPageHeader
                 eyebrow="Tip page"
                 title="Tip Page"
-                description="Heading, copy, wallet address, accepted tokens, QR image and note for /tip_me."
+                description="Heading, copy, Nestuge checkout settings, wallet address, accepted tokens, QR image and note for /tip_me."
                 publicHref="/tip_me"
                 publicLabel="View tip page"
                 formId="tip-form"
@@ -380,6 +414,144 @@ export default function TipCMSEditor() {
                     </CmsSectionCard>
 
                     <CmsSectionCard
+                        title="Nestuge checkout (ready to enable)"
+                        description="Prepared for Nestuge. Paste a hosted checkout link when your Nestuge account is ready; until then the public page shows a coming-soon state."
+                        icon={CreditCard}
+                    >
+                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-gray-700 bg-black/30 p-3">
+                            <input
+                                type="checkbox"
+                                checked={form.nestugeEnabled}
+                                onChange={(e) =>
+                                    update(
+                                        'nestugeEnabled',
+                                        e.target.checked
+                                    )
+                                }
+                                className="mt-0.5 h-4 w-4 accent-purple-600"
+                            />
+                            <span>
+                                <span className="block text-sm font-medium text-gray-200">
+                                    Show the Nestuge tip panel
+                                </span>
+                                <span className="block text-xs text-gray-500">
+                                    Display a card, bank transfer and mobile
+                                    money option alongside crypto tips.
+                                </span>
+                            </span>
+                        </label>
+
+                        <CmsField
+                            label="Nestuge hosted checkout URL"
+                            htmlFor="tip-nestuge-url"
+                            hint="Paste the payment link from Nestuge when available. Leave empty to show 'coming soon' instead of a dead button."
+                        >
+                            <Input
+                                id="tip-nestuge-url"
+                                type="url"
+                                value={form.nestugeUrl}
+                                onChange={(e) =>
+                                    update('nestugeUrl', e.target.value)
+                                }
+                                className={`${cmsInputClass} font-mono text-xs`}
+                                placeholder="https://nestuge.com/pay/..."
+                            />
+                        </CmsField>
+
+                        <div className="grid gap-4 md:grid-cols-2">
+                            <CmsField
+                                label="Panel title"
+                                htmlFor="tip-nestuge-title"
+                            >
+                                <Input
+                                    id="tip-nestuge-title"
+                                    value={form.nestugeTitle}
+                                    onChange={(e) =>
+                                        update('nestugeTitle', e.target.value)
+                                    }
+                                    className={cmsInputClass}
+                                    placeholder="Tip with Nestuge"
+                                />
+                            </CmsField>
+                            <CmsField
+                                label="Button text"
+                                htmlFor="tip-nestuge-button"
+                            >
+                                <Input
+                                    id="tip-nestuge-button"
+                                    value={form.nestugeButtonText}
+                                    onChange={(e) =>
+                                        update(
+                                            'nestugeButtonText',
+                                            e.target.value
+                                        )
+                                    }
+                                    className={cmsInputClass}
+                                    placeholder="Continue to Nestuge"
+                                />
+                            </CmsField>
+                        </div>
+
+                        <CmsField
+                            label="Panel description"
+                            htmlFor="tip-nestuge-description"
+                        >
+                            <Textarea
+                                id="tip-nestuge-description"
+                                value={form.nestugeDescription}
+                                onChange={(e) =>
+                                    update(
+                                        'nestugeDescription',
+                                        e.target.value
+                                    )
+                                }
+                                rows={2}
+                                className={cmsInputClass}
+                                placeholder="Pay securely with card, bank transfer or mobile money."
+                            />
+                        </CmsField>
+
+                        <CmsField
+                            label="Suggested tip amounts"
+                            htmlFor="tip-nestuge-amounts"
+                            hint="Comma separated, shown as preset badges on the Nestuge panel."
+                        >
+                            <Input
+                                id="tip-nestuge-amounts"
+                                value={form.nestugeAmountsText}
+                                onChange={(e) =>
+                                    update(
+                                        'nestugeAmountsText',
+                                        e.target.value
+                                    )
+                                }
+                                className={cmsInputClass}
+                                placeholder="5, 10, 25, 50"
+                            />
+                        </CmsField>
+
+                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-gray-700 bg-black/30 p-3">
+                            <input
+                                type="checkbox"
+                                checked={form.showCrypto}
+                                onChange={(e) =>
+                                    update('showCrypto', e.target.checked)
+                                }
+                                className="mt-0.5 h-4 w-4 accent-purple-600"
+                            />
+                            <span>
+                                <span className="block text-sm font-medium text-gray-200">
+                                    Show crypto tipping
+                                </span>
+                                <span className="block text-xs text-gray-500">
+                                    Keep the wallet address, QR code and
+                                    on-chain ETH tip form visible.
+                                </span>
+                            </span>
+                        </label>
+                    </CmsSectionCard>
+
+                    <CmsSectionCard
                         title="Receipt note"
                         description="Footer note shown on the tip page and receipt."
                         icon={ReceiptText}
@@ -426,72 +598,128 @@ export default function TipCMSEditor() {
                                 </p>
                             </div>
 
-                            <div className="space-y-4 rounded-lg border border-purple-500/30 bg-black/30 p-4">
-                                <div className="space-y-1">
-                                    <p className="flex items-center gap-2 text-sm font-semibold text-white">
-                                        <Wallet className="h-4 w-4 text-purple-300" />
-                                        {form.cardTitle || 'Send a Crypto Tip'}
-                                    </p>
-                                    <p className="text-[11px] text-gray-400">
-                                        {form.cardDescription ||
-                                            'Card description appears here.'}
-                                    </p>
-                                </div>
-
-                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                                    <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-lg bg-white p-2">
-                                        {previewQr ? (
-                                            <img
-                                                src={previewQr}
-                                                alt="Tip QR code"
-                                                className="h-full w-full object-contain"
-                                            />
-                                        ) : (
-                                            <QrCode className="h-16 w-16 text-black" />
-                                        )}
+                            {form.nestugeEnabled && (
+                                <div className="space-y-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
+                                    <div className="space-y-1">
+                                        <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                                            <CreditCard className="h-4 w-4 text-sky-300" />
+                                            {form.nestugeTitle ||
+                                                'Tip with Nestuge'}
+                                        </p>
+                                        <p className="text-[11px] text-gray-400">
+                                            {form.nestugeDescription ||
+                                                'Nestuge checkout description appears here.'}
+                                        </p>
                                     </div>
-                                    <div className="min-w-0 flex-1 space-y-3">
-                                        <div>
-                                            <p className="text-[10px] font-medium text-gray-400">
-                                                Wallet Address:
-                                            </p>
-                                            <p className="break-all rounded bg-white/5 p-1.5 font-mono text-[10px] text-gray-300">
-                                                {form.walletAddress ||
-                                                    '0x...'}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <p className="mb-1 text-[10px] font-medium text-gray-400">
-                                                Accepted Tokens:
-                                            </p>
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {(form.acceptedTokens.length > 0
-                                                    ? form.acceptedTokens
-                                                    : ['ETH']
-                                                ).map((token) => (
-                                                    <Badge
-                                                        key={token}
-                                                        variant="outline"
-                                                        className="text-[10px]"
+                                    {form.nestugeAmountsText
+                                        .split(/[\n,]+/)
+                                        .map((value) => value.trim())
+                                        .filter(Boolean).length > 0 && (
+                                        <div className="flex flex-wrap gap-1.5">
+                                            {form.nestugeAmountsText
+                                                .split(/[\n,]+/)
+                                                .map((value) => value.trim())
+                                                .filter(Boolean)
+                                                .map((value) => (
+                                                    <span
+                                                        key={value}
+                                                        className="rounded-full border border-gray-600 bg-black/40 px-2 py-0.5 text-[10px] text-gray-300"
                                                     >
-                                                        {token}
-                                                    </Badge>
+                                                        ${value}
+                                                    </span>
                                                 ))}
+                                        </div>
+                                    )}
+                                    <div
+                                        className={`flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[11px] ${
+                                            form.nestugeUrl
+                                                ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
+                                                : 'border-gray-700 bg-black/40 text-gray-400'
+                                        }`}
+                                    >
+                                        {form.nestugeUrl
+                                            ? form.nestugeButtonText ||
+                                              'Continue to Nestuge'
+                                            : 'Nestuge checkout coming soon'}
+                                        <ExternalLink className="h-3 w-3" />
+                                    </div>
+                                </div>
+                            )}
+
+                            {form.showCrypto ? (
+                                <div className="space-y-4 rounded-lg border border-purple-500/30 bg-black/30 p-4">
+                                    <div className="space-y-1">
+                                        <p className="flex items-center gap-2 text-sm font-semibold text-white">
+                                            <Wallet className="h-4 w-4 text-purple-300" />
+                                            {form.cardTitle ||
+                                                'Send a Crypto Tip'}
+                                        </p>
+                                        <p className="text-[11px] text-gray-400">
+                                            {form.cardDescription ||
+                                                'Card description appears here.'}
+                                        </p>
+                                    </div>
+
+                                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                                        <div className="flex h-28 w-28 shrink-0 items-center justify-center rounded-lg bg-white p-2">
+                                            {previewQr ? (
+                                                <img
+                                                    src={previewQr}
+                                                    alt="Tip QR code"
+                                                    className="h-full w-full object-contain"
+                                                />
+                                            ) : (
+                                                <QrCode className="h-16 w-16 text-black" />
+                                            )}
+                                        </div>
+                                        <div className="min-w-0 flex-1 space-y-3">
+                                            <div>
+                                                <p className="text-[10px] font-medium text-gray-400">
+                                                    Wallet Address:
+                                                </p>
+                                                <p className="break-all rounded bg-white/5 p-1.5 font-mono text-[10px] text-gray-300">
+                                                    {form.walletAddress ||
+                                                        '0x...'}
+                                                </p>
+                                            </div>
+                                            <div>
+                                                <p className="mb-1 text-[10px] font-medium text-gray-400">
+                                                    Accepted Tokens:
+                                                </p>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {(form.acceptedTokens
+                                                        .length > 0
+                                                        ? form.acceptedTokens
+                                                        : ['ETH']
+                                                    ).map((token) => (
+                                                        <Badge
+                                                            key={token}
+                                                            variant="outline"
+                                                            className="text-[10px]"
+                                                        >
+                                                            {token}
+                                                        </Badge>
+                                                    ))}
+                                                </div>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
 
-                                <div className="flex justify-center">
-                                    <span className="rounded border border-gray-600 bg-black/50 px-3 py-1.5 text-[10px] text-gray-300">
-                                        Connect Wallet
-                                    </span>
+                                    <div className="flex justify-center">
+                                        <span className="rounded border border-gray-600 bg-black/50 px-3 py-1.5 text-[10px] text-gray-300">
+                                            Connect Wallet
+                                        </span>
+                                    </div>
+                                    <div className="rounded border border-gray-700 bg-black/40 px-3 py-2 text-center text-[10px] text-gray-500">
+                                        Amount input and Send Tip appear after
+                                        connecting.
+                                    </div>
                                 </div>
-                                <div className="rounded border border-gray-700 bg-black/40 px-3 py-2 text-center text-[10px] text-gray-500">
-                                    Amount input and Send Tip appear after
-                                    connecting.
+                            ) : (
+                                <div className="rounded-lg border border-dashed border-gray-700 bg-black/30 px-3 py-4 text-center text-[10px] text-gray-500">
+                                    Crypto tipping card hidden.
                                 </div>
-                            </div>
+                            )}
 
                             {form.note && (
                                 <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-gray-500">

@@ -42,6 +42,7 @@ A full-stack personal portfolio, blog and estimate builder with a built-in CMS. 
 - **SEO:** Per-page metadata, per-post SEO overrides, canonical URLs, Open Graph and Twitter/X cards, Article JSON-LD, `sitemap.xml`, and `robots.txt`.
 - **Quote & estimate builder:** CMS-managed services, tiers and optional add-ons with transparent USD low/high ranges, a live itemized breakdown, sticky mobile summary, and an enquiry form that emails the selected scope. No payment is taken upfront.
 - **Contact & email flows:** Contact form with a TipTap rich-text message editor (headings, bold/italic/underline/strikethrough, lists, quotes, inline code/code blocks, links, alignment, undo/redo), inline images and PDF/TXT/DOC/DOCX attachments (up to 4 files and 3.5 MB total, with browser-side image resizing, drag-and-drop and paste). Messages are sanitized server-side and sent through Gmail SMTP as formatted HTML with inline `cid:` images, listed attachments and a plain-text fallback. Quote enquiry delivery uses the same SMTP flow with loading, success and error states. The legacy `/tip_me` support page remains CMS-managed if you want to keep it.
+- **MCP agent infrastructure:** Connect any MCP-capable agent to the portfolio at `/api/mcp` (Streamable HTTP, stateless JSON-RPC). Public pages and published blog posts are readable without authentication; creating/editing blog posts and CMS sections requires a scoped Bearer token created in `/cms/mcp`, with hashed storage, revocation and an audit log.
 - **CMS dashboard:** Storage usage card showing total Supabase Storage used, percent used, remaining quota and per-bucket breakdown, with loading, error and retry states. Includes quick links to every live page and editor.
 - **Optional Nestuge checkout:** For deposits or client checkout later, connect Nestuge instead of collecting payment in the estimate form. See [Payments and Nestuge](#payments-and-nestuge).
 - **Loading states:** Pending indicators for saves, auth checks, uploads, CMS dashboard cards, and form submissions.
@@ -129,6 +130,7 @@ All values belong in `.env` locally and in your hosting provider's environment s
 | `CLOUDINARY_API_KEY` | Yes | Cloudinary API key |
 | `CLOUDINARY_API_SECRET` | Yes | Cloudinary API secret |
 | `SUPABASE_DB_PASSWORD` | Local CLI only | Database password used by the Supabase CLI for `db push` |
+| `MCP_API_TOKEN` | Optional | Static fallback MCP Bearer token with full scopes when the Supabase MCP token tables are not installed; prefer tokens created in `/cms/mcp` |
 | `NEXT_PUBLIC_SITE_URL` | Optional | Canonical site URL for metadata, sitemap, and robots, e.g. `https://maziofweb3.online` |
 | `SUPABASE_STORAGE_LIMIT_BYTES` | Optional | Storage budget used by the CMS dashboard usage card; defaults to `1073741824` (1 GiB free tier) |
 
@@ -146,6 +148,7 @@ After signing in at `/cms/login`, the workspace provides:
 - `/cms/contact` - contact details and social links
 - `/cms/quote` - estimate services, tiers, add-ons, USD ranges, disclaimer and enquiry copy
 - `/cms/tip` - tip page copy, wallet address, tokens, and QR image
+- `/cms/mcp` - MCP agent tokens, scopes, client connection snippets, tool catalog and audit log
 - `/cms/site` - navbar items, right-side background image, fallback brand image, and footer settings
 
 The dashboard also shows Supabase Storage usage (used, remaining and per-bucket totals) and links to the public `/quote` and `/tip_me` pages. The navbar header icon mirrors the Hero profile image; the Site brand image is only a fallback.
@@ -224,6 +227,47 @@ node scripts/generate-blog-content.mjs
 
 At runtime, Supabase stores the live blog content. Use `/cms/blog` to edit live posts.
 
+## MCP Agent Access
+
+The app exposes an MCP server at `/api/mcp` (production: `https://maziofweb3.online/api/mcp`). It uses stateless Streamable HTTP JSON-RPC (`POST`), supports the `2025-06-18`, `2025-03-26` and `2024-11-05` protocol versions, and offers tools, resources and prompts without OAuth.
+
+**Public read-only access (no token):** Any MCP client can connect with just the URL. Without an `Authorization` header, `tools/list` only exposes read tools and the server returns public page content and **published** blog posts only. Access is limited by an explicit public tool and section allowlist: CMS/admin routes, token/audit tables, drafts, trash, prompts and all write tools are never exposed anonymously (and are still scope-checked when a token is present):
+
+- `get_cms_overview`, `list_sections`, `get_section`
+- `list_blogs`, `get_blog_post`
+- Resources: `portfolio://cms/section/{section}` and `portfolio://blog/{slug}`
+
+Drafts, trash, prompts and every write tool require a token.
+
+**Authenticated access (writes and full CMS):** Create a token in `/cms/mcp`, choose scopes (`blog:read`, `blog:write`, `cms:read`, `cms:write`, `mcp:admin`), and send it as `Authorization: Bearer mz_mcp_...`. Tokens are hashed in Supabase, can be revoked at any time, and write tools available to an agent are filtered by its scopes. Authenticated tool calls are recorded in the audit log. With `blog:write` an agent can create, update, reorder, trash, restore and publish posts, and with `cms:write` it can update page sections (`get_section` before `update_section`).
+
+Apply `supabase/migrations/20261225000000_add_mcp_tables.sql` to create `mcp_tokens` and `mcp_audit_log` before creating tokens from the CMS. Until then, an optional `MCP_API_TOKEN` environment variable can be used as a full-scope static token.
+
+Public-only client example (no credentials):
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "portfolio-cms": {
+        "type": "remote",
+        "url": "https://maziofweb3.online/api/mcp",
+        "oauth": false,
+        "protocol": "legacy"
+      }
+    }
+  }
+}
+```
+
+Quick public check:
+
+```bash
+curl -s https://maziofweb3.online/api/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_blogs","arguments":{}}}'
+```
+
 ## Scripts
 
 | Command | Description |
@@ -241,7 +285,7 @@ At runtime, Supabase stores the live blog content. Use `/cms/blog` to edit live 
 
 ```text
 app/
-  api/                    NextAuth, CMS, contact email, quote email, storage and receipt routes
+  api/                    NextAuth, CMS, MCP server, contact email, quote email, storage and receipt routes
   blog/                   Public blog listing and article pages
   quote/                  Public estimate builder and enquiry form
   cms/(workspace)/        Authenticated CMS dashboard pages
@@ -260,6 +304,7 @@ components/
 content/blog/             Local Markdown copies of built-in articles
 lib/
   db/                     Supabase content and admin queries
+  mcp/                    MCP catalog, scoped tool handlers, token hashing and audit helpers
   validation/             Zod content schemas
   blog-sections.ts        Markdown section and heading-attribute parser
   remark-blog-tabs.ts     Tabs and steps remark transforms
@@ -277,6 +322,7 @@ scripts/                  Admin setup, content seeding, mail diagnostics and blo
 - Both tables have RLS enabled with no anon or authenticated policies; public API access to the tables is revoked.
 - The app reads and writes through server-only routes using the service role key, which bypasses RLS.
 - The `content_sections` table stores one JSONB row per section: `hero`, `about`, `contact`, `projects`, `blog`, `site`, `tip`, and `quote`. Apply all migrations before saving the Quote page in the CMS.
+- `20261225000000_add_mcp_tables.sql` adds `mcp_tokens` and `mcp_audit_log`, both with RLS enabled and no anon/authenticated policies. Apply it in Supabase to enable `/cms/mcp` token creation and audit logging.
 - Supabase free-tier projects can pause after inactivity. Open the Supabase dashboard periodically or upgrade the project to keep the site and CMS available.
 
 ## Payments and Nestuge

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import BlogArticle from "@/components/blog-article";
+import BlogShare from "@/components/blog-share";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { getPublicSection } from "@/lib/db/content";
@@ -189,6 +190,12 @@ export default async function BlogPostPage({ params }: PageProps) {
               </span>
             )}
           </div>
+          <BlogShare
+            title={post.title}
+            url={postUrl}
+            xPostUrl={post.xPostUrl}
+            quoteText={post.xQuoteText}
+          />
         </header>
 
         {post.coverImage?.url && (

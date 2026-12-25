@@ -23,7 +23,13 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Loader2, ExternalLink, Wallet, QrCode } from "lucide-react";
+import {
+  Loader2,
+  ExternalLink,
+  Wallet,
+  QrCode,
+  CreditCard,
+} from "lucide-react";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -192,7 +198,11 @@ function TipMeContent({ tip }: { tip: TipContent }) {
       setAmount(String(Number(userBalance) * percentage))
     }
     ,
-    isLoading = isSending || isConfirming;
+    isLoading = isSending || isConfirming,
+    nestugeAmounts = (tip.nestugeAmounts || [])
+      .map((value) => value.trim())
+      .filter(Boolean),
+    showCrypto = tip.showCrypto !== false;
 
   return (
     <div className="container mx-auto px-4 py-16 max-w-3xl">
@@ -208,6 +218,67 @@ function TipMeContent({ tip }: { tip: TipContent }) {
           {tip.description}
         </p>
 
+        {tip.nestugeEnabled && (
+          <Card className="bg-card border-sky-500/30 shadow-xl mb-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CreditCard className="h-6 w-6 text-sky-400" />
+                <span>{tip.nestugeTitle || "Tip with Nestuge"}</span>
+              </CardTitle>
+              <CardDescription>
+                {tip.nestugeDescription ||
+                  "Pay securely with card, bank transfer or mobile money via Nestuge."}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {nestugeAmounts.length > 0 && (
+                <div>
+                  <p className="mb-2 text-sm font-medium">
+                    Popular tip amounts:
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {nestugeAmounts.map((value) => (
+                      <Badge
+                        key={value}
+                        variant="outline"
+                        className="border-sky-500/40 bg-sky-500/10 px-3 py-1 font-mono text-sm text-sky-300"
+                      >
+                        ${value}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {tip.nestugeUrl ? (
+                <a
+                  href={tip.nestugeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-md bg-sky-500 px-4 text-sm font-medium text-white transition hover:bg-sky-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                >
+                  {tip.nestugeButtonText || "Continue to Nestuge"}
+                  <ExternalLink className="h-4 w-4" />
+                </a>
+              ) : (
+                <div className="space-y-2">
+                  <Button type="button" disabled className="w-full">
+                    <ExternalLink className="mr-2 h-4 w-4" />
+                    Nestuge checkout coming soon
+                  </Button>
+                  <p className="text-center text-xs text-muted-foreground">
+                    Card and mobile money tips will be available here soon.
+                    {showCrypto
+                      ? " You can still send a crypto tip below."
+                      : ""}
+                  </p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        )}
+
+        {showCrypto && (
         <Card className="bg-card border-primary/20 shadow-xl">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -422,6 +493,15 @@ function TipMeContent({ tip }: { tip: TipContent }) {
           </CardContent>
 
         </Card>
+        )}
+
+        {!tip.nestugeEnabled && !showCrypto && (
+          <Card className="bg-card border-primary/20 shadow-xl">
+            <CardContent className="py-10 text-center text-sm text-muted-foreground">
+              Tipping options are being updated. Please check back soon.
+            </CardContent>
+          </Card>
+        )}
       </motion.div>
     </div>
   );

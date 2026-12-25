@@ -143,6 +143,8 @@ export const blogPostSchema = z.object({
   readTime: z.string().default(""),
   showTableOfContents: z.boolean().default(true),
   showReadingProgress: z.boolean().default(true),
+  xPostUrl: z.string().default(""),
+  xQuoteText: z.string().default(""),
 });
 export type BlogPost = z.infer<typeof blogPostSchema>;
 
@@ -180,6 +182,17 @@ export const tipContentSchema = z.object({
   acceptedTokens: z.array(z.string()).default(["ETH"]),
   qrImage: mediaSchema.optional(),
   note: z.string().default(""),
+  // Nestuge-ready fields. The hosted checkout URL can be pasted later without
+  // changing the schema or component code.
+  nestugeEnabled: z.boolean().default(false),
+  nestugeUrl: z.string().default(""),
+  nestugeTitle: z.string().default("Tip with Nestuge"),
+  nestugeDescription: z
+    .string()
+    .default("Pay securely with card, bank transfer or mobile money via Nestuge."),
+  nestugeButtonText: z.string().default("Continue to Nestuge"),
+  nestugeAmounts: z.array(z.string()).default(["5", "10", "25", "50"]),
+  showCrypto: z.boolean().default(true),
 });
 export type TipContent = z.infer<typeof tipContentSchema>;
 
@@ -189,6 +202,11 @@ export const quoteServiceOptionSchema = z.object({
   low: z.number().min(0).default(0),
   high: z.number().min(0).default(0),
   delivery: z.string().default(""),
+});
+
+export const quoteFaqSchema = z.object({
+  question: z.string().min(1),
+  answer: z.string().default(""),
 });
 
 export const quoteServiceSchema = z.object({
@@ -210,6 +228,7 @@ export const quoteServiceSchema = z.object({
       })
     )
     .default([]),
+  nestugeUrl: z.string().default(""),
 });
 
 export const quoteContentSchema = z.object({
@@ -221,6 +240,11 @@ export const quoteContentSchema = z.object({
   ctaText: z.string().default("Send this estimate"),
   ctaNote: z.string().default(""),
   services: z.array(quoteServiceSchema).default([]),
+  seoTitle: z.string().default(""),
+  seoDescription: z.string().default(""),
+  seoKeywords: z.array(z.string()).default([]),
+  highlights: z.array(z.string()).default([]),
+  faqs: z.array(quoteFaqSchema).default([]),
 });
 export type QuoteContent = z.infer<typeof quoteContentSchema>;
 

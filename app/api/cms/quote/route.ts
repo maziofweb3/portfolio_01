@@ -60,6 +60,31 @@ export async function POST(request: NextRequest) {
       ),
       ctaNote: resolveEditableText(form, "ctaNote", existing?.ctaNote, ""),
       services: resolveJson(form, "services", existing?.services, []),
+      seoTitle: resolveEditableText(
+        form,
+        "seoTitle",
+        existing?.seoTitle,
+        ""
+      ),
+      seoDescription: resolveEditableText(
+        form,
+        "seoDescription",
+        existing?.seoDescription,
+        ""
+      ),
+      seoKeywords: resolveJson(
+        form,
+        "seoKeywords",
+        existing?.seoKeywords,
+        []
+      ),
+      highlights: resolveJson(
+        form,
+        "highlights",
+        existing?.highlights,
+        []
+      ),
+      faqs: resolveJson(form, "faqs", existing?.faqs, []),
     };
 
     const parsed = quoteContentSchema.safeParse(data);
