@@ -1,5 +1,5 @@
 export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "https://www.maziofweb3.online"
+  process.env.NEXT_PUBLIC_SITE_URL || "https://maziofweb3.online"
 ).replace(/\/+$/, "");
 
 export const SITE_NAME = "Somtochukwu";
