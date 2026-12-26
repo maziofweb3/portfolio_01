@@ -431,7 +431,7 @@ function TipMeContent({ tip }: { tip: TipContent }) {
                   setShowReceiptModal(open);
                   if (!open) setAmount("");
                 }}>
-                  <DialogContent className="max-w-[400px] mx-auto p-0 bg-zinc-900 rounded-xl shadow-lg font-sans text-zinc-100">
+                  <DialogContent className="max-w-[400px] mx-auto p-0 bg-card rounded-xl shadow-lg font-sans text-card-foreground">
                     <div className="text-center mb-6 mt-6">
                       <Image
                         src="https://cryptologos.cc/logos/ethereum-eth-logo.png?v=029"
@@ -440,31 +440,31 @@ function TipMeContent({ tip }: { tip: TipContent }) {
                         height={48}
                         className="mx-auto mb-2"
                       />
-                      <h2 className="m-0 text-2xl font-semibold text-white">
+                      <h2 className="m-0 text-2xl font-semibold text-card-foreground">
                         ETH Tip Receipt
                       </h2>
-                      <span className="inline-block mt-2 px-3 py-1 bg-zinc-800 rounded-lg text-base text-lime-400 tracking-wide">
+                      <span className="inline-block mt-2 px-3 py-1 bg-muted rounded-lg text-base text-green-600 dark:text-lime-400 tracking-wide">
                         CONFIRMED
                       </span>
                     </div>
-                    <div className="bg-zinc-800 px-5 py-4 rounded-lg mb-4">
-                      <p className="m-0 mb-2 text-lime-400 text-base font-semibold">
+                    <div className="bg-muted px-5 py-4 rounded-lg mb-4">
+                      <p className="m-0 mb-2 text-green-600 dark:text-lime-400 text-base font-semibold">
                         Amount Received:
                       </p>
-                      <p className="m-0 text-xl text-white font-bold">
+                      <p className="m-0 text-xl text-card-foreground font-bold">
                         {amount} ETH
                       </p>
                     </div>
                     <div className="mb-4">
-                      <p className="m-0 mb-1 text-zinc-400 text-base font-semibold">
+                      <p className="m-0 mb-1 text-muted-foreground text-base font-semibold">
                         From Wallet:
                       </p>
-                      <code className="bg-zinc-900 px-3 py-1.5 rounded-md text-zinc-100 text-sm break-all block">
+                      <code className="bg-muted px-3 py-1.5 rounded-md text-foreground text-sm break-all block">
                         {address}
                       </code>
                     </div>
                     <div className="text-center mt-6 mb-4">
-                      <span className="text-sm text-zinc-400">
+                      <span className="text-sm text-muted-foreground">
                         Thank you for using our Web3 service.
                       </span>
                     </div>

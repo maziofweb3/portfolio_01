@@ -45,6 +45,31 @@ export async function getPublicSection<K extends ContentSection>(
   }
 }
 
+export async function getSectionTimestamps(): Promise<
+  Partial<Record<ContentSection, string>>
+> {
+  try {
+    const { data, error } = await getSupabaseAdmin()
+      .from("content_sections")
+      .select("section, updated_at");
+
+    if (error) {
+      throw new Error(`Failed to read section timestamps: ${error.message}`);
+    }
+
+    const timestamps: Partial<Record<ContentSection, string>> = {};
+    for (const row of data ?? []) {
+      if (row.section && row.updated_at) {
+        timestamps[row.section as ContentSection] = row.updated_at as string;
+      }
+    }
+    return timestamps;
+  } catch (error) {
+    console.error("Failed to load section timestamps:", error);
+    return {};
+  }
+}
+
 export async function upsertSection(
   section: ContentSection,
   content: unknown
