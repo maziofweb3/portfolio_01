@@ -226,7 +226,7 @@ export const defaultBlogContent: BlogContent = {
       readTime: "7 min read",
       showTableOfContents: true,
       showReadingProgress: true,
-      xPostUrl: "",
+      xPostUrl: "https://x.com/tweetSomto/status/2137213003363750233",
       xQuoteText:
         "DataVendor is paying for real AI agent mistake logs. I wrote down what counts, what to redact, and the skill file I'd hand to a CLI or IDE agent.",
     },
