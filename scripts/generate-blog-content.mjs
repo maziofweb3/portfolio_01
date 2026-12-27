@@ -17,6 +17,10 @@ const articles = [
     file: "how-this-portfolio-works.md",
     exportName: "howThisPortfolioWorksArticleContent",
   },
+  {
+    file: "datavendor-agent-mistake-logs.md",
+    exportName: "datavendorAgentMistakeLogsArticleContent",
+  },
 ];
 
 const lines = [

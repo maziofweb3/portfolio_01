@@ -73,7 +73,7 @@ export default function BlogShare({
     : "";
 
   const quoteCopy = withMention(
-    quoteText.trim() || `${title} — new post up on my blog.`,
+    quoteText.trim() || `${title}: new post up on my blog.`,
     mention
   );
   const quoteUrl = postId

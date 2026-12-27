@@ -1,5 +1,6 @@
 import { projects as legacyProjects } from "@/lib/projects";
 import {
+  datavendorAgentMistakeLogsArticleContent,
   freeModelsBrowseArticleContent,
   howThisPortfolioWorksArticleContent,
   opencodeSetupArticleContent,
@@ -161,7 +162,7 @@ export const defaultContactContent: ContactContent = {
   description: "Have a question or want to work together?",
   email: "onwuajuesesomtochukwu@gmail.com",
   phone: "",
-  location: "",
+  location: "Lagos, Nigeria",
   availability: "",
   socialLinks: [
     { platform: "GitHub", url: "https://github.com/maziofweb3" },
@@ -199,6 +200,37 @@ export const defaultBlogContent: BlogContent = {
     "Thoughts, tutorials, and notes on Web3, blockchain, modern software engineering, and AI developer tooling.",
   posts: [
     {
+      slug: "datavendor-agent-mistake-logs",
+      title:
+        "DataVendor Is Paying for Real AI Agent Mistake Logs: Here's the Skill I'd Use",
+      excerpt:
+        "DataVendor is paying for real AI agent mistake sessions from the last 6 months. Here is what counts, what does not, the privacy rules, and the skill workflow I would use to prepare a submission.",
+      content: datavendorAgentMistakeLogsArticleContent,
+      coverImage: {
+        url: "/blog/datavendor-payout.jpg",
+        alt: "DataVendor listing showing AI agent mistake sessions with total payout up to $555,000",
+        type: "image",
+        filename: "datavendor-payout.jpg",
+      },
+      media: [],
+      tags: ["DataVendor", "AI Agents", "Data", "Developer Tools", "OpenCode"],
+      category: "AI",
+      author: "Somtochukwu Kelechi Onwuajuese",
+      publishedAt: "2026-12-27",
+      featured: true,
+      published: true,
+      seoTitle:
+        "DataVendor Is Paying for Real AI Agent Mistake Logs: Here's the Skill I'd Use",
+      seoDescription:
+        "DataVendor is paying up to $555,000 total for real AI agent mistake sessions. Here is what qualifies, what does not, and the skill workflow I would use to prepare a submission.",
+      readTime: "7 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
+      xPostUrl: "",
+      xQuoteText:
+        "DataVendor is paying for real AI agent mistake logs. I wrote down what counts, what to redact, and the skill file I'd hand to a CLI or IDE agent.",
+    },
+    {
       slug: "welcome-to-my-blog",
       title: "Welcome to My Blog",
       excerpt:
@@ -225,7 +257,7 @@ Every post on this page is managed from the portfolio CMS. From the dashboard yo
 5. Published and featured status
 6. SEO title and description
 
-Thanks for stopping by — more posts are on the way.`,
+Thanks for stopping by. More posts are on the way.`,
       media: [],
       tags: ["Web3", "Next.js", "Portfolio"],
       category: "Announcements",
@@ -262,7 +294,7 @@ Thanks for stopping by — more posts are on the way.`,
       showTableOfContents: true,
       showReadingProgress: true,
       xPostUrl: "https://x.com/tweetSomto/status/2136458360564453854",
-      xQuoteText: "Wrote how I built the whole portfolio CMS under the hood — Next.js, Supabase, Zod and plenty custom stuff.",
+      xQuoteText: "Wrote how I built the whole portfolio CMS under the hood: Next.js, Supabase, Zod and plenty custom stuff.",
     },
     {
       slug: "free-models-and-browse-cli",
@@ -362,7 +394,7 @@ Thanks for stopping by — more posts are on the way.`,
       showTableOfContents: true,
       showReadingProgress: true,
       xPostUrl: "https://x.com/tweetSomto/status/2136459239656996928",
-      xQuoteText: "The OpenCode setup guide I wish I had earlier — Linux, macOS and Windows, no stress 😌",
+      xQuoteText: "The OpenCode setup guide I wish I had earlier: Linux, macOS and Windows, no stress 😌",
     },
   ],
   trash: [],

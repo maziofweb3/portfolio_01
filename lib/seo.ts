@@ -4,10 +4,11 @@ export const SITE_URL = (
 
 export const SITE_NAME = "Somtochukwu";
 
-export const SITE_TITLE = "Somtochukwu | Web3 & Software Engineer";
+export const SITE_TITLE =
+  "Somtochukwu Kelechi Onwuajuese (maziofweb3) | Web2 & Web3 Developer";
 
 export const SITE_DESCRIPTION =
-  "Portfolio and blog of Somtochukwu Kelechi Onwuajuese, covering Web3, blockchain, software engineering, OpenCode, AI tooling, and developer workflows.";
+  "Portfolio and blog of Somtochukwu Kelechi Onwuajuese (maziofweb3), a FullStack Web2 and Web3 developer based in Lagos, Nigeria. Notes on Web3, blockchain, software engineering, OpenCode, AI tooling, and developer workflows.";
 
 export const DEFAULT_OG_IMAGE = "/maziofw3b.webp";
 
