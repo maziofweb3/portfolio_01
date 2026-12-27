@@ -1,5 +1,7 @@
 I found an opportunity from DataVendor that fits people who use AI coding agents every day. They are buying real sessions where an agent made a mistake during actual work.
 
+> **Vendor invite link:** [Sign up on DataVendor](https://datavendor.ai/get-started?role=vendor&invite=UST577QJ)
+
 Not the neat demos. The ugly ones. The agent looped on the same broken fix. It misread the task. It broke the build and blamed the wrong file. It made up a function or a reference that never existed. It reached the wrong result and only noticed later.
 
 If that sounds like a normal Tuesday with your CLI agent, you probably have data worth money sitting on your laptop.
