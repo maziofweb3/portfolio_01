@@ -236,7 +236,7 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                           <a
                             href={link.url}
                             target="_blank"
-                            rel="noopener noreferrer"
+                            rel="me noopener noreferrer"
                             aria-label={link.platform}
                             title={link.platform}
                           >

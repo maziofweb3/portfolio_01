@@ -21,6 +21,12 @@ import {
   absoluteUrl,
   toIsoDate,
 } from "@/lib/seo";
+import {
+  PERSON_ID,
+  PERSON_NAME,
+  WEBSITE_ID,
+  X_HANDLE,
+} from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -90,6 +96,8 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
+      site: X_HANDLE,
+      creator: X_HANDLE,
       title,
       description,
       images: [coverImage],
@@ -123,14 +131,17 @@ export default async function BlogPostPage({ params }: PageProps) {
       "@type": "WebPage",
       "@id": postUrl,
     },
+    isPartOf: { "@id": WEBSITE_ID },
     author: {
       "@type": "Person",
-      name: post.author || "Somtochukwu Kelechi Onwuajuese",
+      "@id": PERSON_ID,
+      name: post.author || PERSON_NAME,
       url: absoluteUrl("/"),
     },
     publisher: {
       "@type": "Organization",
       name: SITE_NAME,
+      url: absoluteUrl("/"),
       logo: {
         "@type": "ImageObject",
         url: absoluteUrl(DEFAULT_OG_IMAGE),

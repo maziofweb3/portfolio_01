@@ -19,6 +19,12 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from "@/lib/seo";
+import {
+  PERSON_NAME,
+  X_HANDLE,
+  buildSiteJsonLd,
+  jsonLdString,
+} from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -27,14 +33,16 @@ export const metadata: Metadata = {
   applicationName: SITE_NAME,
   title: SITE_TITLE,
   description: SITE_DESCRIPTION,
-  authors: [{ name: "Somtochukwu Kelechi Onwuajuese" }],
-  creator: "Somtochukwu Kelechi Onwuajuese",
+  authors: [{ name: PERSON_NAME, url: SITE_URL }],
+  creator: PERSON_NAME,
+  publisher: PERSON_NAME,
   openGraph: {
     type: "website",
     siteName: SITE_NAME,
     url: SITE_URL,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
+    locale: "en_NG",
     images: [
       {
         url: DEFAULT_OG_IMAGE,
@@ -44,6 +52,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: X_HANDLE,
+    creator: X_HANDLE,
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],
@@ -61,11 +71,14 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [site, hero] = await Promise.all([
+  const [site, hero, about, contact] = await Promise.all([
     getPublicSection("site"),
     getPublicSection("hero"),
+    getPublicSection("about"),
+    getPublicSection("contact"),
   ]);
   const backgroundImage = site.backgroundImage?.url || "/maziofw3b.webp";
+  const siteJsonLd = buildSiteJsonLd(about, contact);
 
   return (
     <html lang="en" suppressHydrationWarning>
@@ -73,6 +86,10 @@ export default async function RootLayout({
         className={`${inter.className} ${jetbrainsMono.variable}`}
         suppressHydrationWarning
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(siteJsonLd) }}
+        />
         <ThemeProvider
           attribute="class"
           defaultTheme="light"
@@ -115,7 +132,7 @@ export default async function RootLayout({
           <CustomCursor />
           <main>{children}</main>
           <HideOnCms>
-            <Footer site={site} />
+            <Footer site={site} contact={contact} />
           </HideOnCms>
           <Toaster />
         </ThemeProvider>

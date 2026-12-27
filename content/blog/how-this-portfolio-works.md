@@ -1,4 +1,4 @@
-I built this portfolio to be more than a static showcase. Every public page — the hero, about page, projects, blog listing, contact details, quote calculator, navbar and footer — is controlled by a custom content management system (CMS) I built directly into the app. This post walks through how the whole thing works, from the database row to the rendered page, and why I chose a small, focused architecture instead of dropping in a heavy third-party CMS.
+I built this portfolio to be more than a static showcase. Every public page (the hero, about page, projects, blog listing, contact details, quote calculator, navbar and footer) is controlled by a custom content management system (CMS) I built directly into the app. This post walks through how the whole thing works, from the database row to the rendered page, and why I chose a small, focused architecture instead of dropping in a heavy third-party CMS.
 
 ## The short version {#the-short-version}
 
@@ -113,7 +113,7 @@ Because every page is server rendered from Supabase, metadata can be generated f
 - Article JSON-LD on blog posts.
 - A dynamic `sitemap.xml` that includes published posts and static pages, plus `robots.txt` that blocks `/cms` and `/api`.
 
-The admin side is intentionally dynamic, while public pages are simple server components with very little client JavaScript. Only the interactive parts — the typewriter, scroll effects, quote calculator, mobile menu and contact forms — ship as client components.
+The admin side is intentionally dynamic, while public pages are simple server components with very little client JavaScript. Only the interactive parts (the typewriter, scroll effects, quote calculator, mobile menu and contact forms) ship as client components.
 
 ## Estimate builder without a backend service {#quote}
 

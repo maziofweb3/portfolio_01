@@ -5,11 +5,18 @@ import TechStack from "@/components/tech-stack";
 import { TypeAnimation } from "react-type-animation";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import type { HeroContent } from "@/lib/validation/content";
+import { SITE_LOCATION } from "@/lib/structured-data";
 
-export default function HomeClient({ hero }: { hero: HeroContent }) {
+export default function HomeClient({
+  hero,
+  location = SITE_LOCATION,
+}: {
+  hero: HeroContent;
+  location?: string;
+}) {
   const profileImage = hero.profileImage?.url || "/maziofweb3.webp";
   const animationSequence = hero.typeAnimationSequence.flatMap((word) => [
     word,
@@ -90,6 +97,16 @@ export default function HomeClient({ hero }: { hero: HeroContent }) {
               className="text-base text-muted-foreground max-w-md font-mono"
             >
               &gt; {hero.description}
+            </motion.p>
+
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.7, duration: 0.5 }}
+              className="text-sm text-muted-foreground max-w-md font-mono inline-flex items-center gap-2"
+            >
+              <MapPin className="h-4 w-4 text-primary" />
+              Based in {location}
             </motion.p>
 
             <motion.div

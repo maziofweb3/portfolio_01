@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/card";
 import { getPublicSection } from "@/lib/db/content";
 import { BLOG_DEFAULT_OG_IMAGE, SITE_NAME } from "@/lib/seo";
+import { X_HANDLE } from "@/lib/structured-data";
 
 export const dynamic = "force-dynamic";
 
@@ -42,6 +43,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
+    site: X_HANDLE,
+    creator: X_HANDLE,
     title: "Blog | Somtochukwu",
     description: blogDescription,
     images: [BLOG_DEFAULT_OG_IMAGE],

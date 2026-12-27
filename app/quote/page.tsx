@@ -6,6 +6,7 @@ import {
   SITE_NAME,
   absoluteUrl,
 } from "@/lib/seo";
+import { PERSON_ID, WEBSITE_ID, X_HANDLE } from "@/lib/structured-data";
 import QuoteClient from "./quote-client";
 
 export const dynamic = "force-dynamic";
@@ -41,6 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
+      site: X_HANDLE,
+      creator: X_HANDLE,
       title,
       description,
       images: [DEFAULT_OG_IMAGE],
@@ -62,11 +65,7 @@ export default async function QuotePage() {
         url: pageUrl,
         name: quote.seoTitle || quote.title,
         description: quote.seoDescription || quote.description,
-        isPartOf: {
-          "@type": "WebSite",
-          name: SITE_NAME,
-          url: absoluteUrl("/"),
-        },
+        isPartOf: { "@id": WEBSITE_ID },
       },
       {
         "@type": "BreadcrumbList",
@@ -88,11 +87,7 @@ export default async function QuotePage() {
       {
         "@type": "Service",
         name: "Hire cheap African labour for remote IT projects",
-        provider: {
-          "@type": "Person",
-          name: "Somtochukwu Kelechi Onwuajuese",
-          url: absoluteUrl("/"),
-        },
+        provider: { "@id": PERSON_ID },
         areaServed: "Worldwide",
         serviceType:
           "Remote software development, AI automation, Web3, e-commerce and IT consulting",

@@ -1,11 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, MapPin } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Image from "next/image";
 import type { AboutContent } from "@/lib/validation/content";
+import { SITE_LOCATION } from "@/lib/structured-data";
 
 const SKILL_GROUPS = [
   {
@@ -74,7 +75,13 @@ function groupSkills(skills: string[]) {
   return groups.filter((group) => group.items.length > 0);
 }
 
-export default function AboutClient({ about }: { about: AboutContent }) {
+export default function AboutClient({
+  about,
+  location = SITE_LOCATION,
+}: {
+  about: AboutContent;
+  location?: string;
+}) {
   const profileImage = about.profileImage?.url || "/maziofweb3.webp";
   const skillGroups = groupSkills(about.skills);
 
@@ -121,6 +128,10 @@ export default function AboutClient({ about }: { about: AboutContent }) {
               </h1>
               <p className="text-muted-foreground font-mono text-sm">
                 &gt; {about.description}
+              </p>
+              <p className="text-muted-foreground font-mono text-xs inline-flex items-center gap-1.5">
+                <MapPin className="h-3.5 w-3.5 text-primary" />
+                Based in {location}
               </p>
             </div>
             <Tabs defaultValue="skills" className="w-full">
