@@ -21,6 +21,10 @@ const articles = [
     file: "datavendor-agent-mistake-logs.md",
     exportName: "datavendorAgentMistakeLogsArticleContent",
   },
+  {
+    file: "i-built-skydyve-linux-desktop-agent.md",
+    exportName: "skydyveLinuxDesktopAgentArticleContent",
+  },
 ];
 
 const lines = [
