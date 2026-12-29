@@ -4,6 +4,7 @@ import {
   freeModelsBrowseArticleContent,
   howThisPortfolioWorksArticleContent,
   opencodeSetupArticleContent,
+  skydyveLinuxDesktopAgentArticleContent,
 } from "@/lib/blog-content";
 import {
   contentSchemas,
@@ -199,6 +200,35 @@ export const defaultBlogContent: BlogContent = {
   description:
     "Thoughts, tutorials, and notes on Web3, blockchain, modern software engineering, and AI developer tooling.",
   posts: [
+    {
+      slug: "i-built-skydyve-linux-desktop-agent",
+      title: "I Just Built Skydyve: A Free, Open-Source Linux Desktop Agent",
+      excerpt:
+        "I built a free, open-source Linux desktop agent that works in the background without screenshot loops or focus stealing — with live OS context, adaptive voice mode, and a 50% B&W honeycomb HUD.",
+      content: skydyveLinuxDesktopAgentArticleContent,
+      coverImage: {
+        url: "/blog/skydyve-cover.png",
+        alt: "Skydyve — Free, open-source Linux desktop agent by maziofweb3",
+        type: "image",
+        filename: "skydyve-cover.png",
+      },
+      media: [],
+      tags: ["Skydyve", "Linux", "MCP", "AI Agents", "Wayland", "Open Source"],
+      category: "Engineering",
+      author: "maziofweb3",
+      publishedAt: "2026-12-29",
+      featured: true,
+      published: true,
+      seoTitle: "I Just Built Skydyve: A Free, Open-Source Linux Desktop Agent",
+      seoDescription:
+        "How maziofweb3 built Skydyve, a free open-source Linux desktop agent with zero screenshot loops, focus-free AT-SPI2/CDP/XSendEvent input, adaptive voice mode, and a 50% B&W honeycomb HUD.",
+      readTime: "10 min read",
+      showTableOfContents: true,
+      showReadingProgress: true,
+      xPostUrl: "",
+      xQuoteText:
+        "I just built Skydyve — a free, open-source Linux desktop agent that works in the background with live OS context, adaptive voice mode, and a 50% B&W honeycomb HUD.",
+    },
     {
       slug: "datavendor-agent-mistake-logs",
       title:

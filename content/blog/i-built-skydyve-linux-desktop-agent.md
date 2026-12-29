@@ -1,0 +1,138 @@
+I wanted an AI agent that can actually operate my Linux desktop without taking over my computer. So I built **Skydyve** — a free, open-source Linux desktop agent, MCP server, and voice HUD — and I just opened up the repository.
+
+> **GitHub (MIT License):** [github.com/MO3-Labs/skydyve](https://github.com/MO3-Labs/skydyve) · **Install:** `curl -fsSL https://raw.githubusercontent.com/MO3-Labs/skydyve/main/install.sh | bash`
+
+I am not going to pretend this came together cleanly on the first weekend. Half the story is what broke on real Wayland and X11 sessions, why I threw out ideas that looked good on paper, and how I ended up with a small zero-dependency Python core that respects the person sitting at the keyboard.
+
+This post is the full breakdown of why I built Skydyve, how it works under the hood, the rough edges I ran into (and fixed), and how you can contribute if you live on Linux.
+
+## Why I built it {#why-i-built-it}
+
+Most desktop agents today treat your screen like a video game frame buffer: take a screenshot, send the image to a vision model, guess pixel coordinates, hijack your mouse, click, repeat.
+
+As a developer trying to actually get work done, that drives me crazy.
+
+- The second the agent runs, I cannot use my mouse or keyboard.
+- Windows get raised on top of my editor and steal focus right when I am typing.
+- Long text gets stuffed into my clipboard and wipes out whatever I just copied.
+- Worse, Linux already exposes real structured information about windows, widgets, browser tabs, media controls, and system state — throwing all of that away to stare at pixels never made sense to me.
+
+I wanted something closer to a coworker with its own quiet handle on the desktop: it knows what is open, acts in the background whenever the OS allows it, stays out of my way when I am typing, tells me honestly when an app blocks background input, and lets me talk to it hands-free while my hands stay on the keyboard.
+
+## How Skydyve sees and acts without screenshots {#how-it-works}
+
+Skydyve exposes an MCP server (`skydyve mcp`) and a matching CLI (`skydyve`) backed by a single-instance local daemon. Instead of guessing pixels from images, it reads and drives the OS through structured interfaces in priority order.
+
+::::steps[How Skydyve routes an action]
+:::step[Tier 0 — Live OS context engine]
+A background world model tracks the focused window, window stack order with occlusion, bound target, dialogs, busy processes, browser events, and source health. Agents query `context` with a cursor (`since`) to read only what changed.
+:::
+:::step[Tier 1 — Direct headless browser CDP]
+Web work goes straight through Skydyve's own Chromium profile over Chrome DevTools Protocol (`--headless=new`, pure-stdlib RFC 6455 WebSocket client). It reads DOM, shadow roots, iframes, accessibility trees, console logs, and network events without ever touching your visible browser or moving your mouse.
+:::
+:::step[Tier 2 — Zero-cursor OS IPC & AT-SPI2]
+For native Linux apps, Skydyve enables accessibility trees silently (without ever launching an audio screen reader or toggling `ScreenReaderEnabled`). It lists and invokes `org.gtk.Actions`, `org.mpris.MediaPlayer2`, and AT-SPI2 semantic widgets (`click`, `fill`, `select`, `set_value`, `scroll_to`) with readback verification.
+:::
+:::step[Tier 3 & 4 — Background placement and focus-free input]
+Launching an app defaults to `placement: "below"` so it opens under your active windows. Bound input routes through AT-SPI2 → per-tab CDP → X11/XWayland `XSendEvent` (window-relative events), never grabbing focus or clobbering the clipboard.
+:::
+:::step[Tier 5 — Hidden Xvfb workspace & optional OCR]
+When an app truly cannot run unfocused on your main desktop, `placement: "hidden"` (or `workspace: true`) spins up an isolated Xvfb desktop with its own pointer, keyboard, clipboard, and focus. Optional local OCR (`tesseract`) stays internal and only runs for visible/workspace targets whose accessibility tree is sparse.
+:::
+::::
+
+One detail I care a lot about is **sequential typing**. By default, `type`, `fill`, `window_input`, and `browser fill` type character-by-character (`typeCharDelayMs: 20`) instead of silently pasting long or multi-line strings through your clipboard. Bulk paste only happens if you explicitly pass `paste: true`.
+
+## Background-first rules and honest Wayland limits {#background-and-wayland}
+
+I learned quickly that pretending Linux desktop security does not exist leads to flaky hacks. Under `zOrderPolicy: "background"`:
+
+- **Bound targets survive focus changes.** Once an agent binds `w4`, switching back to your editor or browser does not make the agent accidentally click inside your active window.
+- **No silent focus stealing.** If you ask Skydyve to raise or focus a window without explicit permission (`raise: true` / `placement: "foreground"`), it refuses cleanly with `refused: "zOrderPolicy=background"`.
+- **Hardware idle guard.** Whenever a foreground action *is* requested, Skydyve checks if you are actively using the mouse or keyboard and yields (`yieldedToUser: true`) instead of fighting you.
+- **Native Wayland honesty.** GNOME Wayland intentionally gives no general API to inject pointer/keyboard events into an unfocused native surface. If a native Wayland window exposes neither AT-SPI2 actions/editable text nor CDP, Skydyve does not fake it or steal focus — it returns `needsForeground: true` along with `capabilities: { atspiActions, editableText, cdp, xsend }` and offers `handoff`, a hidden Xvfb workspace, or opt-in `resumeWhenIdle: true` (waits until you are idle for 10 seconds and aborts immediately if you come back).
+
+## Voice Mode, adaptive routing, and what broke along the way {#voice-mode}
+
+I also wanted to talk to Skydyve while coding without switching windows or stopping what I was doing. That turned into default-on **Voice Mode** (with persistent mute/unmute, push-to-talk, wake word `"skydyve"`, and a daemon that bridges directly into whatever AI agent you already use).
+
+This is where real-world testing humbled me fast. A few bugs I hit while using it myself:
+
+1. **Whisper heard `"Skydive"`, not `"Skydyve"`.** My first wake-word matcher only checked the literal spelling `skydyve`. So every time speech-to-text transcribed `"Hey Skydive, ..."`, Skydyve politely threw my command in the trash and said nothing. Updating `strip_wake_word()` to handle greetings, punctuation, and phonetic variants fixed it while still rejecting unrelated room chatter.
+2. **Ambient noise choked the agent bridge.** Without local STT, every cough or background sound got sent straight to an external CLI agent turn, blocking the worker while my actual command waited behind it. Adding a tiny isolated `faster-whisper` worker (`tiny.en`, int8 CPU) inside `~/.local/share/skydyve/voice-venv` gave Skydyve a local wake-word gate (~0.4–0.5s warm) and a latest-wins queue that drops stale intermediate noise immediately.
+3. **Text-only agents got stuck with empty transcripts.** Audio-capable agents (`agy`, `gemini`, `gemini-api`, MCP `2025-03-26+`) can listen to raw `audio/wav` directly. Text-only agents (`claude`, `codex`, `opencode`, `openai-api`, older MCP clients) cannot. So Skydyve now negotiates delivery automatically: audio-capable agents get `audio+text` (WAV + fast transcript hint), while text-only agents automatically receive clean transcribed `text`.
+4. **`ffplay` exited with status `123` and silenced replies.** The audio player helper only tried the first binary it found (`ffplay`) and threw away stderr on failure. Now it falls through `ffplay` → `pw-play` → `paplay` → `mpv`, captures stderr safely with a temp file, and never leaves a matched command silent.
+5. **Negative probe caching after reinstall.** When `voice-venv` was missing at daemon startup, the daemon cached `False` permanently in memory even after reinstalling. Positive probes stay cached; negative probes expire after 10 seconds so the daemon picks up a newly installed venv without needing a manual restart.
+
+Keeping `faster-whisper` and `edge-tts` isolated in `uv` / `voice-venv` also meant Skydyve's core Python package stayed **zero external pip dependencies**.
+
+## The 50% B&W honeycomb HUD and full-screen mouse TUI {#hud-and-tui}
+
+I wanted a visual indicator that actually tells me what Skydyve is hearing, thinking, and saying — without covering my screen or looking like a loud dashboard.
+
+On GNOME Shell, the Skydyve Bridge extension renders a **flush top-right, 50%-transparent black-and-white honeycomb HUD** made of **8 separate point-top hexagons** (zero background colors, zero gradients): target/task, connected model & voice I/O state, the plain B&W 6-triangle Skydyve logo, live `YOU ▸` dictation (dashed border), mic meter, clickable `MUTE`/`TALK`/`REPLAY` buttons, `SKYDYVE ◂` talk-back (double border), and last action/mode.
+
+![Skydyve 50% transparent B&W 8-hexagon honeycomb HUD](/blog/skydyve-hud.png)
+
+*The expanded 8-hexagon honeycomb HUD anchored flush top-right. Clicking any non-button hexagon collapses the whole deck into a single stacked hexagon showing live activity logs — while the button pills stay excluded so `MUTE`, `TALK`, and `REPLAY` never accidentally collapse it.*
+
+![Skydyve collapsed stacked hexagon showing live activity logs](/blog/skydyve-hud-collapsed.png)
+
+*The collapsed stacked deck view showing recent Skydyve activity logs at true 50% translucency.*
+
+On the terminal side, both `install.sh` and `skydyve uninstall` launch a **zero-dependency full-screen, mouse-interactive TUI** built on the alternate screen buffer with SGR-1006 mouse hover/click/wheel support, row-level differential rendering inside synchronized output frames, cell-width alignment via `unicodedata`, a live option Inspector pane, and safe `suspend()`/`resume()` handling so `sudo` prompts still work cleanly. Passing `-y`, `--plain`, `--non-interactive`, or `--json-out` skips straight to script/agent-friendly output.
+
+## Try it on your Linux machine {#install}
+
+The installer checks your machine first and installs **only what is missing** (desktop deps, optional `tesseract-ocr`, optional `xvfb`/`openbox`, voice audio packages, runnable neural `edge-tts`, isolated `faster-whisper` STT, `/dev/uinput` rule, GNOME Bridge + HUD extension, global `SKILL.md` files, and `skydyve mcp` registration across detected AI clients).
+
+::::tabs[Install Skydyve]
+:::tab[One-line install]
+```bash
+curl -fsSL https://raw.githubusercontent.com/MO3-Labs/skydyve/main/install.sh | bash
+```
+For scripted or agent-friendly runs, add `-y` (or `--non-interactive`):
+```bash
+curl -fsSL https://raw.githubusercontent.com/MO3-Labs/skydyve/main/install.sh | bash -s -- -y
+```
+:::
+:::tab[Local checkout]
+```bash
+git clone https://github.com/MO3-Labs/skydyve.git
+cd skydyve
+./install.sh
+```
+Skip optional voice extras with `--no-voice-deps`, OCR with `--no-ocr-deps`, or the GNOME extension with `--no-extension`.
+:::
+:::tab[Verify setup]
+```bash
+skydyve doctor
+skydyve status
+skydyve voice status
+skydyve mcp-setup --check
+```
+If you are on GNOME Wayland, log out and back in once after install so GNOME Shell loads the `skydyve-bridge@mo3-labs` extension and honeycomb HUD.
+:::
+::::
+
+Once installed, `skydyve mcp` is wired into detected configs for Gemini CLI, Antigravity CLI/App/IDE, Claude Code, Cursor, OpenCode, and Codex — plus global `SKILL.md` files so agents know to prefer MCP tools first and respect background safety.
+
+## Open source and how to contribute {#open-source}
+
+Skydyve is now public under the **MIT License** (`Copyright (c) 2026 maziofweb3 (MO3 Labs)`).
+
+- **Repo:** [github.com/MO3-Labs/skydyve](https://github.com/MO3-Labs/skydyve)
+- **Contributing guide:** [CONTRIBUTING.md](https://github.com/MO3-Labs/skydyve/blob/main/CONTRIBUTING.md)
+- **Code of Conduct:** [CODE_OF_CONDUCT.md](https://github.com/MO3-Labs/skydyve/blob/main/CODE_OF_CONDUCT.md)
+- **Templates:** [Issue templates](https://github.com/MO3-Labs/skydyve/tree/main/.github/ISSUE_TEMPLATE) & [PR template](https://github.com/MO3-Labs/skydyve/blob/main/.github/PULL_REQUEST_TEMPLATE.md)
+
+The unit test suite runs with pure Python stdlib (`python3 -m unittest discover -s tests`) — currently **252 passing tests** — alongside `bash -n install.sh` and `node --check` for the GNOME extension.
+
+If you want to jump in, here are the areas where PRs will help the most right now:
+
+- **More desktop environments & HUDs:** deeper KDE Plasma (KWin), Sway, Hyprland, and XFCE support in `skydyve/wm/`, plus lightweight HUD overlays for non-GNOME compositors.
+- **App-specific background adapters:** clean semantic adapters for Electron, GTK4/libadwaita, Qt6, LibreOffice, and terminal apps where Wayland accessibility trees are sparse.
+- **Voice & wake-word profiles:** pluggable local STT/TTS engines and customizable non-English phonetic wake words in `skydyve/voice.py`.
+- **Linux packaging & distro testing:** AUR `PKGBUILD`, Fedora COPR, Debian `.deb`, Nix flake, and testing `install.sh` + `skydyve doctor` across Fedora, Arch, Debian, Pop!_OS, and NixOS.
+
+If you break something on your distro or build a neat workflow with Skydyve, open an issue or send a PR — or ping me on X (`@tweetSomto`).
