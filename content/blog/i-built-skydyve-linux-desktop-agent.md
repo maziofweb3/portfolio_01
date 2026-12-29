@@ -43,6 +43,10 @@ When an app truly cannot run unfocused on your main desktop, `placement: "hidden
 
 One detail I care a lot about is **sequential typing**. By default, `type`, `fill`, `window_input`, and `browser fill` type character-by-character (`typeCharDelayMs: 20`) instead of silently pasting long or multi-line strings through your clipboard. Bulk paste only happens if you explicitly pass `paste: true`.
 
+![Skydyve live CLI output showing doctor, context, and adaptive voice status](/blog/skydyve-cli-action.png)
+
+*Real output from my machine: `skydyve doctor` reporting `gnome_bridge`, 8 configured MCP clients, and isolated `faster-whisper`; `skydyve context` showing live source health across WM, processes, AT-SPI2, D-Bus, and browser; and `skydyve voice status` connected live to `antigravity-client` with neural `edge-tts`.*
+
 ## Background-first rules and honest Wayland limits {#background-and-wayland}
 
 I learned quickly that pretending Linux desktop security does not exist leads to flaky hacks. Under `zOrderPolicy: "background"`:
@@ -81,6 +85,10 @@ On GNOME Shell, the Skydyve Bridge extension renders a **flush top-right, 50%-tr
 *The collapsed stacked deck view showing recent Skydyve activity logs at true 50% translucency.*
 
 On the terminal side, both `install.sh` and `skydyve uninstall` launch a **zero-dependency full-screen, mouse-interactive TUI** built on the alternate screen buffer with SGR-1006 mouse hover/click/wheel support, row-level differential rendering inside synchronized output frames, cell-width alignment via `unicodedata`, a live option Inspector pane, and safe `suspend()`/`resume()` handling so `sudo` prompts still work cleanly. Passing `-y`, `--plain`, `--non-interactive`, or `--json-out` skips straight to script/agent-friendly output.
+
+![Skydyve full-screen mouse-interactive terminal installer TUI](/blog/skydyve-tui-preview.png)
+
+*The real `skydyve install` full-screen terminal UI showing live component selection, the hover-driven `DETAILS` inspector, AI agent toggles, and clickable footer buttons.*
 
 ## Try it on your Linux machine {#install}
 
