@@ -204,11 +204,11 @@ export const defaultBlogContent: BlogContent = {
       slug: "i-built-skydyve-linux-desktop-agent",
       title: "I Just Built Skydyve: A Free, Open-Source Linux Desktop Agent",
       excerpt:
-        "I built a free, open-source Linux desktop agent that works in the background without screenshot loops or focus stealing — with live OS context, adaptive voice mode, and a 50% B&W honeycomb HUD.",
+        "I built a free, open-source Linux desktop agent that works in the background without screenshot loops or focus stealing, with live OS context, persistent ACP Live Voice Mode, local Piper TTS, a draggable 50% B&W honeycomb HUD, and 263 passing tests.",
       content: skydyveLinuxDesktopAgentArticleContent,
       coverImage: {
         url: "/blog/skydyve-cover.png",
-        alt: "Skydyve — Free, open-source Linux desktop agent by maziofweb3",
+        alt: "Skydyve: Free, open-source Linux desktop agent by maziofweb3",
         type: "image",
         filename: "skydyve-cover.png",
       },
@@ -221,13 +221,13 @@ export const defaultBlogContent: BlogContent = {
       published: true,
       seoTitle: "I Just Built Skydyve: A Free, Open-Source Linux Desktop Agent",
       seoDescription:
-        "How maziofweb3 built Skydyve, a free open-source Linux desktop agent with zero screenshot loops, focus-free AT-SPI2/CDP/XSendEvent input, adaptive voice mode, and a 50% B&W honeycomb HUD.",
-      readTime: "10 min read",
+        "How maziofweb3 built Skydyve, a free open-source Linux desktop agent with zero screenshot loops, focus-free AT-SPI2/CDP/XSendEvent input, persistent ACP Live Voice Mode over local Piper TTS, and a draggable 50% B&W honeycomb HUD.",
+      readTime: "12 min read",
       showTableOfContents: true,
       showReadingProgress: true,
       xPostUrl: "",
       xQuoteText:
-        "I just built Skydyve — a free, open-source Linux desktop agent that works in the background with live OS context, adaptive voice mode, and a 50% B&W honeycomb HUD.",
+        "I just built Skydyve: a free, open-source Linux desktop agent that works in the background with live OS context, persistent ACP Live Voice Mode, local Piper TTS, and a draggable B&W honeycomb HUD.",
     },
     {
       slug: "datavendor-agent-mistake-logs",

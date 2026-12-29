@@ -26,21 +26,21 @@ export default function HomeClient({
     hero.ctas && hero.ctas.length > 0
       ? hero.ctas
       : [
-          {
-            text: hero.ctaText || "View my Projects",
-            link: hero.ctaLink || "/projects",
-            variant: "primary" as const,
-          },
-          ...(hero.secondaryCtaText
-            ? [
-                {
-                  text: hero.secondaryCtaText,
-                  link: hero.secondaryCtaLink || "/about",
-                  variant: "secondary" as const,
-                },
-              ]
-            : []),
-        ];
+        {
+          text: hero.ctaText || "View my Projects",
+          link: hero.ctaLink || "/projects",
+          variant: "primary" as const,
+        },
+        ...(hero.secondaryCtaText
+          ? [
+            {
+              text: hero.secondaryCtaText,
+              link: hero.secondaryCtaLink || "/about",
+              variant: "secondary" as const,
+            },
+          ]
+          : []),
+      ];
 
   return (
     <div className="container mx-auto px-4 py-8">
@@ -99,7 +99,7 @@ export default function HomeClient({
               &gt; {hero.description}
             </motion.p>
 
-            <motion.p
+            {/* <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ delay: 0.7, duration: 0.5 }}
@@ -107,7 +107,7 @@ export default function HomeClient({
             >
               <MapPin className="h-4 w-4 text-primary" />
               Based in {location}
-            </motion.p>
+            </motion.p> */}
 
             <motion.div
               id="cta-buttons"
