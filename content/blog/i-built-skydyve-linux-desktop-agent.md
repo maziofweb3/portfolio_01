@@ -1,6 +1,8 @@
 I wanted an AI agent that can actually operate my Linux desktop without taking over my computer. So I built **Skydyve**, a free, open-source Linux desktop agent, MCP server, and voice HUD, and I just opened up the repository.
 
 > **GitHub (MIT License):** [github.com/MO3-Labs/skydyve](https://github.com/MO3-Labs/skydyve) · **Install:** `curl -fsSL https://raw.githubusercontent.com/MO3-Labs/skydyve/main/install.sh | bash`
+>
+> **On Windows 10/11?** There is a dedicated native Windows version (**Skydyve for Windows** — precompiled zero-Python PE64 bundle, Windows UI Automation + Win32 background control, 27-tool MCP server, and native 50% B&W honeycomb HUD) at [github.com/MO3-Labs/skydyve-windows](https://github.com/MO3-Labs/skydyve-windows).
 
 I am not going to pretend this came together cleanly on the first weekend. Half the story is what broke on real Wayland and X11 sessions, why I threw out ideas that looked good on paper, and how I ended up with a small zero-dependency Python core that respects the person sitting at the keyboard.
 
@@ -151,6 +153,13 @@ skydyve mcp-setup --check
 ```
 If you are on GNOME Wayland, log out and back in once after install so GNOME Shell loads the `skydyve-bridge@mo3-labs` extension and honeycomb HUD.
 :::
+:::tab[Windows 10/11]
+Using Windows instead of Linux? Grab the native Windows version at [github.com/MO3-Labs/skydyve-windows](https://github.com/MO3-Labs/skydyve-windows) (precompiled PE64 binaries, no Python required):
+```powershell
+irm https://raw.githubusercontent.com/MO3-Labs/skydyve-windows/main/install.ps1 | iex
+```
+Or download `skydyve-win64.zip` directly from [GitHub Releases](https://github.com/MO3-Labs/skydyve-windows/releases).
+:::
 ::::
 
 Once installed, `skydyve mcp` is wired into detected configs for Gemini CLI, Antigravity CLI/App/IDE, Claude Code, Cursor, OpenCode, and Codex, plus global `SKILL.md` files so agents know to prefer MCP tools first and respect background safety.
@@ -160,6 +169,7 @@ Once installed, `skydyve mcp` is wired into detected configs for Gemini CLI, Ant
 Skydyve is public under the **MIT License** (`Copyright (c) 2026 maziofweb3 (MO3 Labs)`). I want the project to be easy to join even if you have never contributed to a Linux desktop agent before.
 
 - **Repo:** [github.com/MO3-Labs/skydyve](https://github.com/MO3-Labs/skydyve)
+- **Windows repo:** [github.com/MO3-Labs/skydyve-windows](https://github.com/MO3-Labs/skydyve-windows)
 - **Contributing guide:** [CONTRIBUTING.md](https://github.com/MO3-Labs/skydyve/blob/main/CONTRIBUTING.md)
 - **Code of Conduct:** [CODE_OF_CONDUCT.md](https://github.com/MO3-Labs/skydyve/blob/main/CODE_OF_CONDUCT.md)
 - **Templates:** [Issue templates](https://github.com/MO3-Labs/skydyve/tree/main/.github/ISSUE_TEMPLATE) and [PR template](https://github.com/MO3-Labs/skydyve/blob/main/.github/PULL_REQUEST_TEMPLATE.md)
