@@ -31,9 +31,9 @@ export function BlogPostView({
   post: BlogPost;
   postUrl: string;
 }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
 
-  if (isEditorial) {
+  if (isUnslopped) {
     return (
       <div className="py-12 lg:py-16">
         <div className="mx-auto max-w-4xl space-y-8 px-4 sm:px-6">

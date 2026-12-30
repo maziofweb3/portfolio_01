@@ -30,6 +30,9 @@ export const defaultTechStack = [
   { name: "Heroku", icon: "☁️" },
   { name: "Cairo", icon: "🔺" },
   { name: "React", icon: "⚛️" },
+  { name: "Rust", icon: "🦀" },
+  { name: "Supabase", icon: "⚡" },
+  { name: "Hostinger", icon: "🖥️" },
 ];
 
 export const defaultNavItems = [

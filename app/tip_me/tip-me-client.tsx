@@ -118,7 +118,7 @@ function DollarEquivalent({
 }
 
 function TipMeContent({ tip }: { tip: TipContent }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
   const chainId = useChainId();
   const { chains } = useConfig();
   const currentChain = chains.find((c) => c.id === chainId);
@@ -146,9 +146,9 @@ function TipMeContent({ tip }: { tip: TipContent }) {
     receiptSentForRef.current = data;
 
     toast.success(
-      isEditorial ? "Transaction confirmed" : "Transaction successful!",
+      isUnslopped ? "Transaction confirmed" : "Transaction successful!",
       {
-        description: isEditorial
+        description: isUnslopped
           ? "Thank you for your support."
           : "Thank you for your support!",
       }
@@ -186,7 +186,7 @@ function TipMeContent({ tip }: { tip: TipContent }) {
           description: error instanceof Error ? error.message : undefined,
         });
       });
-  }, [isSuccess, data, isEditorial]);
+  }, [isSuccess, data, isUnslopped]);
 
   const handleSendTip = () => {
     if (!amount || !address) return;
@@ -214,7 +214,7 @@ function TipMeContent({ tip }: { tip: TipContent }) {
     .filter(Boolean);
   const showCrypto = tip.showCrypto !== false;
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const cleanTitle = stripTerminalDecorators(tip.title) || "Support my work";
     const cleanDesc = trimShortPeriod(stripTerminalDecorators(tip.description));
 

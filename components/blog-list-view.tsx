@@ -43,9 +43,9 @@ export function BlogListView({
   description: string;
   posts: BlogPost[];
 }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const cleanTitle = stripTerminalDecorators(title) || "Writing";
     const cleanDesc = trimShortPeriod(stripTerminalDecorators(description));
     const leadIndex = posts.findIndex((p) => p.featured);

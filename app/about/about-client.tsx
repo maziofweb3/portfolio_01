@@ -87,11 +87,11 @@ export default function AboutClient({
   about: AboutContent;
   location?: string;
 }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
   const profileImage = about.profileImage?.url || "/maziofweb3.webp";
   const skillGroups = groupSkills(about.skills);
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const cleanTitle = stripTerminalDecorators(about.title) || "About";
     const cleanDesc = trimShortPeriod(
       stripTerminalDecorators(about.description)
@@ -318,10 +318,7 @@ export default function AboutClient({
               <p className="text-muted-foreground font-mono text-sm">
                 &gt; {about.description}
               </p>
-              <p className="text-muted-foreground font-mono text-xs inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 text-primary" />
-                Based in {location}
-              </p>
+
             </div>
             <Tabs defaultValue="skills" className="w-full">
               <TabsList className="grid w-full grid-cols-3">

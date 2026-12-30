@@ -58,7 +58,7 @@ function getServiceIcon(serviceId: string): LucideIcon {
 }
 
 export default function QuoteClient({ quote }: { quote: QuoteContent }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
   const services = quote.services;
   const [serviceId, setServiceId] = useState(services[0]?.id || "");
   const [optionIndex, setOptionIndex] = useState(0);
@@ -189,19 +189,19 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
       <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
         <div
           className={
-            isEditorial
+            isUnslopped
               ? "rounded-2xl border border-border bg-card p-8 text-center"
               : "rounded-xl border-2 border-border bg-card p-8 text-center"
           }
         >
           <h1
             className={
-              isEditorial
+              isUnslopped
                 ? "font-display text-3xl font-normal text-foreground"
                 : "text-2xl font-mono font-bold uppercase text-foreground"
             }
           >
-            {isEditorial ? stripTerminalDecorators(quote.title) : `[${quote.title}]`}
+            {isUnslopped ? stripTerminalDecorators(quote.title) : `[${quote.title}]`}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
             The estimate builder is not configured yet. Please use the contact
@@ -212,7 +212,7 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
     );
   }
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const cleanEyebrow = stripTerminalDecorators(quote.eyebrow) || "Estimate";
     const cleanTitle = stripTerminalDecorators(quote.title);
     const cleanDesc = trimShortPeriod(

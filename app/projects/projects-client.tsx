@@ -27,19 +27,342 @@ export default function ProjectsClient({
 }: {
   content: ProjectsContent;
 }) {
-  const { isEditorial } = useUiTheme();
+  const { isEditorial, isWorkbench, isPrint } = useUiTheme();
   const projects = [...content.projects].sort((a, b) => a.order - b.order);
+  const cleanTitle = stripTerminalDecorators(content.title) || "Projects";
+  const cleanDesc = trimShortPeriod(
+    stripTerminalDecorators(content.description)
+  );
+  const leadIndex = projects.findIndex((p) => p.featured);
+  const resolvedLeadIndex = leadIndex >= 0 ? leadIndex : 0;
+  const leadProject = projects[resolvedLeadIndex];
+  const restProjects = projects.filter((_, idx) => idx !== resolvedLeadIndex);
 
-  if (isEditorial) {
-    const cleanTitle = stripTerminalDecorators(content.title) || "Projects";
-    const cleanDesc = trimShortPeriod(
-      stripTerminalDecorators(content.description)
+  // -------------------------------------------------------------------------
+  // Workbench (OpenCode Preview A — Dense shell-style project table)
+  // -------------------------------------------------------------------------
+  if (isWorkbench) {
+    return (
+      <div className="editorial-enter mx-auto max-w-5xl px-5 py-10 md:px-10 md:py-12">
+        <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <div className="text-xs text-muted-foreground">
+              <span className="text-primary">mazi@lagos:~$ </span>
+              <span className="text-foreground">ls projects --all</span>
+            </div>
+            <h1 className="mt-2 text-3xl font-medium tracking-[-0.025em] text-foreground sm:text-4xl">
+              {cleanTitle}
+            </h1>
+            {cleanDesc && (
+              <p className="mt-2 text-sm text-muted-foreground">{cleanDesc}</p>
+            )}
+          </div>
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {projects.length} total
+          </span>
+        </header>
+
+        {projects.length === 0 ? (
+          <p className="border-t border-border py-10 text-sm text-muted-foreground">
+            No projects yet. Add some from the CMS.
+          </p>
+        ) : (
+          <div className="border-t border-border">
+            <div className="hidden md:grid md:grid-cols-[minmax(0,1fr)_210px_132px] gap-6 border-b border-border px-2.5 py-2 text-[11px] text-muted-foreground">
+              <span>name / description</span>
+              <span>stack</span>
+              <span>action</span>
+            </div>
+
+            {projects.map((project, index) => (
+              <article
+                key={`${project.title}-${index}`}
+                className="grid gap-4 border-b border-border py-5 transition-colors duration-150 hover:bg-secondary/40 md:grid-cols-[minmax(0,1fr)_210px_132px] md:gap-6 md:px-2.5"
+              >
+                <div className="flex min-w-0 gap-4">
+                  <div className="h-[70px] w-[108px] shrink-0 overflow-hidden rounded border border-input bg-secondary">
+                    {project.image?.url ? (
+                      <img
+                        src={project.image.url}
+                        alt={project.image.alt || project.title}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center text-[10px] text-muted-foreground">
+                        {project.title}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="flex flex-wrap items-baseline gap-2.5 text-[15px] font-medium text-foreground">
+                      <span>{project.title}</span>
+                      {project.featured && (
+                        <span className="text-[11px] font-normal text-primary">
+                          featured
+                        </span>
+                      )}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                      {stripTerminalDecorators(project.description)}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap content-start gap-y-1 text-[11.5px] text-muted-foreground">
+                  {project.tags.map((tag, tagIdx) => (
+                    <span key={tag} className="whitespace-nowrap">
+                      {tagIdx > 0 && (
+                        <span className="mx-1.5 text-input">/</span>
+                      )}
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="flex flex-row flex-wrap items-center gap-4 text-xs md:flex-col md:items-start md:gap-2">
+                  {project.liveUrl && project.liveUrl !== "#" && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap border-b border-input pb-0.5 text-foreground transition-colors hover:border-foreground"
+                    >
+                      <span className="text-primary">$ </span>live demo
+                    </a>
+                  )}
+                  {project.installUrl && (
+                    <a
+                      href={project.installUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap border-b border-input pb-0.5 text-foreground transition-colors hover:border-foreground"
+                    >
+                      <span className="text-primary">$ </span>install
+                    </a>
+                  )}
+                  {project.githubUrl && project.githubUrl !== "#" && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="whitespace-nowrap text-muted-foreground transition-colors hover:text-foreground"
+                    >
+                      source ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
     );
-    const leadIndex = projects.findIndex((p) => p.featured);
-    const resolvedLeadIndex = leadIndex >= 0 ? leadIndex : 0;
-    const leadProject = projects[resolvedLeadIndex];
-    const restProjects = projects.filter((_, idx) => idx !== resolvedLeadIndex);
+  }
 
+  // -------------------------------------------------------------------------
+  // Print (OpenCode Preview B — Magazine editorial spreads)
+  // -------------------------------------------------------------------------
+  if (isPrint) {
+    return (
+      <div className="editorial-enter mx-auto max-w-6xl px-5 py-12 sm:px-8 lg:py-16">
+        <header className="mb-12 grid items-end gap-6 border-b border-border pb-8 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div>
+            <div className="mb-3 flex items-center gap-3 text-xs text-muted-foreground">
+              <span
+                aria-hidden="true"
+                className="inline-block h-px w-8 bg-primary"
+              />
+              <span>Selected work</span>
+            </div>
+            <h1 className="font-display text-5xl font-normal leading-[0.95] tracking-[-0.03em] text-foreground sm:text-6xl">
+              {cleanTitle}
+            </h1>
+          </div>
+          <div className="space-y-1 lg:text-right">
+            {cleanDesc && (
+              <p className="text-sm text-muted-foreground">{cleanDesc}</p>
+            )}
+            <p className="text-xs tabular-nums text-muted-foreground">
+              {projects.length} {projects.length === 1 ? "project" : "projects"}
+            </p>
+          </div>
+        </header>
+
+        {projects.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            No projects yet. Add some from the CMS.
+          </p>
+        ) : (
+          <div className="space-y-16">
+            {leadProject && (
+              <article className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(280px,0.65fr)] lg:gap-10">
+                <div className="overflow-hidden rounded-[3px] bg-secondary">
+                  {leadProject.image?.url ? (
+                    <img
+                      src={leadProject.image.url}
+                      alt={leadProject.image.alt || leadProject.title}
+                      className="aspect-[16/10] w-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex aspect-[16/10] w-full items-center justify-center text-sm text-muted-foreground">
+                      {leadProject.title}
+                    </div>
+                  )}
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs text-primary">Featured project</p>
+                  <h2 className="font-display text-4xl font-normal leading-[0.96] tracking-[-0.025em] text-foreground sm:text-5xl">
+                    {leadProject.title}
+                  </h2>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                    {stripTerminalDecorators(leadProject.description)}
+                  </p>
+                  {leadProject.tags.length > 0 && (
+                    <div className="mt-4 flex flex-wrap gap-y-1 text-xs text-muted-foreground">
+                      {leadProject.tags.map((tag, idx) => (
+                        <span key={tag} className="whitespace-nowrap">
+                          {idx > 0 && (
+                            <span className="mx-1.5 opacity-40">·</span>
+                          )}
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
+                    {leadProject.installUrl && (
+                      <a
+                        href={leadProject.installUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="print-tlink print-tlink--primary text-sm"
+                      >
+                        Install <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {leadProject.liveUrl && leadProject.liveUrl !== "#" && (
+                      <a
+                        href={leadProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="print-tlink print-tlink--primary text-sm"
+                      >
+                        Live demo <span aria-hidden="true">→</span>
+                      </a>
+                    )}
+                    {leadProject.githubUrl && leadProject.githubUrl !== "#" && (
+                      <a
+                        href={leadProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="print-tlink text-sm"
+                      >
+                        Source <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </article>
+            )}
+
+            {restProjects.length > 0 && (
+              <div className="space-y-16 border-t border-border pt-14">
+                {restProjects.map((project, idx) => {
+                  const isReversed = idx % 2 === 1;
+                  return (
+                    <article
+                      key={`${project.title}-${idx}`}
+                      className="grid items-center gap-8 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)] lg:gap-12"
+                    >
+                      <div
+                        className={`overflow-hidden rounded-[3px] bg-secondary ${
+                          isReversed ? "lg:order-2" : ""
+                        }`}
+                      >
+                        {project.image?.url ? (
+                          <img
+                            src={project.image.url}
+                            alt={project.image.alt || project.title}
+                            className="aspect-[16/10] w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex aspect-[16/10] w-full items-center justify-center text-sm text-muted-foreground">
+                            {project.title}
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        <p className="mb-2 text-xs tabular-nums text-primary">
+                          {String(idx + 2).padStart(2, "0")}
+                        </p>
+                        <h2 className="font-display text-3xl font-normal leading-[0.98] tracking-[-0.02em] text-foreground sm:text-4xl">
+                          {project.title}
+                        </h2>
+                        <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground sm:text-base">
+                          {stripTerminalDecorators(project.description)}
+                        </p>
+                        {project.tags.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-y-1 text-xs text-muted-foreground">
+                            {project.tags.map((tag, tagIdx) => (
+                              <span key={tag} className="whitespace-nowrap">
+                                {tagIdx > 0 && (
+                                  <span className="mx-1.5 opacity-40">·</span>
+                                )}
+                                {tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-2">
+                          {project.installUrl && (
+                            <a
+                              href={project.installUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="print-tlink print-tlink--primary text-sm"
+                            >
+                              Install <span aria-hidden="true">→</span>
+                            </a>
+                          )}
+                          {project.liveUrl && project.liveUrl !== "#" && (
+                            <a
+                              href={project.liveUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="print-tlink print-tlink--primary text-sm"
+                            >
+                              Live demo <span aria-hidden="true">→</span>
+                            </a>
+                          )}
+                          {project.githubUrl && project.githubUrl !== "#" && (
+                            <a
+                              href={project.githubUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="print-tlink text-sm"
+                            >
+                              Source <span aria-hidden="true">↗</span>
+                            </a>
+                          )}
+                        </div>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Editorial (Direction A)
+  // -------------------------------------------------------------------------
+  if (isEditorial) {
     return (
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
         <div className="editorial-enter space-y-12">
@@ -274,6 +597,9 @@ export default function ProjectsClient({
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Terminal (Default classic UI)
+  // -------------------------------------------------------------------------
   return (
     <div className="container mx-auto px-4 py-16">
       <motion.div

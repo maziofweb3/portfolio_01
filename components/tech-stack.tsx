@@ -63,11 +63,17 @@ function getToolIcon(name: string): LucideIcon {
     key.includes("viem")
   )
     return Boxes;
-  if (key.includes("mongo") || key.includes("postgres") || key.includes("sql"))
+  if (
+    key.includes("supabase") ||
+    key.includes("mongo") ||
+    key.includes("postgres") ||
+    key.includes("sql")
+  )
     return Database;
   if (key.includes("express") || key.includes("node") || key.includes("api"))
     return Server;
   if (
+    key.includes("hostinger") ||
     key.includes("heroku") ||
     key.includes("aws") ||
     key.includes("vercel") ||
@@ -123,10 +129,12 @@ const EDITORIAL_GROUPS = [
       "mongo",
       "postgres",
       "supabase",
+      "hostinger",
       "heroku",
       "docker",
       "linux",
       "python",
+      "rust",
       "cloud",
       "aws",
       "vercel",
@@ -157,7 +165,6 @@ function groupStackItems(items: { name: string; icon: string }[]) {
   if (other.length > 0) {
     const nonEmpty = buckets.filter((b) => b.items.length > 0);
     if (nonEmpty.length === 3 && other.length <= 2) {
-      // Fold 1–2 extra tools cleanly into the 3rd column to avoid an orphan row.
       nonEmpty[2].items.push(...other);
       return nonEmpty;
     }
@@ -172,7 +179,7 @@ export default function TechStack({
   description = "> ...what I'm good at",
   items = defaultTechStack,
 }: TechStackProps) {
-  const { isEditorial } = useUiTheme();
+  const { isEditorial, isWorkbench, isPrint, isUnslopped } = useUiTheme();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const elementRefs = useRef<(HTMLDivElement | null)[]>([]);
   const engineRef = useRef<Matter.Engine | null>(null);
@@ -227,7 +234,7 @@ export default function TechStack({
   }, [list]);
 
   useEffect(() => {
-    if (isEditorial) return;
+    if (isUnslopped) return;
     if (!containerRef.current) return;
 
     const containerRect = containerRef.current.getBoundingClientRect();
@@ -321,8 +328,98 @@ export default function TechStack({
         Matter.Engine.clear(engineRef.current);
       }
     };
-  }, [positionedTechs, isEditorial]);
+  }, [positionedTechs, isUnslopped]);
 
+  // -------------------------------------------------------------------------
+  // Workbench (OpenCode Preview A — cat stack.txt)
+  // -------------------------------------------------------------------------
+  if (isWorkbench) {
+    return (
+      <div className="space-y-3 pb-6">
+        <div className="text-xs text-muted-foreground">
+          <span className="text-primary">mazi@lagos:~$ </span>
+          <span className="text-foreground">cat stack.txt</span>
+        </div>
+        <p className="max-w-4xl text-[13px] leading-8 text-foreground/80">
+          {list.map((tech, idx) => (
+            <span key={tech.name}>
+              {idx > 0 && (
+                <span aria-hidden="true" className="mx-2 text-input">
+                  /
+                </span>
+              )}
+              <span>{tech.name}</span>
+            </span>
+          ))}
+        </p>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Print (OpenCode Preview B — Dark-ink numbered toolkit band)
+  // -------------------------------------------------------------------------
+  if (isPrint) {
+    return (
+      <div
+        className="w-full"
+        style={{
+          backgroundColor: "var(--print-ink)",
+          color: "var(--print-ink-fg)",
+        }}
+      >
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 sm:px-8 lg:grid-cols-[300px_minmax(0,1fr)] lg:gap-14">
+          <div>
+            <div
+              className="mb-4 flex items-center gap-3 text-xs"
+              style={{ color: "var(--print-ink-muted)" }}
+            >
+              <span
+                aria-hidden="true"
+                className="inline-block h-px w-8"
+                style={{ backgroundColor: "var(--print-ink-accent)" }}
+              />
+              <span className="tabular-nums">Toolkit · 02</span>
+            </div>
+            <h2 className="font-display text-4xl font-normal leading-[0.98] tracking-[-0.025em] sm:text-5xl">
+              What I
+              <br />
+              work with
+            </h2>
+            <p
+              className="mt-4 text-sm leading-relaxed"
+              style={{ color: "var(--print-ink-muted)" }}
+            >
+              Languages, frameworks, infrastructure, and tools used across
+              frontend, backend, and onchain work.
+            </p>
+          </div>
+
+          <ol className="grid gap-x-10 sm:grid-cols-2">
+            {list.map((tech, index) => (
+              <li
+                key={tech.name}
+                className="grid grid-cols-[34px_1fr] items-baseline gap-2.5 border-b py-3 text-base"
+                style={{ borderColor: "rgba(242, 235, 223, 0.14)" }}
+              >
+                <span
+                  className="font-mono text-xs tabular-nums"
+                  style={{ color: "var(--print-ink-accent)" }}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span className="font-normal">{tech.name}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    );
+  }
+
+  // -------------------------------------------------------------------------
+  // Editorial (Direction A — Domain-grouped capabilities index)
+  // -------------------------------------------------------------------------
   if (isEditorial) {
     const cleanTitle = stripTerminalDecorators(title) || "Core stack";
     const cleanDesc = trimShortPeriod(stripTerminalDecorators(description));
@@ -380,6 +477,9 @@ export default function TechStack({
     );
   }
 
+  // -------------------------------------------------------------------------
+  // Terminal (Default classic physics playground)
+  // -------------------------------------------------------------------------
   return (
     <div className="space-y-8 h-full">
       <div className="text-center space-y-2">
@@ -389,7 +489,6 @@ export default function TechStack({
         <p className="text-muted-foreground font-mono text-sm">{description}</p>
       </div>
 
-      {/* The Physics Container */}
       <div
         ref={containerRef}
         className="relative w-full h-[70vh] max-w-6xl mx-auto"
@@ -416,13 +515,9 @@ export default function TechStack({
             }}
           >
             <div className="relative flex flex-col items-center justify-center p-6 rounded-sm border-2 border-border bg-card hover:border-primary hover:shadow-[0_0_15px_hsl(var(--primary)/0.3)] min-w-[120px] min-h-[120px] cursor-grab active:cursor-grabbing select-none">
-              {/* Corner notches - top-left */}
               <div className="absolute -top-[2px] -left-[2px] w-3 h-3 border-t-2 border-l-2 border-primary"></div>
-              {/* Corner notches - top-right */}
               <div className="absolute -top-[2px] -right-[2px] w-3 h-3 border-t-2 border-r-2 border-primary"></div>
-              {/* Corner notches - bottom-left */}
               <div className="absolute -bottom-[2px] -left-[2px] w-3 h-3 border-b-2 border-l-2 border-primary"></div>
-              {/* Corner notches - bottom-right */}
               <div className="absolute -bottom-[2px] -right-[2px] w-3 h-3 border-b-2 border-r-2 border-primary"></div>
 
               <div className="text-4xl mb-2 group-hover:scale-125 transition-transform duration-300 pointer-events-none">

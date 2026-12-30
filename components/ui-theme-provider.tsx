@@ -24,6 +24,9 @@ interface UiThemeContextValue {
   theme: UiThemeDefinition;
   themes: readonly UiThemeDefinition[];
   isEditorial: boolean;
+  isWorkbench: boolean;
+  isPrint: boolean;
+  isUnslopped: boolean;
   setTheme: (nextId: UiThemeId) => void;
 }
 
@@ -80,6 +83,9 @@ export function UiThemeProvider({
       theme,
       themes: UI_THEMES,
       isEditorial: theme.layoutVariant === "editorial",
+      isWorkbench: theme.layoutVariant === "workbench",
+      isPrint: theme.layoutVariant === "print",
+      isUnslopped: theme.layoutVariant !== "terminal",
       setTheme,
     }),
     [effectiveId, theme, setTheme]
@@ -99,6 +105,9 @@ export function useUiTheme(): UiThemeContextValue {
       theme: fallback,
       themes: UI_THEMES,
       isEditorial: false,
+      isWorkbench: false,
+      isPrint: false,
+      isUnslopped: false,
       setTheme: () => {},
     };
   }

@@ -14,7 +14,7 @@ import { useUiTheme } from "@/components/ui-theme-provider";
 
 export function ModeToggle() {
   const { setTheme } = useTheme();
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
 
   return (
     <DropdownMenu>
@@ -23,14 +23,14 @@ export function ModeToggle() {
           variant="ghost"
           size="icon"
           className={
-            isEditorial
+            isUnslopped
               ? "h-9 w-9 rounded-md border border-transparent text-muted-foreground hover:border-border hover:bg-secondary/60 hover:text-foreground"
               : "rounded-full"
           }
         >
           <Sun
             className={
-              isEditorial
+              isUnslopped
                 ? "h-4 w-4 rotate-0 scale-100 transition-transform duration-150 dark:-rotate-90 dark:scale-0"
                 : "h-[1.2rem] w-[1.2rem] rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0"
             }
@@ -38,7 +38,7 @@ export function ModeToggle() {
           />
           <Moon
             className={
-              isEditorial
+              isUnslopped
                 ? "absolute h-4 w-4 rotate-90 scale-0 transition-transform duration-150 dark:rotate-0 dark:scale-100"
                 : "absolute h-[1.2rem] w-[1.2rem] rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100"
             }
@@ -49,7 +49,7 @@ export function ModeToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className={isEditorial ? "rounded-xl border border-border p-1" : undefined}
+        className={isUnslopped ? "rounded-xl border border-border p-1" : undefined}
       >
         <DropdownMenuItem onClick={() => setTheme("light")}>
           Light

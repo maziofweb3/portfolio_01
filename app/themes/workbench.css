@@ -1,0 +1,237 @@
+/* ============================================================================
+   Theme: Workbench (OpenCode Preview A — Terminal Workbench)
+   Dark tmux-style shell with graphite surfaces, sage green accent, and
+   JetBrains Mono throughout. Scoped strictly to `html[data-ui-theme="workbench"]`.
+============================================================================ */
+
+html[data-ui-theme="workbench"],
+html[data-ui-theme="workbench"].dark {
+  --background: 200 12% 5%;          /* #0B0D0E */
+  --foreground: 180 10% 91%;         /* #E8EBEB */
+  --card: 204 13% 7%;                /* #101315 */
+  --card-foreground: 180 10% 91%;    /* #E8EBEB */
+  --popover: 204 13% 7%;             /* #101315 */
+  --popover-foreground: 180 10% 91%;
+  --primary: 120 29% 69%;            /* #9AC79A sage */
+  --primary-foreground: 200 12% 5%;  /* #0B0D0E */
+  --secondary: 200 13% 9%;           /* #15191B */
+  --secondary-foreground: 180 10% 91%;
+  --muted: 200 13% 9%;               /* #15191B */
+  --muted-foreground: 196 8% 59%;    /* #8E9A9E */
+  --accent: 200 13% 11%;
+  --accent-foreground: 180 10% 91%;
+  --destructive: 358 75% 59%;
+  --destructive-foreground: 180 10% 91%;
+  --border: 200 12% 15%;             /* #22282B */
+  --input: 200 11% 22%;              /* #323A3E */
+  --ring: 120 29% 69%;
+  --radius: 0.25rem;
+
+  --ui-radius-sm: 0.25rem;
+  --ui-radius-control: 0.25rem;
+  --ui-radius-card: 0.25rem;
+  --ui-radius-panel: 0.375rem;
+  --ui-border-card: 1px;
+  --ui-border-input: 1px;
+  --ui-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+html[data-ui-theme="workbench"] body {
+  font-family: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo,
+    monospace;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  -webkit-font-smoothing: antialiased;
+}
+
+html[data-ui-theme="workbench"] .font-display {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+html[data-ui-theme="workbench"] .glow-primary,
+html[data-ui-theme="workbench"] .glow-primary-strong {
+  text-shadow: none;
+}
+
+html[data-ui-theme="workbench"] ::-webkit-scrollbar {
+  width: 8px;
+}
+
+html[data-ui-theme="workbench"] ::-webkit-scrollbar-track {
+  background: hsl(var(--background));
+  border-left: 1px solid hsl(var(--border));
+}
+
+html[data-ui-theme="workbench"] ::-webkit-scrollbar-thumb {
+  background: hsl(var(--input));
+  border-radius: 2px;
+  border: 0;
+}
+
+html[data-ui-theme="workbench"] ::-webkit-scrollbar-thumb:hover {
+  background: hsl(var(--primary));
+}
+
+/* Shared primitive overrides for Workbench */
+html[data-ui-theme="workbench"] :where([data-ui-slot="button"]) {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  border-radius: 0.25rem;
+  transition: color 140ms var(--ui-ease),
+    background-color 140ms var(--ui-ease),
+    border-color 140ms var(--ui-ease),
+    transform 140ms var(--ui-ease);
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="button"]):active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="button"][data-variant="default"]) {
+  background-color: #e8ebeb;
+  color: #0b0d0e;
+  border-color: #e8ebeb;
+  box-shadow: none;
+}
+
+html[data-ui-theme="workbench"]
+  :where([data-ui-slot="button"][data-variant="default"]):hover:not(:disabled) {
+  background-color: #cfd6d6;
+  border-color: #cfd6d6;
+  box-shadow: none;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="button"][data-variant="outline"]) {
+  background-color: transparent;
+  border-color: #323a3e;
+  color: #e8ebeb;
+}
+
+html[data-ui-theme="workbench"]
+  :where([data-ui-slot="button"][data-variant="outline"]):hover:not(:disabled) {
+  background-color: #15191b;
+  border-color: #4a555a;
+  color: #e8ebeb;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="card"]) {
+  border-width: 1px;
+  border-radius: 0.375rem;
+  box-shadow: none;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="card-header"]) {
+  padding: 1.25rem;
+  border-bottom-width: 1px;
+  border-color: hsl(var(--border));
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="card-title"]) {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 1rem;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="card-description"]) {
+  text-align: left;
+  line-height: 1.55;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="badge"]) {
+  border-radius: 0.25rem;
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="badge"]):hover {
+  box-shadow: none;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="input"]),
+html[data-ui-theme="workbench"] :where([data-ui-slot="textarea"]) {
+  border-width: 1px;
+  border-color: hsl(var(--input));
+  border-radius: 0.25rem;
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.8125rem;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="input"]):focus-visible,
+html[data-ui-theme="workbench"] :where([data-ui-slot="textarea"]):focus-visible {
+  border-color: hsl(var(--primary));
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.16);
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="tabs-list"]) {
+  border-radius: 0.25rem;
+  border: 1px solid hsl(var(--border));
+  background-color: hsl(var(--card));
+  padding: 0.25rem;
+}
+
+html[data-ui-theme="workbench"] :where([data-ui-slot="tabs-trigger"]) {
+  border-radius: 0.1875rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+/* Workbench Blog Prose & Reading Progress */
+html[data-ui-theme="workbench"] .blog-reading-progress {
+  height: 2px;
+  background: hsl(var(--border));
+}
+
+html[data-ui-theme="workbench"] .blog-reading-progress-bar {
+  background: hsl(var(--primary));
+}
+
+html[data-ui-theme="workbench"] .blog-prose {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+html[data-ui-theme="workbench"] .blog-prose h1,
+html[data-ui-theme="workbench"] .blog-prose h2,
+html[data-ui-theme="workbench"] .blog-prose h3 {
+  font-weight: 500;
+  color: hsl(var(--foreground));
+}
+
+html[data-ui-theme="workbench"] .blog-prose .code-block,
+html[data-ui-theme="workbench"] .blog-prose .blog-tabs,
+html[data-ui-theme="workbench"] .blog-prose .blog-steps {
+  border-radius: 0.25rem;
+  border-left-width: 1px;
+}
+
+html[data-ui-theme="workbench"] .blog-prose .code-block-lang,
+html[data-ui-theme="workbench"] .blog-prose .blog-tabs-title,
+html[data-ui-theme="workbench"] .blog-prose .blog-tabs-trigger,
+html[data-ui-theme="workbench"] .blog-prose .blog-steps-title,
+html[data-ui-theme="workbench"] .blog-prose th,
+html[data-ui-theme="workbench"] .blog-toc-heading {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+html[data-ui-theme="workbench"] .blog-toc-link[aria-current="location"] .blog-toc-dot {
+  box-shadow: none;
+}
+
+html[data-ui-theme="workbench"] .editorial-enter {
+  animation: editorial-enter 280ms var(--ui-ease) both;
+}

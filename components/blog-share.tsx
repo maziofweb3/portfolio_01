@@ -66,7 +66,7 @@ export default function BlogShare({
   quoteText = "",
   mention = "@tweetSomto",
 }: BlogShareProps) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const postId = xPostId(xPostUrl);
@@ -121,7 +121,7 @@ export default function BlogShare({
     };
   }, [open]);
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const editorialAction =
       "inline-flex h-9 items-center gap-2 rounded-md border border-border bg-secondary/45 px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40";
     const editorialItem =

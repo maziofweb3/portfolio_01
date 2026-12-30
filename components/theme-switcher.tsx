@@ -36,9 +36,9 @@ function ThemeSwatch({
 }
 
 export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
-  const { theme, themes, setTheme, isEditorial } = useUiTheme();
+  const { theme, themes, setTheme, isUnslopped, isWorkbench } = useUiTheme();
   const { resolvedTheme } = useTheme();
-  const isDark = resolvedTheme === "dark";
+  const isDark = resolvedTheme === "dark" || isWorkbench;
 
   return (
     <DropdownMenu>
@@ -48,9 +48,11 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
           size="sm"
           aria-label={`Switch UI theme (current: ${theme.label})`}
           className={
-            isEditorial
-              ? "h-9 gap-2 rounded-md border-border bg-secondary/50 px-2.5 text-xs font-medium text-foreground hover:bg-secondary hover:border-foreground/20"
-              : "h-9 gap-2 px-2.5"
+            isWorkbench
+              ? "h-8 gap-2 rounded border-input bg-secondary/70 px-2.5 text-xs font-normal text-foreground hover:border-foreground/30 hover:bg-secondary"
+              : isUnslopped
+                ? "h-9 gap-2 rounded-md border-border bg-secondary/50 px-2.5 text-xs font-medium text-foreground hover:border-foreground/20 hover:bg-secondary"
+                : "h-9 gap-2 px-2.5"
           }
         >
           <ThemeSwatch
@@ -71,14 +73,16 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
       <DropdownMenuContent
         align="end"
         className={
-          isEditorial
-            ? "w-64 rounded-xl border border-border bg-popover p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none"
-            : "w-60"
+          isWorkbench
+            ? "w-64 rounded border border-border bg-popover p-1.5"
+            : isUnslopped
+              ? "w-64 rounded-xl border border-border bg-popover p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none"
+              : "w-64"
         }
       >
         <DropdownMenuLabel
           className={
-            isEditorial
+            isUnslopped
               ? "px-2 py-1.5 text-xs font-medium text-muted-foreground"
               : "font-mono text-[10px] uppercase tracking-wider text-muted-foreground"
           }
@@ -93,8 +97,8 @@ export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
               key={item.id}
               onClick={() => setTheme(item.id)}
               className={
-                isEditorial
-                  ? `flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 transition-colors ${
+                isUnslopped
+                  ? `flex cursor-pointer items-start gap-2.5 rounded-md px-2.5 py-2 transition-colors ${
                       active ? "bg-secondary/80" : ""
                     }`
                   : "flex cursor-pointer items-start gap-2.5 py-2"

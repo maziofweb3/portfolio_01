@@ -4,12 +4,13 @@ import { cookies, headers } from "next/headers";
 import localFont from "next/font/local";
 import "./globals.css";
 import "./themes/editorial.css";
+import "./themes/workbench.css";
+import "./themes/print.css";
 import { ThemeProvider } from "@/components/theme-provider";
 import { UiThemeProvider } from "@/components/ui-theme-provider";
 import { PublicThemeBackdrop } from "@/components/public-theme-backdrop";
-import Navbar from "@/components/navbar";
+import { PublicShell } from "@/components/public-shell";
 import { Toaster } from "@/components/ui/sonner";
-import Footer from "@/components/footer";
 import HideOnCms from "@/components/hide-on-cms";
 import { Analytics } from "@vercel/analytics/react";
 import { getPublicSection } from "@/lib/db/content";
@@ -138,16 +139,13 @@ export default async function RootLayout({
               <PublicThemeBackdrop backgroundImage={backgroundImage} />
             </HideOnCms>
 
-            <HideOnCms>
-              <Navbar
-                site={site}
-                profileImage={hero.profileImage?.url || ""}
-              />
-            </HideOnCms>
-            <main>{children}</main>
-            <HideOnCms>
-              <Footer site={site} contact={contact} />
-            </HideOnCms>
+            <PublicShell
+              site={site}
+              contact={contact}
+              profileImage={hero.profileImage?.url || ""}
+            >
+              {children}
+            </PublicShell>
             <Toaster />
           </UiThemeProvider>
         </ThemeProvider>

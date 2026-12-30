@@ -1,5 +1,5 @@
-export type UiThemeId = "terminal" | "editorial";
-export type UiLayoutVariant = "terminal" | "editorial";
+export type UiThemeId = "terminal" | "editorial" | "workbench" | "print";
+export type UiLayoutVariant = "terminal" | "editorial" | "workbench" | "print";
 
 export interface UiThemeFeatures {
   customCursor: boolean;
@@ -32,7 +32,7 @@ export const DEFAULT_UI_THEME: UiThemeId = "terminal";
  *
  * Adding a new visual theme later takes two steps:
  *   1. Add scoped light & `.dark` CSS tokens under `html[data-ui-theme="<id>"]`
- *      in `app/themes/<id>.css` and import it in `app/globals.css`.
+ *      in `app/themes/<id>.css` and import it in `app/layout.tsx`.
  *   2. Register a new entry in `UI_THEMES` below (and extend `UiThemeId`).
  */
 export const UI_THEMES: readonly UiThemeDefinition[] = [
@@ -64,6 +64,44 @@ export const UI_THEMES: readonly UiThemeDefinition[] = [
       lightSurface: "#F7F4EE",
       darkSurface: "#161513",
       accent: "#B84A27",
+    },
+    features: {
+      customCursor: false,
+      gridBackground: false,
+      auraOverlay: false,
+      physicsTechStack: false,
+      typeAnimation: false,
+      bracketDecorators: false,
+    },
+  },
+  {
+    id: "workbench",
+    label: "Workbench",
+    description: "Dark tmux-style shell, sidebar & tables",
+    layoutVariant: "workbench",
+    swatches: {
+      lightSurface: "#0B0D0E",
+      darkSurface: "#0B0D0E",
+      accent: "#9AC79A",
+    },
+    features: {
+      customCursor: false,
+      gridBackground: false,
+      auraOverlay: false,
+      physicsTechStack: false,
+      typeAnimation: false,
+      bracketDecorators: false,
+    },
+  },
+  {
+    id: "print",
+    label: "Print",
+    description: "Warm paper masthead, oversized serif, spreads",
+    layoutVariant: "print",
+    swatches: {
+      lightSurface: "#F4EEE3",
+      darkSurface: "#171411",
+      accent: "#AD4A22",
     },
     features: {
       customCursor: false,
@@ -114,7 +152,7 @@ const PRESERVED_ACRONYMS = new Set([
 
 /**
  * Cleans cosmetic terminal wrappers (`[Title]`, `> ...subtitle`) from stored
- * CMS copy at render time so the Editorial theme stays clean without mutating
+ * CMS copy at render time so modern themes stay clean without mutating
  * stored Supabase records needed by the Terminal theme.
  */
 export function stripTerminalDecorators(raw: string): string {
@@ -128,8 +166,6 @@ export function stripTerminalDecorators(raw: string): string {
   value = value.replace(/^>\s*/, "").trim();
   value = value.replace(/^\.{2,3}\s*/, "").trim();
 
-  // Convert loud ALL-CAPS strings (like "SOURCE" or "HIRE AFRICAN TALENT")
-  // into calm sentence case while preserving short acronyms.
   const letters = value.replace(/[^A-Za-z]/g, "");
   if (
     letters.length >= 4 &&

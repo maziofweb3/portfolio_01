@@ -84,7 +84,7 @@ export default function ContactClient({
 }: {
   contact: ContactContent;
 }) {
-  const { isEditorial } = useUiTheme();
+  const { isUnslopped } = useUiTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [name, setName] = useState("");
@@ -138,7 +138,7 @@ export default function ContactClient({
         throw new Error(body?.message || "Failed to send message");
       }
 
-      toast.success(isEditorial ? "Message sent" : "Message sent!", {
+      toast.success(isUnslopped ? "Message sent" : "Message sent!", {
         description: "Thanks for reaching out. I'll get back to you soon.",
       });
 
@@ -164,7 +164,7 @@ export default function ContactClient({
 
   const socialLinks = contact.socialLinks.filter((link) => link.url);
 
-  if (isEditorial) {
+  if (isUnslopped) {
     const cleanTitle = stripTerminalDecorators(contact.title) || "Contact";
     const cleanDesc = trimShortPeriod(
       stripTerminalDecorators(contact.description)
