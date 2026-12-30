@@ -1,7 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Heart, Menu as MenuIcon, Quote, Repeat2, Share2 } from "lucide-react";
+import {
+  ChevronDown,
+  Heart,
+  Menu as MenuIcon,
+  Quote,
+  Repeat2,
+  Share2,
+} from "lucide-react";
+import { useUiTheme } from "@/components/ui-theme-provider";
 
 type BlogShareProps = {
   title: string;
@@ -39,9 +47,7 @@ function WhatsAppIcon({ className = "h-4 w-4" }: { className?: string }) {
 
 function xPostId(value?: string) {
   if (!value) return "";
-  const match = value.match(
-    /(?:x\.com|twitter\.com)\/[^/]+\/status\/(\d+)/
-  );
+  const match = value.match(/(?:x\.com|twitter\.com)\/[^/]+\/status\/(\d+)/);
   return match?.[1] || "";
 }
 
@@ -60,6 +66,7 @@ export default function BlogShare({
   quoteText = "",
   mention = "@tweetSomto",
 }: BlogShareProps) {
+  const { isEditorial } = useUiTheme();
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement | null>(null);
   const postId = xPostId(xPostUrl);
@@ -99,10 +106,7 @@ export default function BlogShare({
   useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: MouseEvent) => {
-      if (
-        menuRef.current &&
-        !menuRef.current.contains(event.target as Node)
-      ) {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     };
@@ -116,6 +120,127 @@ export default function BlogShare({
       document.removeEventListener("keydown", onKeyDown);
     };
   }, [open]);
+
+  if (isEditorial) {
+    const editorialAction =
+      "inline-flex h-9 items-center gap-2 rounded-md border border-border bg-secondary/45 px-3 text-xs font-medium text-foreground transition-colors duration-150 hover:border-foreground/25 hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40";
+    const editorialItem =
+      "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm text-foreground transition-colors duration-150 hover:bg-secondary focus-visible:bg-secondary focus-visible:outline-none";
+
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={editorialAction}
+          aria-label="Share this article on WhatsApp"
+        >
+          <WhatsAppIcon className="h-3.5 w-3.5 text-muted-foreground" />
+          WhatsApp
+        </a>
+
+        <div ref={menuRef} className="relative">
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className={editorialAction}
+            aria-haspopup="menu"
+            aria-expanded={open}
+          >
+            <XIcon className="h-3.5 w-3.5 text-muted-foreground" />
+            Share on X
+            <ChevronDown
+              className="h-3.5 w-3.5 text-muted-foreground"
+              strokeWidth={1.5}
+              aria-hidden="true"
+            />
+          </button>
+
+          {open && (
+            <div
+              role="menu"
+              aria-label="Share on X"
+              className="absolute left-0 top-full z-30 mt-2 w-56 rounded-xl border border-border bg-popover p-1.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)] dark:shadow-none"
+            >
+              {postId ? (
+                <>
+                  <a
+                    href={likeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    className={editorialItem}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Heart
+                      className="h-4 w-4 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    Like the post
+                  </a>
+                  <a
+                    href={repostUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    className={editorialItem}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Repeat2
+                      className="h-4 w-4 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    Repost on X
+                  </a>
+                  <a
+                    href={quoteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    className={editorialItem}
+                    onClick={() => setOpen(false)}
+                  >
+                    <Quote
+                      className="h-4 w-4 text-muted-foreground"
+                      strokeWidth={1.5}
+                    />
+                    Quote on X
+                  </a>
+                  <a
+                    href={rawTweetUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    role="menuitem"
+                    className={editorialItem}
+                    onClick={() => setOpen(false)}
+                  >
+                    <XIcon className="h-4 w-4 text-muted-foreground" />
+                    Open the X post
+                  </a>
+                </>
+              ) : (
+                <a
+                  href={shareUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  role="menuitem"
+                  className={editorialItem}
+                  onClick={() => setOpen(false)}
+                >
+                  <Share2
+                    className="h-4 w-4 text-muted-foreground"
+                    strokeWidth={1.5}
+                  />
+                  Compose a post on X
+                </a>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   const actionClass =
     "inline-flex h-9 items-center gap-2 rounded-md border-2 border-border bg-card px-3 font-mono text-xs uppercase tracking-wider text-card-foreground transition hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary";

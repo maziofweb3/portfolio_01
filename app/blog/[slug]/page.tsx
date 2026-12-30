@@ -1,18 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import Image from "next/image";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  CalendarDays,
-  Clock,
-  User,
-} from "lucide-react";
 
-import BlogArticle from "@/components/blog-article";
-import BlogShare from "@/components/blog-share";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { BlogPostView } from "@/components/blog-post-view";
 import { getPublicSection } from "@/lib/db/content";
 import {
   BLOG_DEFAULT_OG_IMAGE,
@@ -39,17 +28,6 @@ async function getPost(slug: string) {
   return blog.posts.find(
     (post) => post.slug === slug && post.published !== false
   );
-}
-
-function formatDate(value: string) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return value;
-  return date.toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  });
 }
 
 export async function generateMetadata({
@@ -153,104 +131,14 @@ export default async function BlogPostPage({ params }: PageProps) {
   };
 
   return (
-    <div className="py-14">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
           __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
         }}
       />
-      <div className="mx-auto max-w-4xl space-y-8 px-4">
-        <Button asChild variant="outline" size="sm">
-          <Link href="/blog">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            All articles
-          </Link>
-        </Button>
-
-        <header className="space-y-5">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="secondary">{post.category || "Article"}</Badge>
-            {post.featured && <Badge variant="default">Featured</Badge>}
-          </div>
-          <h1 className="text-3xl md:text-5xl font-mono font-bold leading-tight glow-primary">
-            {post.title}
-          </h1>
-          {post.excerpt && (
-            <p className="text-lg text-muted-foreground leading-relaxed">
-              {post.excerpt}
-            </p>
-          )}
-          <div className="flex flex-wrap items-center gap-4 border-y-2 border-border py-3 font-mono text-xs uppercase tracking-wider text-muted-foreground">
-            {post.author && (
-              <span className="inline-flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-primary" />
-                {post.author}
-              </span>
-            )}
-            {post.publishedAt && (
-              <span className="inline-flex items-center gap-1.5">
-                <CalendarDays className="h-3.5 w-3.5 text-primary" />
-                {formatDate(post.publishedAt)}
-              </span>
-            )}
-            {post.readTime && (
-              <span className="inline-flex items-center gap-1.5">
-                <Clock className="h-3.5 w-3.5 text-primary" />
-                {post.readTime}
-              </span>
-            )}
-          </div>
-          <BlogShare
-            title={post.title}
-            url={postUrl}
-            xPostUrl={post.xPostUrl}
-            quoteText={post.xQuoteText}
-          />
-        </header>
-
-        {post.coverImage?.url && (
-          <div className="relative h-64 md:h-96 w-full overflow-hidden border-2 border-border bg-card">
-            <Image
-              src={post.coverImage.url}
-              alt={post.coverImage.alt || post.title}
-              fill
-              sizes="(max-width: 1024px) 100vw, 896px"
-              className="object-cover"
-              priority
-            />
-          </div>
-        )}
-      </div>
-
-      <article className="my-10 w-full border-y-2 border-border bg-card py-8 md:py-12">
-        <BlogArticle
-          content={post.content}
-          showTableOfContents={post.showTableOfContents}
-          showReadingProgress={post.showReadingProgress}
-        />
-      </article>
-
-      <div className="mx-auto max-w-4xl space-y-8 px-4">
-        {post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-2">
-            {post.tags.map((tag) => (
-              <Badge key={tag} variant="outline">
-                #{tag}
-              </Badge>
-            ))}
-          </div>
-        )}
-
-        <div className="pt-2">
-          <Button asChild variant="outline">
-            <Link href="/blog">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to all articles
-            </Link>
-          </Button>
-        </div>
-      </div>
-    </div>
+      <BlogPostView post={post} postUrl={postUrl} />
+    </>
   );
 }

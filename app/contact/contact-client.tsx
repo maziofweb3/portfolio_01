@@ -20,8 +20,11 @@ import {
   Clock,
   Github,
   Globe,
+  Linkedin,
+  Loader2,
   Mail,
   MapPin,
+  MessageCircle,
   MessageSquare,
   Phone,
   Send,
@@ -29,9 +32,36 @@ import {
 } from "lucide-react";
 import { FaWhatsapp, FaTelegram, FaLinkedin } from "react-icons/fa";
 import type { ContactContent } from "@/lib/validation/content";
+import { useUiTheme } from "@/components/ui-theme-provider";
+import {
+  stripTerminalDecorators,
+  trimShortPeriod,
+} from "@/lib/ui-themes/registry";
 
-function SocialIcon({ platform }: { platform: string }) {
+function SocialIcon({
+  platform,
+  editorial = false,
+}: {
+  platform: string;
+  editorial?: boolean;
+}) {
   const key = platform.toLowerCase();
+  if (editorial) {
+    if (key.includes("whatsapp"))
+      return <MessageCircle className="h-4 w-4" strokeWidth={1.5} />;
+    if (key.includes("telegram"))
+      return <Send className="h-4 w-4" strokeWidth={1.5} />;
+    if (key.includes("github"))
+      return <Github className="h-4 w-4" strokeWidth={1.5} />;
+    if (key.includes("twitter") || key === "x" || key.includes(" x"))
+      return <Twitter className="h-4 w-4" strokeWidth={1.5} />;
+    if (key.includes("linkedin"))
+      return <Linkedin className="h-4 w-4" strokeWidth={1.5} />;
+    if (key.includes("mail") || key.includes("email"))
+      return <Mail className="h-4 w-4" strokeWidth={1.5} />;
+    return <Globe className="h-4 w-4" strokeWidth={1.5} />;
+  }
+
   if (key.includes("whatsapp")) return <FaWhatsapp className="h-4 w-4" />;
   if (key.includes("telegram")) return <FaTelegram className="h-4 w-4" />;
   if (key.includes("github")) return <Github className="h-4 w-4" />;
@@ -49,7 +79,12 @@ function hasMessageContent(html: string) {
   return (doc.body.textContent || "").replace(/\u00a0/g, " ").trim().length > 0;
 }
 
-export default function ContactClient({ contact }: { contact: ContactContent }) {
+export default function ContactClient({
+  contact,
+}: {
+  contact: ContactContent;
+}) {
+  const { isEditorial } = useUiTheme();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPreparing, setIsPreparing] = useState(false);
   const [name, setName] = useState("");
@@ -103,7 +138,7 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
         throw new Error(body?.message || "Failed to send message");
       }
 
-      toast.success("Message sent!", {
+      toast.success(isEditorial ? "Message sent" : "Message sent!", {
         description: "Thanks for reaching out. I'll get back to you soon.",
       });
 
@@ -128,6 +163,253 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
   };
 
   const socialLinks = contact.socialLinks.filter((link) => link.url);
+
+  if (isEditorial) {
+    const cleanTitle = stripTerminalDecorators(contact.title) || "Contact";
+    const cleanDesc = trimShortPeriod(
+      stripTerminalDecorators(contact.description)
+    );
+
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:py-16">
+        <div className="editorial-enter space-y-12">
+          <header className="max-w-2xl space-y-2">
+            <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="tabular-nums font-medium text-primary">01</span>
+              <span>Contact</span>
+            </div>
+            <h1 className="font-display text-4xl font-normal leading-[1.08] tracking-[-0.025em] text-foreground sm:text-5xl">
+              {cleanTitle}
+            </h1>
+            {cleanDesc && (
+              <p className="text-base text-muted-foreground">{cleanDesc}</p>
+            )}
+          </header>
+
+          <div className="grid items-start gap-8 lg:grid-cols-12">
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none lg:col-span-5">
+              <h2 className="text-lg font-medium text-foreground">
+                Direct channels
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Reach out by email or any of the links below
+              </p>
+
+              <div className="mt-6 space-y-5">
+                {contact.email && (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground">
+                      <Mail
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-muted-foreground">
+                        Email
+                      </p>
+                      <a
+                        href={`mailto:${contact.email}`}
+                        className="mt-0.5 block break-all text-sm text-foreground transition-colors duration-150 hover:text-primary"
+                      >
+                        {contact.email}
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                {contact.phone && (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground">
+                      <Phone
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        Phone
+                      </p>
+                      <p className="mt-0.5 text-sm tabular-nums text-foreground">
+                        {contact.phone}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {contact.location && (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground">
+                      <MapPin
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        Location
+                      </p>
+                      <p className="mt-0.5 text-sm text-foreground">
+                        {contact.location}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {contact.availability && (
+                  <div className="flex items-start gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-secondary/50 text-muted-foreground">
+                      <Clock
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <div>
+                      <p className="font-mono text-xs text-muted-foreground">
+                        Availability
+                      </p>
+                      <p className="mt-0.5 whitespace-pre-line text-sm text-foreground">
+                        {contact.availability}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {socialLinks.length > 0 && (
+                  <div className="border-t border-border pt-5">
+                    <p className="mb-3 font-mono text-xs text-muted-foreground">
+                      Social
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {socialLinks.map((link, index) => (
+                        <Button
+                          key={`${link.platform}-${index}`}
+                          variant="outline"
+                          size="sm"
+                          asChild
+                        >
+                          <a
+                            href={link.url}
+                            target="_blank"
+                            rel="me noopener noreferrer"
+                            aria-label={link.platform}
+                            title={link.platform}
+                          >
+                            <SocialIcon platform={link.platform} editorial />
+                            <span>{link.platform}</span>
+                          </a>
+                        </Button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none lg:col-span-7">
+              <h2 className="text-lg font-medium text-foreground">
+                Send a message
+              </h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Fill out the form below and I&apos;ll reply as soon as possible
+              </p>
+
+              <form
+                onSubmit={handleSubmit}
+                className="mt-6 space-y-5"
+                aria-busy={isBusy}
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="name"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Name
+                    </label>
+                    <Input
+                      id="name"
+                      name="name"
+                      placeholder="Your name"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      disabled={isBusy}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="email"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Email
+                    </label>
+                    <Input
+                      id="email"
+                      name="email"
+                      type="email"
+                      placeholder="you@example.com"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      disabled={isBusy}
+                      required
+                    />
+                  </div>
+                </div>
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="message"
+                    className="text-sm font-medium text-foreground"
+                  >
+                    Message
+                  </label>
+                  <ContactMessageEditor
+                    value={message}
+                    onChange={setMessage}
+                    attachments={attachments}
+                    onAttachmentsChange={setAttachments}
+                    disabled={isSubmitting}
+                    onBusyChange={setIsPreparing}
+                    onError={(errorMessage) => toast.error(errorMessage)}
+                  />
+                </div>
+                <Button
+                  type="submit"
+                  size="lg"
+                  className="w-full"
+                  disabled={isBusy}
+                >
+                  {isBusy ? (
+                    <>
+                      <Loader2
+                        className="h-4 w-4 animate-spin"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      {isSubmitting ? "Sending..." : "Preparing media..."}
+                    </>
+                  ) : (
+                    <>
+                      <Send
+                        className="h-4 w-4"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      Send message
+                    </>
+                  )}
+                </Button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container mx-auto px-4 py-16">
@@ -264,8 +546,8 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                   Send a Message
                 </CardTitle>
                 <CardDescription>
-                  Fill out the form below and I&apos;ll get back to you as soon as
-                  possible
+                  Fill out the form below and I&apos;ll get back to you as soon
+                  as possible
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -317,11 +599,7 @@ export default function ContactClient({ contact }: { contact: ContactContent }) 
                       onError={(errorMessage) => toast.error(errorMessage)}
                     />
                   </div>
-                  <Button
-                    type="submit"
-                    className="w-full"
-                    disabled={isBusy}
-                  >
+                  <Button type="submit" className="w-full" disabled={isBusy}>
                     {isBusy ? (
                       <>
                         <svg

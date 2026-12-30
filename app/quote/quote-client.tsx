@@ -5,20 +5,37 @@ import { useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowDown,
-  Check,
+  BarChart3,
+  Blocks,
+  BookOpen,
+  Bot,
   Calculator,
+  Check,
   Clock,
+  Cloud,
+  CreditCard,
   ExternalLink,
   FileText,
+  Globe,
   Info,
+  Layers,
+  Loader2,
   Mail,
+  PhoneCall,
   Send,
+  ShieldCheck,
+  type LucideIcon,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { QuoteContent } from "@/lib/validation/content";
+import { useUiTheme } from "@/components/ui-theme-provider";
+import {
+  stripTerminalDecorators,
+  trimShortPeriod,
+} from "@/lib/ui-themes/registry";
 
 type QuoteService = QuoteContent["services"][number];
 
@@ -26,7 +43,22 @@ function formatUsd(value: number) {
   return `$${Math.round(value).toLocaleString("en-US")}`;
 }
 
+function getServiceIcon(serviceId: string): LucideIcon {
+  const id = serviceId.toLowerCase();
+  if (id.includes("ai") || id.includes("automation")) return Bot;
+  if (id.includes("web3") || id.includes("contract")) return Blocks;
+  if (id.includes("fullstack") || id.includes("web")) return Globe;
+  if (id.includes("ecommerce") || id.includes("payment")) return CreditCard;
+  if (id.includes("consult")) return PhoneCall;
+  if (id.includes("cloud") || id.includes("devops")) return Cloud;
+  if (id.includes("security")) return ShieldCheck;
+  if (id.includes("data") || id.includes("analytics")) return BarChart3;
+  if (id.includes("training") || id.includes("writing")) return BookOpen;
+  return Layers;
+}
+
 export default function QuoteClient({ quote }: { quote: QuoteContent }) {
+  const { isEditorial } = useUiTheme();
   const services = quote.services;
   const [serviceId, setServiceId] = useState(services[0]?.id || "");
   const [optionIndex, setOptionIndex] = useState(0);
@@ -63,7 +95,11 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
 
   const estimate = useMemo(() => {
     if (!activeService) {
-      return { low: 0, high: 0, items: [] as { label: string; low: number; high: number }[] };
+      return {
+        low: 0,
+        high: 0,
+        items: [] as { label: string; low: number; high: number }[],
+      };
     }
     const items: { label: string; low: number; high: number }[] = [
       {
@@ -105,9 +141,8 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
 
   const scrollToEnquiry = () => {
     enquiryRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    const firstField = enquiryRef.current?.querySelector<HTMLInputElement>(
-      "#quote-name"
-    );
+    const firstField =
+      enquiryRef.current?.querySelector<HTMLInputElement>("#quote-name");
     window.setTimeout(() => firstField?.focus({ preventScroll: true }), 450);
   };
 
@@ -151,15 +186,629 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
 
   if (!activeService) {
     return (
-      <div className="container mx-auto px-4 py-16">
-        <div className="rounded-xl border-2 border-border bg-card p-8 text-center">
-          <h1 className="text-2xl font-mono font-bold uppercase text-foreground">
-            [{quote.title}]
+      <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
+        <div
+          className={
+            isEditorial
+              ? "rounded-2xl border border-border bg-card p-8 text-center"
+              : "rounded-xl border-2 border-border bg-card p-8 text-center"
+          }
+        >
+          <h1
+            className={
+              isEditorial
+                ? "font-display text-3xl font-normal text-foreground"
+                : "text-2xl font-mono font-bold uppercase text-foreground"
+            }
+          >
+            {isEditorial ? stripTerminalDecorators(quote.title) : `[${quote.title}]`}
           </h1>
           <p className="mt-3 text-sm text-muted-foreground">
             The estimate builder is not configured yet. Please use the contact
             page to request a quote.
           </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (isEditorial) {
+    const cleanEyebrow = stripTerminalDecorators(quote.eyebrow) || "Estimate";
+    const cleanTitle = stripTerminalDecorators(quote.title);
+    const cleanDesc = trimShortPeriod(
+      stripTerminalDecorators(quote.description)
+    );
+
+    return (
+      <div className="mx-auto max-w-6xl px-4 pb-28 pt-12 sm:px-6 lg:pb-20 lg:pt-16">
+        <div className="editorial-enter space-y-10">
+          <header className="max-w-3xl space-y-4">
+            <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="tabular-nums font-medium text-primary">01</span>
+              <span>{cleanEyebrow}</span>
+            </div>
+            <h1 className="font-display text-4xl font-normal leading-[1.08] tracking-[-0.025em] text-foreground sm:text-5xl">
+              {cleanTitle}
+            </h1>
+            {cleanDesc && (
+              <p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
+                {cleanDesc}
+              </p>
+            )}
+            {quote.highlights.length > 0 && (
+              <ul className="grid gap-2 pt-2 sm:grid-cols-2">
+                {quote.highlights.map((highlight) => (
+                  <li
+                    key={highlight}
+                    className="flex items-start gap-2 text-sm text-muted-foreground"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    <span>{highlight}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </header>
+
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="space-y-6">
+              <section
+                aria-labelledby="quote-service-heading"
+                className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none"
+              >
+                <div className="mb-5 space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                    <span className="tabular-nums text-primary">Step 01</span>
+                  </div>
+                  <h2
+                    id="quote-service-heading"
+                    className="text-lg font-medium text-foreground"
+                  >
+                    What are we building?
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    Pick the service closest to your project
+                  </p>
+                </div>
+
+                <fieldset className="space-y-2.5">
+                  <legend className="sr-only">Service type</legend>
+                  {services.map((service) => {
+                    const selected = service.id === activeService.id;
+                    const Icon = getServiceIcon(service.id);
+                    return (
+                      <label
+                        key={service.id}
+                        className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring/40 ${
+                          selected
+                            ? "border-foreground/30 bg-secondary/75"
+                            : "border-border bg-background/60 hover:border-foreground/20 hover:bg-secondary/35"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="quote-service"
+                          value={service.id}
+                          checked={selected}
+                          onChange={() => selectService(service.id)}
+                          className="sr-only"
+                        />
+                        <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
+                          <Icon
+                            className="h-4 w-4"
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="flex flex-wrap items-baseline justify-between gap-2">
+                            <span className="text-sm font-medium text-foreground">
+                              {service.name}
+                            </span>
+                            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                              {formatUsd(service.baseLow)} –{" "}
+                              {formatUsd(service.baseHigh)}
+                            </span>
+                          </span>
+                          {service.description && (
+                            <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                              {service.description}
+                            </span>
+                          )}
+                        </span>
+                        <span
+                          className={`mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                            selected
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-muted-foreground/40"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          {selected && (
+                            <Check className="h-2.5 w-2.5" strokeWidth={2} />
+                          )}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </fieldset>
+              </section>
+
+              {activeService.options.length > 0 && (
+                <section
+                  aria-labelledby="quote-option-heading"
+                  className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none"
+                >
+                  <div className="mb-5 space-y-1">
+                    <div className="font-mono text-xs tabular-nums text-primary">
+                      Step 02
+                    </div>
+                    <h2
+                      id="quote-option-heading"
+                      className="text-lg font-medium text-foreground"
+                    >
+                      Choose a scope
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Select the tier that best matches the work
+                    </p>
+                  </div>
+
+                  <fieldset className="grid gap-3 sm:grid-cols-2">
+                    <legend className="sr-only">Scope tier</legend>
+                    {activeService.options.map((option, index) => {
+                      const selected = optionIndex === index;
+                      return (
+                        <label
+                          key={`${activeService.id}-${option.label}`}
+                          className={`flex cursor-pointer flex-col gap-1.5 rounded-xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring/40 ${
+                            selected
+                              ? "border-foreground/30 bg-secondary/75"
+                              : "border-border bg-background/60 hover:border-foreground/20 hover:bg-secondary/35"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name="quote-option"
+                            checked={selected}
+                            onChange={() => {
+                              setOptionIndex(index);
+                              setSubmitted(false);
+                            }}
+                            className="sr-only"
+                          />
+                          <span className="flex items-start justify-between gap-2">
+                            <span className="text-sm font-medium text-foreground">
+                              {option.label}
+                            </span>
+                            <span
+                              className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full border ${
+                                selected
+                                  ? "border-primary bg-primary text-primary-foreground"
+                                  : "border-muted-foreground/40"
+                              }`}
+                              aria-hidden="true"
+                            >
+                              {selected && (
+                                <Check
+                                  className="h-2.5 w-2.5"
+                                  strokeWidth={2}
+                                />
+                              )}
+                            </span>
+                          </span>
+                          {option.description && (
+                            <span className="text-xs leading-relaxed text-muted-foreground">
+                              {option.description}
+                            </span>
+                          )}
+                          <span className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 font-mono text-xs tabular-nums text-muted-foreground">
+                            <span className="text-primary">
+                              {option.low === 0 && option.high === 0
+                                ? "Included"
+                                : `+${formatUsd(option.low)} – ${formatUsd(
+                                    option.high
+                                  )}`}
+                            </span>
+                            {option.delivery && (
+                              <span className="inline-flex items-center gap-1">
+                                <Clock
+                                  className="h-3.5 w-3.5"
+                                  strokeWidth={1.5}
+                                  aria-hidden="true"
+                                />
+                                {option.delivery}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
+                </section>
+              )}
+
+              {activeService.addOns.length > 0 && (
+                <section
+                  aria-labelledby="quote-addons-heading"
+                  className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none"
+                >
+                  <div className="mb-5 space-y-1">
+                    <div className="font-mono text-xs tabular-nums text-primary">
+                      Step 03
+                    </div>
+                    <h2
+                      id="quote-addons-heading"
+                      className="text-lg font-medium text-foreground"
+                    >
+                      Optional add-ons
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      Include any extras you want factored into the range
+                    </p>
+                  </div>
+
+                  <div className="space-y-2.5">
+                    {activeService.addOns.map((addOn) => {
+                      const selected = selectedAddOns.includes(addOn.id);
+                      return (
+                        <label
+                          key={addOn.id}
+                          className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors duration-150 focus-within:ring-2 focus-within:ring-ring/40 ${
+                            selected
+                              ? "border-foreground/30 bg-secondary/75"
+                              : "border-border bg-background/60 hover:border-foreground/20 hover:bg-secondary/35"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={selected}
+                            onChange={() => toggleAddOn(addOn.id)}
+                            className="mt-0.5 h-4 w-4 accent-[hsl(var(--primary))]"
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="flex flex-wrap items-baseline justify-between gap-2">
+                              <span className="text-sm font-medium text-foreground">
+                                {addOn.label}
+                              </span>
+                              <span className="font-mono text-xs tabular-nums text-primary">
+                                +{formatUsd(addOn.low)} –{" "}
+                                {formatUsd(addOn.high)}
+                              </span>
+                            </span>
+                            {addOn.description && (
+                              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+                                {addOn.description}
+                              </span>
+                            )}
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </section>
+              )}
+
+              <div
+                ref={enquiryRef}
+                id="quote-enquiry"
+                className="scroll-mt-24 rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none"
+              >
+                <div className="mb-5 space-y-1">
+                  <div className="font-mono text-xs tabular-nums text-primary">
+                    Step 04
+                  </div>
+                  <h2 className="text-lg font-medium text-foreground">
+                    Send this estimate
+                  </h2>
+                  <p className="text-sm text-muted-foreground">
+                    {quote.ctaNote ||
+                      "No payment is taken here. I will reply with a tailored scope."}
+                  </p>
+                </div>
+
+                {submitted && (
+                  <div
+                    role="status"
+                    className="mb-4 flex items-start gap-2.5 rounded-lg border border-[#16a34a]/30 bg-[#16a34a]/10 p-3.5 text-sm text-[#16a34a] dark:border-[#4cc38a]/30 dark:bg-[#4cc38a]/10 dark:text-[#4cc38a]"
+                  >
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0"
+                      strokeWidth={1.75}
+                    />
+                    <span>
+                      Enquiry sent. I&apos;ll reply with a tailored scope and
+                      next steps.
+                    </span>
+                  </div>
+                )}
+
+                {errorMessage && (
+                  <div
+                    role="alert"
+                    className="mb-4 rounded-lg border border-[#dc2626]/30 bg-[#dc2626]/10 p-3.5 text-sm text-[#dc2626] dark:border-[#e5484d]/30 dark:bg-[#e5484d]/10 dark:text-[#e5484d]"
+                  >
+                    {errorMessage}. You can also email me directly if this keeps
+                    happening.
+                  </div>
+                )}
+
+                <form
+                  onSubmit={handleSubmit}
+                  className="space-y-4"
+                  aria-busy={isSubmitting}
+                >
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="quote-name"
+                        className="text-sm font-medium text-foreground"
+                      >
+                        Name
+                      </label>
+                      <Input
+                        id="quote-name"
+                        name="name"
+                        value={formData.name}
+                        onChange={handleChange}
+                        placeholder="Your name"
+                        disabled={isSubmitting}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="quote-email"
+                        className="text-sm font-medium text-foreground"
+                      >
+                        Email
+                      </label>
+                      <Input
+                        id="quote-email"
+                        name="email"
+                        type="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="you@example.com"
+                        disabled={isSubmitting}
+                        required
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="quote-message"
+                      className="text-sm font-medium text-foreground"
+                    >
+                      Project details
+                    </label>
+                    <Textarea
+                      id="quote-message"
+                      name="message"
+                      rows={5}
+                      value={formData.message}
+                      onChange={handleChange}
+                      placeholder="Goals, timeline, links, or existing repo"
+                      disabled={isSubmitting}
+                      required
+                    />
+                  </div>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
+                    Included with your enquiry:{" "}
+                    <span className="font-mono tabular-nums text-foreground">
+                      {activeService.name}
+                      {activeOption ? ` · ${activeOption.label}` : ""}
+                      {selectedAddOnLabels.length > 0
+                        ? ` · ${selectedAddOnLabels.join(", ")}`
+                        : ""}{" "}
+                      · {formatUsd(estimate.low)} – {formatUsd(estimate.high)}
+                    </span>
+                  </p>
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="w-full"
+                    disabled={isSubmitting}
+                  >
+                    {isSubmitting ? (
+                      <>
+                        <Loader2
+                          className="h-4 w-4 animate-spin"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        Sending...
+                      </>
+                    ) : (
+                      <>
+                        <Send
+                          className="h-4 w-4"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                        {quote.ctaText || "Send this estimate"}
+                      </>
+                    )}
+                  </Button>
+                </form>
+              </div>
+            </div>
+
+            <aside className="hidden lg:block">
+              <div className="sticky top-24 space-y-4">
+                <div className="rounded-2xl border border-border bg-card p-6 shadow-[0_1px_2px_rgba(31,27,22,0.05)] dark:shadow-none">
+                  <p className="font-mono text-xs text-muted-foreground">
+                    Estimated range ({quote.currency || "USD"})
+                  </p>
+                  <p
+                    aria-live="polite"
+                    className="mt-2 font-mono text-3xl font-medium tabular-nums tracking-tight text-foreground"
+                  >
+                    {formatUsd(estimate.low)}
+                    <span className="mx-1.5 text-muted-foreground">–</span>
+                    {formatUsd(estimate.high)}
+                  </p>
+                  {activeOption?.delivery && (
+                    <p className="mt-2 inline-flex items-center gap-1.5 font-mono text-xs text-muted-foreground">
+                      <Clock
+                        className="h-3.5 w-3.5"
+                        strokeWidth={1.5}
+                        aria-hidden="true"
+                      />
+                      Typical delivery: {activeOption.delivery}
+                    </p>
+                  )}
+
+                  <div className="mt-5 space-y-2.5 border-t border-border pt-4">
+                    <p className="font-mono text-xs text-muted-foreground">
+                      Breakdown
+                    </p>
+                    {estimate.items.map((item, index) => (
+                      <div
+                        key={`${item.label}-${index}`}
+                        className="flex items-start justify-between gap-3 text-xs"
+                      >
+                        <span className="text-muted-foreground">
+                          {item.label}
+                        </span>
+                        <span className="shrink-0 font-mono tabular-nums text-foreground">
+                          {formatUsd(item.low)} – {formatUsd(item.high)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <Button
+                    type="button"
+                    size="lg"
+                    onClick={scrollToEnquiry}
+                    className="mt-6 w-full"
+                  >
+                    <ArrowDown
+                      className="h-4 w-4"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    {quote.ctaText || "Send this estimate"}
+                  </Button>
+
+                  {activeService.nestugeUrl && (
+                    <Button
+                      asChild
+                      variant="outline"
+                      size="lg"
+                      className="mt-2.5 w-full"
+                    >
+                      <a
+                        href={activeService.nestugeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Book &amp; pay with Nestuge
+                        <ExternalLink
+                          className="h-4 w-4"
+                          strokeWidth={1.5}
+                          aria-hidden="true"
+                        />
+                      </a>
+                    </Button>
+                  )}
+                </div>
+
+                <div className="rounded-xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground">
+                  <p className="flex items-center gap-1.5 font-medium text-foreground">
+                    <Info
+                      className="h-3.5 w-3.5 text-muted-foreground"
+                      strokeWidth={1.5}
+                      aria-hidden="true"
+                    />
+                    Planning note
+                  </p>
+                  <p className="mt-1.5">{quote.disclaimer}</p>
+                </div>
+              </div>
+            </aside>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-4 text-xs leading-relaxed text-muted-foreground lg:hidden">
+            <p className="flex items-center gap-1.5 font-medium text-foreground">
+              <Info
+                className="h-3.5 w-3.5 text-muted-foreground"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              Planning note
+            </p>
+            <p className="mt-1.5">{quote.disclaimer}</p>
+          </div>
+
+          {quote.faqs.length > 0 && (
+            <section
+              aria-labelledby="quote-faq-heading"
+              className="border-t border-border pt-12"
+            >
+              <div className="max-w-3xl space-y-6">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground">
+                    <span className="tabular-nums font-medium text-primary">
+                      02
+                    </span>
+                    <span>FAQ</span>
+                  </div>
+                  <h2
+                    id="quote-faq-heading"
+                    className="text-2xl font-medium tracking-tight text-foreground"
+                  >
+                    Common questions
+                  </h2>
+                </div>
+                <div className="divide-y divide-border rounded-2xl border border-border bg-card">
+                  {quote.faqs.map((faq) => (
+                    <details key={faq.question} className="group p-5">
+                      <summary className="cursor-pointer list-none text-sm font-medium text-foreground marker:hidden">
+                        {faq.question}
+                      </summary>
+                      <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
+                        {faq.answer}
+                      </p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-4 py-3 backdrop-blur-sm lg:hidden">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono text-xs text-muted-foreground">
+                Estimated range
+              </p>
+              <p
+                aria-live="polite"
+                className="truncate font-mono text-lg font-medium tabular-nums text-foreground"
+              >
+                {formatUsd(estimate.low)} – {formatUsd(estimate.high)}
+              </p>
+            </div>
+            <Button
+              type="button"
+              onClick={scrollToEnquiry}
+              className="shrink-0"
+            >
+              <Mail
+                className="h-4 w-4"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              Send
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -400,8 +1049,7 @@ export default function QuoteClient({ quote }: { quote: QuoteContent }) {
                               {addOn.label}
                             </span>
                             <span className="font-mono text-xs text-primary">
-                              +{formatUsd(addOn.low)} –{" "}
-                              {formatUsd(addOn.high)}
+                              +{formatUsd(addOn.low)} – {formatUsd(addOn.high)}
                             </span>
                           </span>
                           {addOn.description && (

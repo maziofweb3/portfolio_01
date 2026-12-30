@@ -81,7 +81,7 @@ export function BlogListSkeleton() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="overflow-hidden border-2 border-border bg-card"
+              className="overflow-hidden border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card"
             >
               <Skeleton className="h-36 w-full rounded-none bg-muted" />
               <div className="space-y-3 p-5">
@@ -116,7 +116,7 @@ export function BlogArticleSkeleton() {
           </div>
         </div>
         <Skeleton className="h-64 w-full bg-muted md:h-96" />
-        <div className="space-y-4 border-2 border-border bg-card p-6 md:p-10">
+        <div className="space-y-4 border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card p-6 md:p-10">
           {Array.from({ length: 8 }).map((_, index) => (
             <Skeleton
               key={index}
@@ -144,7 +144,7 @@ export function ContactPageSkeleton() {
           <LoadingLabel label="Loading contact page..." className="pt-1" />
         </div>
         <div className="grid gap-8 md:grid-cols-2">
-          <div className="space-y-5 border-2 border-border bg-card p-6">
+          <div className="space-y-5 border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card p-6">
             <Skeleton className="h-6 w-48 bg-muted" />
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="flex items-center gap-3">
@@ -156,7 +156,7 @@ export function ContactPageSkeleton() {
               </div>
             ))}
           </div>
-          <div className="space-y-4 border-2 border-border bg-card p-6">
+          <div className="space-y-4 border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card p-6">
             <Skeleton className="h-6 w-44 bg-muted" />
             <Skeleton className="h-10 w-full bg-muted" />
             <Skeleton className="h-10 w-full bg-muted" />
@@ -182,7 +182,7 @@ export function ProjectsPageSkeleton() {
           {Array.from({ length: 6 }).map((_, index) => (
             <div
               key={index}
-              className="space-y-4 border-2 border-border bg-card p-5"
+              className="space-y-4 border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card p-5"
             >
               <Skeleton className="h-40 w-full bg-muted" />
               <Skeleton className="h-5 w-3/4 bg-muted" />
@@ -209,7 +209,7 @@ export function TipPageSkeleton() {
           <Skeleton className="mx-auto h-4 w-80 max-w-full bg-muted" />
           <LoadingLabel label="Loading tip page..." className="pt-1" />
         </div>
-        <div className="space-y-6 border-2 border-border bg-card p-6">
+        <div className="space-y-6 border-[length:var(--ui-border-card)] border-border rounded-[var(--ui-radius-panel)] bg-card p-6">
           <Skeleton className="h-6 w-44 bg-muted" />
           <div className="flex flex-col items-center gap-6 md:flex-row">
             <Skeleton className="h-44 w-44 shrink-0 bg-muted" />
