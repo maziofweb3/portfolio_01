@@ -26,6 +26,7 @@ export const projects: LegacyProject[] = [
     tags: ["Linux", "MCP", "AI Agents", "Open Source", "Python", "Wayland"],
     github: "https://github.com/MO3-Labs/skydyve",
     live: "",
+    install: "https://github.com/MO3-Labs/skydyve#install",
   },
   {
     title: "mazisShare Desktop",
