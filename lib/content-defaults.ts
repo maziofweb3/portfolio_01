@@ -913,6 +913,18 @@ export const defaultSiteContent: SiteContent = {
   footerText: "SOMTOCHUKWU - ALL RIGHTS RESERVED",
   footerSourceLabel: "[SOURCE]",
   footerSourceUrl: "https://github.com/maziofweb3/portfolio_01",
+  defaultUiTheme: "terminal",
+  enabledThemes: ["terminal", "editorial", "workbench", "print"],
+  showThemeSwitcher: true,
+  showCustomPointer: true,
+  workbenchHandle: "mazi@lagos",
+  workbenchRepo: "~/portfolio · main",
+  workbenchRole: "developer",
+  workbenchFocus: "Web2 + Web3",
+  workbenchStatus: "open",
+  printClosingTitle: "Have a project in mind? Let's talk about it.",
+  printClosingCtaLabel: "Get in touch",
+  printClosingCtaHref: "/contact",
 };
 
 export const defaultTipContent: TipContent = {
@@ -988,6 +1000,29 @@ export function mergeSectionContent<K extends ContentSection>(
       const defaultsForPost = defaultsBySlug.get(String(storedPost.slug || ""));
       return defaultsForPost ? { ...defaultsForPost, ...storedPost } : storedPost;
     });
+  }
+
+  if (section === "site") {
+    const validIds = new Set(["terminal", "editorial", "workbench", "print"]);
+    const rawEnabled = Array.isArray(merged.enabledThemes)
+      ? merged.enabledThemes.filter(
+          (id): id is string => typeof id === "string" && validIds.has(id)
+        )
+      : [];
+    const deduped = Array.from(new Set(rawEnabled));
+    const enabledThemes =
+      deduped.length > 0
+        ? deduped
+        : ["terminal", "editorial", "workbench", "print"];
+    const rawDefault =
+      typeof merged.defaultUiTheme === "string" &&
+      validIds.has(merged.defaultUiTheme)
+        ? merged.defaultUiTheme
+        : "terminal";
+    merged.enabledThemes = enabledThemes.includes(rawDefault)
+      ? enabledThemes
+      : [rawDefault, ...enabledThemes];
+    merged.defaultUiTheme = rawDefault;
   }
 
   const parsed = contentSchemas[section].safeParse(merged);

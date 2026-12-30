@@ -1,4 +1,5 @@
 import {
+  Bot,
   Calculator,
   Coins,
   FileText,
@@ -26,7 +27,8 @@ export const CMS_NAV_ITEMS: CmsNavItem[] = [
   { href: "/cms/contact", label: "Contact", icon: Mail },
   { href: "/cms/tip", label: "Tip Page", icon: Coins },
   { href: "/cms/quote", label: "Quote Page", icon: Calculator },
-  { href: "/cms/site", label: "Site & Footer", icon: Settings },
+  { href: "/cms/site", label: "Site & Themes", icon: Settings },
+  { href: "/cms/mcp", label: "MCP & Agents", icon: Bot },
 ];
 
 export function isCmsNavActive(pathname: string | null, href: string) {

@@ -173,33 +173,33 @@ function CommandBlockBuilder({
     };
 
     return (
-        <div className="rounded-lg border border-gray-700 bg-black/40 p-4 space-y-3">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-200">
-                <Terminal className="h-4 w-4 text-green-400" />
+        <div className="rounded-lg border border-border bg-secondary/40 p-4 space-y-3">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground/90">
+                <Terminal className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
                 Command Block
-                <span className="text-xs font-normal text-gray-400">
+                <span className="text-xs font-normal text-muted-foreground">
                     Insert a shell command at the cursor. It gets a Copy button
                     on the published article.
                 </span>
             </div>
             <div className="grid gap-3 md:grid-cols-3">
                 <div className="space-y-1 md:col-span-2">
-                    <Label className="text-xs text-gray-400">
+                    <Label className="text-xs text-muted-foreground">
                         Label (optional)
                     </Label>
                     <Input
                         value={label}
                         onChange={(e) => setLabel(e.target.value)}
-                        className="bg-black/50 border-gray-600 text-white"
+                        className="bg-background border-input text-foreground"
                         placeholder="e.g. Install OpenCode"
                     />
                 </div>
                 <div className="space-y-1">
-                    <Label className="text-xs text-gray-400">Language</Label>
+                    <Label className="text-xs text-muted-foreground">Language</Label>
                     <select
                         value={language}
                         onChange={(e) => setLanguage(e.target.value)}
-                        className="flex h-10 w-full rounded-md border border-gray-600 bg-black/50 px-3 py-2 text-sm text-white"
+                        className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground"
                     >
                         <option value="bash">bash</option>
                         <option value="powershell">powershell</option>
@@ -210,12 +210,12 @@ function CommandBlockBuilder({
                 </div>
             </div>
             <div className="space-y-1">
-                <Label className="text-xs text-gray-400">Command</Label>
+                <Label className="text-xs text-muted-foreground">Command</Label>
                 <Textarea
                     value={command}
                     onChange={(e) => setCommand(e.target.value)}
                     rows={2}
-                    className="bg-black/50 border-gray-600 text-white font-mono text-sm"
+                    className="bg-background border-input text-foreground font-mono text-sm"
                     placeholder="curl -fsSL https://opencode.ai/v2/install | bash"
                 />
             </div>
@@ -226,7 +226,7 @@ function CommandBlockBuilder({
                     variant="outline"
                     onClick={copyCommand}
                     disabled={!command.trim()}
-                    className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                    className="border-border bg-background text-foreground hover:bg-secondary"
                 >
                     {copied ? (
                         <Check className="h-4 w-4 mr-1.5" />
@@ -240,7 +240,7 @@ function CommandBlockBuilder({
                     size="sm"
                     onClick={insertCommand}
                     disabled={!command.trim()}
-                    className="bg-purple-600 hover:bg-purple-700"
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
                 >
                     <Plus className="h-4 w-4 mr-1.5" />
                     Insert at Cursor
@@ -290,7 +290,21 @@ export default function BlogCMSEditor() {
                 setPosts(mapped);
                 setTrash(Array.isArray(data.trash) ? data.trash : []);
                 if (mapped.length > 0) {
-                    setActiveKey(mapped[0].key);
+                    const targetSlug =
+                        typeof window !== 'undefined'
+                            ? new URLSearchParams(window.location.search).get(
+                                  'post'
+                              )
+                            : null;
+                    const matched = targetSlug
+                        ? mapped.find(
+                              (post: EditablePost) =>
+                                  post.slug === targetSlug ||
+                                  slugify(post.slug || post.title) ===
+                                      slugify(targetSlug)
+                          )
+                        : null;
+                    setActiveKey((matched ?? mapped[0]).key);
                 }
             } catch (error) {
                 console.error('Failed to fetch blog content:', error);
@@ -669,7 +683,7 @@ export default function BlogCMSEditor() {
     const activeWordCount = activePost ? countWords(activePost.content) : 0;
 
     return (
-        <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-zinc-950">
+        <div className="relative flex h-full min-h-0 w-full flex-col overflow-hidden bg-background">
             <div className="relative z-10 flex h-full min-h-0 w-full flex-col">
                 <CmsPageHeader
                     eyebrow="Blog"
@@ -682,7 +696,7 @@ export default function BlogCMSEditor() {
                     saveLabel="Save Blog"
                     extraActions={
                         activePost ? (
-                            <span className="hidden max-w-[260px] truncate font-mono text-xs text-gray-400 xl:inline">
+                            <span className="hidden max-w-[260px] truncate font-mono text-xs text-muted-foreground xl:inline">
                                 Editing: {activePost.title || 'Untitled'}
                             </span>
                         ) : undefined
@@ -695,19 +709,19 @@ export default function BlogCMSEditor() {
                     aria-busy={loading}
                     className="flex min-h-0 w-full flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden"
                 >
-                    <aside className="flex w-full shrink-0 flex-col gap-3 border-t border-white/10 bg-black/50 p-3 backdrop-blur-md lg:h-full lg:w-[280px] lg:overflow-hidden lg:border-r lg:border-t-0 xl:w-[300px]">
-                                <Card className="bg-black/60 border-gray-700 backdrop-blur-md lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
+                    <aside className="flex w-full shrink-0 flex-col gap-3 border-t border-border bg-card p-3 backdrop-blur-md lg:h-full lg:w-[280px] lg:overflow-hidden lg:border-r lg:border-t-0 xl:w-[300px]">
+                                <Card className="bg-card border-border backdrop-blur-md lg:flex lg:min-h-0 lg:flex-1 lg:flex-col lg:overflow-hidden">
                                     <CardHeader className="shrink-0 pb-2 pt-4">
                                         <div className="flex items-center justify-between gap-2">
-                                            <CardTitle className="flex items-center gap-2 text-base text-white">
-                                                <FileText className="h-4 w-4 text-purple-400" />
+                                            <CardTitle className="flex items-center gap-2 text-base text-foreground">
+                                                <FileText className="h-4 w-4 text-primary" />
                                                 Posts ({posts.length})
                                             </CardTitle>
                                             <Button
                                                 type="button"
                                                 size="sm"
                                                 onClick={addPost}
-                                                className="bg-purple-600 hover:bg-purple-700"
+                                                className="bg-primary text-primary-foreground hover:bg-primary/90"
                                             >
                                                 <Plus className="h-4 w-4 mr-1" />
                                                 New
@@ -715,13 +729,13 @@ export default function BlogCMSEditor() {
                                         </div>
                                     </CardHeader>
                                     <CardContent className="space-y-2 lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
-                                        <p className="rounded border border-gray-800 bg-black/30 px-2 py-1.5 text-[10px] leading-relaxed text-gray-500">
+                                        <p className="rounded border border-border bg-secondary/30 px-2 py-1.5 text-[10px] leading-relaxed text-muted-foreground">
                                             Drag a post or use the arrows on
                                             each card to set the order shown on
                                             the public blog.
                                         </p>
                                         {posts.length === 0 && (
-                                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                            <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                                 No posts yet. Create your first
                                                 article.
                                             </p>
@@ -792,8 +806,8 @@ export default function BlogCMSEditor() {
                                                     }}
                                                     className={`rounded-md border transition ${
                                                         isActive
-                                                            ? 'border-purple-500 bg-purple-500/10'
-                                                            : 'border-gray-700 bg-black/30 hover:border-gray-500'
+                                                            ? 'border-primary bg-primary/10'
+                                                            : 'border-border bg-secondary/30 hover:border-foreground/30'
                                                     } ${
                                                         isDragging
                                                             ? 'opacity-50'
@@ -817,7 +831,7 @@ export default function BlogCMSEditor() {
                                                         className="w-full p-2.5 pb-2 text-left"
                                                     >
                                                         <div className="flex items-center justify-between gap-2">
-                                                            <span className="font-mono text-[10px] text-purple-400">
+                                                            <span className="font-mono text-[10px] text-primary">
                                                                 #{index + 1}
                                                             </span>
                                                             <span
@@ -828,11 +842,11 @@ export default function BlogCMSEditor() {
                                                                 }`}
                                                             />
                                                         </div>
-                                                        <p className="mt-1 truncate text-sm font-medium text-white">
+                                                        <p className="mt-1 truncate text-sm font-medium text-foreground">
                                                             {post.title ||
                                                                 'Untitled post'}
                                                         </p>
-                                                        <p className="mt-1 truncate font-mono text-[10px] text-gray-500">
+                                                        <p className="mt-1 truncate font-mono text-[10px] text-muted-foreground">
                                                             /
                                                             {slugify(
                                                                 post.slug ||
@@ -843,7 +857,7 @@ export default function BlogCMSEditor() {
                                                             <span
                                                                 className={`rounded px-1.5 py-0.5 text-[10px] ${
                                                                     post.published
-                                                                        ? 'bg-emerald-500/15 text-emerald-300'
+                                                                        ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
                                                                         : 'bg-yellow-500/15 text-yellow-300'
                                                                 }`}
                                                             >
@@ -852,14 +866,14 @@ export default function BlogCMSEditor() {
                                                                     : 'Draft'}
                                                             </span>
                                                             {post.featured && (
-                                                                <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-[10px] text-purple-300">
+                                                                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[10px] text-primary">
                                                                     Featured
                                                                 </span>
                                                             )}
                                                             {(post.media
                                                                 ?.length || 0) >
                                                                 0 && (
-                                                                <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] text-blue-300">
+                                                                <span className="rounded bg-blue-500/15 px-1.5 py-0.5 text-[10px] text-sky-700 dark:text-sky-300">
                                                                     {
                                                                         post
                                                                             .media
@@ -870,8 +884,8 @@ export default function BlogCMSEditor() {
                                                             )}
                                                         </div>
                                                     </button>
-                                                    <div className="flex items-center justify-between gap-1 border-t border-white/5 px-2 py-1">
-                                                        <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-gray-500">
+                                                    <div className="flex items-center justify-between gap-1 border-t border-border/70 px-2 py-1">
+                                                        <span className="flex items-center gap-1 font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
                                                             <GripVertical className="h-3 w-3" />
                                                             Drag
                                                         </span>
@@ -889,7 +903,7 @@ export default function BlogCMSEditor() {
                                                                         -1
                                                                     )
                                                                 }
-                                                                className="rounded border border-gray-700 bg-black/40 p-1 text-gray-300 transition hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                                                                className="rounded border border-border bg-secondary/40 p-1 text-foreground/85 transition hover:border-foreground/30 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                                                             >
                                                                 <ArrowUp className="h-3 w-3" />
                                                             </button>
@@ -908,7 +922,7 @@ export default function BlogCMSEditor() {
                                                                         1
                                                                     )
                                                                 }
-                                                                className="rounded border border-gray-700 bg-black/40 p-1 text-gray-300 transition hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                                                                className="rounded border border-border bg-secondary/40 p-1 text-foreground/85 transition hover:border-foreground/30 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                                                             >
                                                                 <ArrowDown className="h-3 w-3" />
                                                             </button>
@@ -920,10 +934,10 @@ export default function BlogCMSEditor() {
                                     </CardContent>
                                 </Card>
 
-                                <Card className="shrink-0 bg-black/60 border-gray-700 backdrop-blur-md">
+                                <Card className="shrink-0 bg-card border-border backdrop-blur-md">
                                     <CardHeader className="pb-2 pt-4">
                                         <div className="flex items-center justify-between gap-2">
-                                            <CardTitle className="flex items-center gap-2 text-base text-white">
+                                            <CardTitle className="flex items-center gap-2 text-base text-foreground">
                                                 <Trash2 className="h-4 w-4 text-rose-400" />
                                                 Trash ({trash.length})
                                             </CardTitle>
@@ -937,7 +951,7 @@ export default function BlogCMSEditor() {
                                                             type: 'empty',
                                                         })
                                                     }
-                                                    className="h-7 border-rose-500/30 bg-rose-500/5 px-2 text-[10px] text-rose-300 hover:bg-rose-500/10"
+                                                    className="h-7 border-rose-500/30 bg-rose-500/5 px-2 text-[10px] text-rose-700 dark:text-rose-300 hover:bg-rose-500/10"
                                                 >
                                                     Empty
                                                 </Button>
@@ -946,7 +960,7 @@ export default function BlogCMSEditor() {
                                     </CardHeader>
                                     <CardContent className="space-y-2">
                                         {trash.length === 0 ? (
-                                            <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-[11px] text-gray-500">
+                                            <p className="rounded border border-dashed border-border px-3 py-4 text-center text-[11px] text-muted-foreground">
                                                 Deleted posts rest here until
                                                 you restore or permanently
                                                 delete them.
@@ -955,16 +969,16 @@ export default function BlogCMSEditor() {
                                             trash.map((item) => (
                                                 <div
                                                     key={`${item.slug}-${item.deletedAt}`}
-                                                    className="rounded-md border border-gray-700 bg-black/30 p-2.5"
+                                                    className="rounded-md border border-border bg-secondary/30 p-2.5"
                                                 >
-                                                    <p className="truncate text-xs font-medium text-white">
+                                                    <p className="truncate text-xs font-medium text-foreground">
                                                         {item.title ||
                                                             'Untitled post'}
                                                     </p>
-                                                    <p className="mt-0.5 truncate font-mono text-[10px] text-gray-500">
+                                                    <p className="mt-0.5 truncate font-mono text-[10px] text-muted-foreground">
                                                         /{item.slug}
                                                     </p>
-                                                    <p className="mt-1 text-[10px] text-gray-500">
+                                                    <p className="mt-1 text-[10px] text-muted-foreground">
                                                         Deleted{' '}
                                                         {item.deletedAt
                                                             ? new Date(
@@ -980,7 +994,7 @@ export default function BlogCMSEditor() {
                                                                     item
                                                                 )
                                                             }
-                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] text-emerald-300 transition hover:bg-emerald-500/20"
+                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[10px] text-emerald-600 dark:text-emerald-400 transition hover:bg-emerald-500/20"
                                                         >
                                                             <RotateCcw className="h-3 w-3" />
                                                             Restore
@@ -993,7 +1007,7 @@ export default function BlogCMSEditor() {
                                                                     key: `${item.slug}-${item.deletedAt}`,
                                                                 })
                                                             }
-                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-300 transition hover:bg-rose-500/20"
+                                                            className="inline-flex flex-1 items-center justify-center gap-1 rounded border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[10px] text-rose-700 dark:text-rose-300 transition hover:bg-rose-500/20"
                                                         >
                                                             <Trash2 className="h-3 w-3" />
                                                             Delete forever
@@ -1002,7 +1016,7 @@ export default function BlogCMSEditor() {
                                                 </div>
                                             ))
                                         )}
-                                        <p className="text-[10px] leading-relaxed text-gray-500">
+                                        <p className="text-[10px] leading-relaxed text-muted-foreground">
                                             Trash changes are saved with the
                                             blog. Save after restoring or
                                             deleting forever.
@@ -1010,9 +1024,9 @@ export default function BlogCMSEditor() {
                                     </CardContent>
                                 </Card>
 
-                                <Card className="shrink-0 bg-black/60 border-gray-700 backdrop-blur-md">
+                                <Card className="shrink-0 bg-card border-border backdrop-blur-md">
                                     <CardHeader className="pb-2 pt-4">
-                                        <CardTitle className="text-base text-white">
+                                        <CardTitle className="text-base text-foreground">
                                             Blog Page Settings
                                         </CardTitle>
                                     </CardHeader>
@@ -1020,7 +1034,7 @@ export default function BlogCMSEditor() {
                                         <div className="space-y-1">
                                             <Label
                                                 htmlFor="page-title"
-                                                className="text-xs text-gray-400"
+                                                className="text-xs text-muted-foreground"
                                             >
                                                 Page Title
                                             </Label>
@@ -1032,7 +1046,7 @@ export default function BlogCMSEditor() {
                                                         e.target.value
                                                     )
                                                 }
-                                                className="bg-black/50 border-gray-600 text-white"
+                                                className="bg-background border-input text-foreground"
                                                 placeholder="Blog"
                                                 required
                                             />
@@ -1040,7 +1054,7 @@ export default function BlogCMSEditor() {
                                         <div className="space-y-1">
                                             <Label
                                                 htmlFor="page-description"
-                                                className="text-xs text-gray-400"
+                                                className="text-xs text-muted-foreground"
                                             >
                                                 Page Description
                                             </Label>
@@ -1053,7 +1067,7 @@ export default function BlogCMSEditor() {
                                                     )
                                                 }
                                                 rows={2}
-                                                className="bg-black/50 border-gray-600 text-white"
+                                                className="bg-background border-input text-foreground"
                                                 placeholder="Short description shown under the Blog heading"
                                             />
                                         </div>
@@ -1078,13 +1092,13 @@ export default function BlogCMSEditor() {
                             ].map((stat) => (
                                 <Card
                                     key={stat.label}
-                                    className="bg-black/50 border-gray-700 backdrop-blur-sm"
+                                    className="bg-card border-border backdrop-blur-sm"
                                 >
                                     <CardContent className="p-4">
-                                        <p className="text-[10px] uppercase tracking-wider text-gray-400">
+                                        <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
                                             {stat.label}
                                         </p>
-                                        <p className="mt-1 font-mono text-2xl font-bold text-white">
+                                        <p className="mt-1 font-mono text-2xl font-bold text-foreground">
                                             {stat.value}
                                         </p>
                                     </CardContent>
@@ -1092,26 +1106,26 @@ export default function BlogCMSEditor() {
                             ))}
                         </div>
                                 {!activePost ? (
-                                    <Card className="bg-black/60 border-gray-700">
-                                        <CardContent className="py-16 text-center text-gray-400">
+                                    <Card className="bg-card border-border">
+                                        <CardContent className="py-16 text-center text-muted-foreground">
                                             Select a post from the sidebar or
                                             create a new one.
                                         </CardContent>
                                     </Card>
                                 ) : (
-                                    <Card className="bg-black/60 border-gray-700 backdrop-blur-md">
-                                        <CardHeader className="border-b border-gray-800 pb-4">
+                                    <Card className="bg-card border-border backdrop-blur-md">
+                                        <CardHeader className="border-b border-border pb-4">
                                             <div className="flex flex-wrap items-start justify-between gap-3">
                                                 <div className="min-w-0">
-                                                    <p className="font-mono text-xs text-purple-400">
+                                                    <p className="font-mono text-xs text-primary">
                                                         POST #{activeIndex + 1}{' '}
                                                         OF {posts.length}
                                                     </p>
-                                                    <CardTitle className="mt-1 truncate text-xl text-white">
+                                                    <CardTitle className="mt-1 truncate text-xl text-foreground">
                                                         {activePost.title ||
                                                             'Untitled post'}
                                                     </CardTitle>
-                                                    <p className="mt-1 font-mono text-xs text-gray-500">
+                                                    <p className="mt-1 font-mono text-xs text-muted-foreground">
                                                         /blog/
                                                         {slugify(
                                                             activePost.slug ||
@@ -1133,7 +1147,7 @@ export default function BlogCMSEditor() {
                                                         disabled={
                                                             activeIndex === 0
                                                         }
-                                                        className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                                                        className="border-border bg-background text-foreground hover:bg-secondary"
                                                         title="Move post up"
                                                     >
                                                         <ArrowUp className="h-4 w-4" />
@@ -1152,7 +1166,7 @@ export default function BlogCMSEditor() {
                                                             activeIndex ===
                                                             posts.length - 1
                                                         }
-                                                        className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                                                        className="border-border bg-background text-foreground hover:bg-secondary"
                                                         title="Move post down"
                                                     >
                                                         <ArrowDown className="h-4 w-4" />
@@ -1166,7 +1180,7 @@ export default function BlogCMSEditor() {
                                                                 activeIndex
                                                             )
                                                         }
-                                                        className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                                                        className="border-border bg-background text-foreground hover:bg-secondary"
                                                     >
                                                         <Copy className="h-4 w-4 mr-1" />
                                                         Duplicate
@@ -1200,8 +1214,8 @@ export default function BlogCMSEditor() {
                                                         }
                                                         className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition ${
                                                             activeTab === tab.id
-                                                                ? 'border-purple-500 bg-purple-500/15 text-white'
-                                                                : 'border-gray-700 bg-black/30 text-gray-400 hover:border-gray-500 hover:text-white'
+                                                                ? 'border-primary bg-primary/15 text-foreground'
+                                                                : 'border-border bg-secondary/30 text-muted-foreground hover:border-foreground/30 hover:text-foreground'
                                                         }`}
                                                     >
                                                         {tab.icon}
@@ -1216,7 +1230,7 @@ export default function BlogCMSEditor() {
                                                 <>
                                                     <div className="grid gap-4 md:grid-cols-2">
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Title
                                                             </Label>
                                                             <Input
@@ -1231,13 +1245,13 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                                 placeholder="Article title"
                                                                 required
                                                             />
                                                         </div>
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Slug
                                                             </Label>
                                                             <Input
@@ -1252,7 +1266,7 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white font-mono text-sm"
+                                                                className="bg-background border-input text-foreground font-mono text-sm"
                                                                 placeholder="my-article-slug"
                                                                 required
                                                             />
@@ -1260,7 +1274,7 @@ export default function BlogCMSEditor() {
                                                     </div>
 
                                                     <div className="space-y-2">
-                                                        <Label className="text-gray-300">
+                                                        <Label className="text-foreground/85">
                                                             Excerpt
                                                         </Label>
                                                         <Textarea
@@ -1276,18 +1290,18 @@ export default function BlogCMSEditor() {
                                                                 )
                                                             }
                                                             rows={2}
-                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            className="bg-background border-input text-foreground"
                                                             placeholder="Short summary shown on the blog list and in search results"
                                                         />
                                                     </div>
 
                                                     <div className="space-y-2">
                                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Content
                                                                 (Markdown)
                                                             </Label>
-                                                            <div className="flex items-center gap-3 text-xs text-gray-400">
+                                                            <div className="flex items-center gap-3 text-xs text-muted-foreground">
                                                                 <span>
                                                                     {
                                                                         activeWordCount
@@ -1309,7 +1323,7 @@ export default function BlogCMSEditor() {
                                                                             'preview'
                                                                         )
                                                                     }
-                                                                    className="inline-flex items-center gap-1 text-purple-300 hover:text-purple-200"
+                                                                    className="inline-flex items-center gap-1 text-primary hover:text-primary"
                                                                 >
                                                                     <Eye className="h-3.5 w-3.5" />
                                                                     Preview
@@ -1350,12 +1364,12 @@ export default function BlogCMSEditor() {
                                                                 )
                                                             }
                                                             rows={20}
-                                                            className="bg-black/50 border-gray-600 text-white font-mono text-sm leading-relaxed min-h-[460px]"
+                                                            className="bg-background border-input text-foreground font-mono text-sm leading-relaxed min-h-[460px]"
                                                             placeholder={
                                                                 '# Article heading\n\nWrite your article in Markdown...'
                                                             }
                                                         />
-                                                        <p className="text-xs text-gray-400">
+                                                        <p className="text-xs text-muted-foreground">
                                                             Supports headings,
                                                             lists, links,
                                                             tables,
@@ -1423,10 +1437,10 @@ export default function BlogCMSEditor() {
                                                 <div className="space-y-3">
                                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                                         <div>
-                                                            <h3 className="text-sm font-semibold text-white">
+                                                            <h3 className="text-sm font-semibold text-foreground">
                                                                 Live Preview
                                                             </h3>
-                                                            <p className="text-xs text-gray-400">
+                                                            <p className="text-xs text-muted-foreground">
                                                                 This is how the
                                                                 article body
                                                                 renders with
@@ -1449,14 +1463,14 @@ export default function BlogCMSEditor() {
                                                                     'content'
                                                                 )
                                                             }
-                                                            className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                                                            className="border-border bg-background text-foreground hover:bg-secondary"
                                                         >
                                                             Back to editor
                                                         </Button>
                                                     </div>
                                                     <div
                                                         data-blog-reading-scroll
-                                                        className="max-h-[760px] overflow-y-auto rounded-lg border border-gray-700 bg-card"
+                                                        className="max-h-[760px] overflow-y-auto rounded-lg border border-border bg-card"
                                                     >
                                                         <div className="p-5 md:p-7">
                                                             {activePost.content.trim() ? (
@@ -1473,7 +1487,7 @@ export default function BlogCMSEditor() {
                                                                     }
                                                                 />
                                                             ) : (
-                                                                <p className="text-sm text-gray-500">
+                                                                <p className="text-sm text-muted-foreground">
                                                                     Nothing to
                                                                     preview yet.
                                                                     Start
@@ -1491,7 +1505,7 @@ export default function BlogCMSEditor() {
                                                 <>
                                                     <div className="grid gap-4 md:grid-cols-3">
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Category
                                                             </Label>
                                                             <Input
@@ -1506,12 +1520,12 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                                 placeholder="Engineering"
                                                             />
                                                         </div>
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Author
                                                             </Label>
                                                             <Input
@@ -1526,12 +1540,12 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                                 placeholder="Author name"
                                                             />
                                                         </div>
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Read Time
                                                             </Label>
                                                             <Input
@@ -1546,7 +1560,7 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                                 placeholder="5 min read"
                                                             />
                                                         </div>
@@ -1554,7 +1568,7 @@ export default function BlogCMSEditor() {
 
                                                     <div className="grid gap-4 md:grid-cols-2">
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Publish Date
                                                             </Label>
                                                             <Input
@@ -1570,11 +1584,11 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                             />
                                                         </div>
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Tags (comma
                                                                 separated)
                                                             </Label>
@@ -1590,7 +1604,7 @@ export default function BlogCMSEditor() {
                                                                             .value
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white"
+                                                                className="bg-background border-input text-foreground"
                                                                 placeholder="OpenCode, AI, Tutorial"
                                                             />
                                                         </div>
@@ -1598,7 +1612,7 @@ export default function BlogCMSEditor() {
 
                                                     <div className="grid gap-4 md:grid-cols-2">
                                                         <div className="space-y-2">
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Cover Image
                                                             </Label>
                                                             {activePost
@@ -1606,8 +1620,8 @@ export default function BlogCMSEditor() {
                                                                 ?.url &&
                                                                 !activePost.removeCover &&
                                                                 !activePost.coverFile && (
-                                                                    <div className="space-y-2 rounded border border-gray-600 bg-black/40 p-3">
-                                                                        <div className="relative h-36 w-full overflow-hidden rounded bg-black/60">
+                                                                    <div className="space-y-2 rounded border border-input bg-secondary/40 p-3">
+                                                                        <div className="relative h-36 w-full overflow-hidden rounded bg-card">
                                                                             <Image
                                                                                 src={
                                                                                     activePost
@@ -1627,7 +1641,7 @@ export default function BlogCMSEditor() {
                                                                                 className="object-cover"
                                                                             />
                                                                         </div>
-                                                                        <p className="break-all font-mono text-[10px] text-gray-400">
+                                                                        <p className="break-all font-mono text-[10px] text-muted-foreground">
                                                                             {
                                                                                 activePost
                                                                                     .coverImage
@@ -1645,7 +1659,7 @@ export default function BlogCMSEditor() {
                                                                                     true
                                                                                 )
                                                                             }
-                                                                            className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                                                                            className="border-border bg-background text-foreground hover:bg-secondary"
                                                                         >
                                                                             <X className="h-3 w-3 mr-1" />
                                                                             Remove
@@ -1666,10 +1680,10 @@ export default function BlogCMSEditor() {
                                                                             null
                                                                     )
                                                                 }
-                                                                className="bg-black/50 border-gray-600 text-white file:text-white"
+                                                                className="bg-background border-input text-foreground file:text-foreground"
                                                             />
                                                             {activePost.coverFile && (
-                                                                <p className="text-xs text-green-400">
+                                                                <p className="text-xs text-emerald-600 dark:text-emerald-400">
                                                                     Selected:{' '}
                                                                     {
                                                                         activePost
@@ -1680,7 +1694,7 @@ export default function BlogCMSEditor() {
                                                             )}
                                                             {activePost.removeCover &&
                                                                 !activePost.coverFile && (
-                                                                    <p className="text-xs text-yellow-400">
+                                                                    <p className="text-xs text-amber-600 dark:text-amber-400">
                                                                         Cover
                                                                         image
                                                                         will be
@@ -1704,11 +1718,11 @@ export default function BlogCMSEditor() {
                                                                 )}
                                                         </div>
 
-                                                        <div className="space-y-3 rounded border border-gray-700 bg-black/30 p-4">
-                                                            <Label className="text-gray-300">
+                                                        <div className="space-y-3 rounded border border-border bg-secondary/30 p-4">
+                                                            <Label className="text-foreground/85">
                                                                 Publishing
                                                             </Label>
-                                                            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                            <label className="flex items-center gap-2 text-sm text-foreground/85 cursor-pointer">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={
@@ -1725,13 +1739,13 @@ export default function BlogCMSEditor() {
                                                                                 .checked
                                                                         )
                                                                     }
-                                                                    className="h-4 w-4 accent-purple-600"
+                                                                    className="h-4 w-4 accent-primary"
                                                                 />
                                                                 Published
                                                                 (visible on
                                                                 /blog)
                                                             </label>
-                                                            <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                            <label className="flex items-center gap-2 text-sm text-foreground/85 cursor-pointer">
                                                                 <input
                                                                     type="checkbox"
                                                                     checked={
@@ -1748,11 +1762,11 @@ export default function BlogCMSEditor() {
                                                                                 .checked
                                                                         )
                                                                     }
-                                                                    className="h-4 w-4 accent-purple-600"
+                                                                    className="h-4 w-4 accent-primary"
                                                                 />
                                                                 Featured post
                                                             </label>
-                                                            <p className="text-xs text-gray-500">
+                                                            <p className="text-xs text-muted-foreground">
                                                                 Drafts stay
                                                                 hidden from the
                                                                 public blog
@@ -1766,12 +1780,12 @@ export default function BlogCMSEditor() {
                                                         </div>
                                                     </div>
 
-                                                    <div className="space-y-3 rounded border border-gray-700 bg-black/30 p-4">
+                                                    <div className="space-y-3 rounded border border-border bg-secondary/30 p-4">
                                                         <div>
-                                                            <Label className="text-gray-300">
+                                                            <Label className="text-foreground/85">
                                                                 Reading tools
                                                             </Label>
-                                                            <p className="mt-1 text-xs text-gray-500">
+                                                            <p className="mt-1 text-xs text-muted-foreground">
                                                                 The Table of
                                                                 Contents is
                                                                 built from the
@@ -1791,7 +1805,7 @@ export default function BlogCMSEditor() {
                                                                 by default.
                                                             </p>
                                                         </div>
-                                                        <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                        <label className="flex items-center gap-2 text-sm text-foreground/85 cursor-pointer">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={
@@ -1807,12 +1821,12 @@ export default function BlogCMSEditor() {
                                                                             .checked
                                                                     )
                                                                 }
-                                                                className="h-4 w-4 accent-purple-600"
+                                                                className="h-4 w-4 accent-primary"
                                                             />
                                                             Show Table of
                                                             Contents sidebar
                                                         </label>
-                                                        <label className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer">
+                                                        <label className="flex items-center gap-2 text-sm text-foreground/85 cursor-pointer">
                                                             <input
                                                                 type="checkbox"
                                                                 checked={
@@ -1828,7 +1842,7 @@ export default function BlogCMSEditor() {
                                                                             .checked
                                                                     )
                                                                 }
-                                                                className="h-4 w-4 accent-purple-600"
+                                                                className="h-4 w-4 accent-primary"
                                                             />
                                                             Show reading progress
                                                             bar
@@ -1840,7 +1854,7 @@ export default function BlogCMSEditor() {
                                             {activeTab === 'seo' && (
                                                 <div className="space-y-4">
                                                     <div className="space-y-2">
-                                                        <Label className="text-gray-300">
+                                                        <Label className="text-foreground/85">
                                                             SEO Title
                                                         </Label>
                                                         <Input
@@ -1855,12 +1869,12 @@ export default function BlogCMSEditor() {
                                                                         .value
                                                                 )
                                                             }
-                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            className="bg-background border-input text-foreground"
                                                             placeholder="Optional override for the page title"
                                                         />
                                                     </div>
                                                     <div className="space-y-2">
-                                                        <Label className="text-gray-300">
+                                                        <Label className="text-foreground/85">
                                                             SEO Description
                                                         </Label>
                                                         <Textarea
@@ -1876,23 +1890,23 @@ export default function BlogCMSEditor() {
                                                                 )
                                                             }
                                                             rows={3}
-                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            className="bg-background border-input text-foreground"
                                                             placeholder="Optional meta description"
                                                         />
                                                     </div>
-                                                    <div className="space-y-2 rounded-md border border-gray-700 bg-black/30 p-3">
-                                                        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-gray-300">
-                                                            <Share2 className="h-3.5 w-3.5 text-purple-400" />
+                                                    <div className="space-y-2 rounded-md border border-border bg-secondary/30 p-3">
+                                                        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-foreground/85">
+                                                            <Share2 className="h-3.5 w-3.5 text-primary" />
                                                             X Sharing
                                                         </p>
-                                                        <p className="text-[11px] leading-relaxed text-gray-500">
+                                                        <p className="text-[11px] leading-relaxed text-muted-foreground">
                                                             Paste the announcement
                                                             post URL to enable
                                                             Like, Repost and Quote
                                                             actions in the blog
                                                             share button.
                                                         </p>
-                                                        <Label className="text-gray-300">
+                                                        <Label className="text-foreground/85">
                                                             X post URL
                                                         </Label>
                                                         <Input
@@ -1907,10 +1921,10 @@ export default function BlogCMSEditor() {
                                                                         .value
                                                                 )
                                                             }
-                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            className="bg-background border-input text-foreground"
                                                             placeholder="https://x.com/tweetSomto/status/..."
                                                         />
-                                                        <Label className="text-gray-300">
+                                                        <Label className="text-foreground/85">
                                                             Quote text override
                                                         </Label>
                                                         <Textarea
@@ -1926,12 +1940,12 @@ export default function BlogCMSEditor() {
                                                                 )
                                                             }
                                                             rows={2}
-                                                            className="bg-black/50 border-gray-600 text-white"
+                                                            className="bg-background border-input text-foreground"
                                                             placeholder="Optional copy used when visitors click Quote on X (mentions @tweetSomto automatically)"
                                                         />
                                                     </div>
-                                                    <div className="rounded border border-gray-700 bg-white p-4">
-                                                        <p className="text-[11px] text-gray-500">
+                                                    <div className="rounded border border-border bg-white p-4">
+                                                        <p className="text-[11px] text-[#5f6368]">
                                                             www.maziofweb3.online
                                                             › blog ›{' '}
                                                             {slugify(
@@ -1961,7 +1975,7 @@ export default function BlogCMSEditor() {
                                         type="submit"
                                         loading={loading}
                                         loadingText="Saving..."
-                                        className="bg-purple-600 hover:bg-purple-700"
+                                        className="bg-primary text-primary-foreground hover:bg-primary/90"
                                     >
                                         <Save className="h-4 w-4" />
                                         Save Blog Changes
@@ -1970,16 +1984,16 @@ export default function BlogCMSEditor() {
                                         type="button"
                                         variant="outline"
                                         asChild
-                                        className="bg-black/70 backdrop-blur-sm border-gray-600 text-white hover:bg-black/80"
+                                        className="border-border bg-card text-foreground hover:bg-secondary"
                                     >
                                         <Link href="/cms">Cancel</Link>
                                     </Button>
                                 </div>
                             </main>
 
-                    <aside className="flex w-full shrink-0 flex-col border-t border-white/10 bg-black/50 backdrop-blur-md lg:h-full lg:w-[320px] lg:overflow-hidden lg:border-l lg:border-t-0 2xl:w-[340px]">
+                    <aside className="flex w-full shrink-0 flex-col border-t border-border bg-card backdrop-blur-md lg:h-full lg:w-[320px] lg:overflow-hidden lg:border-l lg:border-t-0 2xl:w-[340px]">
                         <div className="p-4 lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-                            <Card className="bg-black/60 border-gray-700 backdrop-blur-md">
+                            <Card className="bg-card border-border backdrop-blur-md">
                                 <CardContent className="pt-6">
                                         {activePost ? (
                                             <BlogMediaLibrary
@@ -2005,8 +2019,8 @@ export default function BlogCMSEditor() {
                                                 }}
                                             />
                                         ) : (
-                                            <div className="text-center text-xs text-gray-500">
-                                                <ImageIcon className="mx-auto mb-3 h-6 w-6 text-gray-600" />
+                                            <div className="text-center text-xs text-muted-foreground">
+                                                <ImageIcon className="mx-auto mb-3 h-6 w-6 text-muted-foreground" />
                                                 Select a post to manage its
                                                 media.
                                             </div>
@@ -2023,14 +2037,14 @@ export default function BlogCMSEditor() {
                         if (!open) setConfirmState(null);
                     }}
                 >
-                    <AlertDialogContent className="border-gray-700 bg-zinc-950 text-white">
+                    <AlertDialogContent className="border-border bg-background text-foreground">
                         {confirmState?.type === 'post' && (
                             <>
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>
                                         Move this post to trash?
                                     </AlertDialogTitle>
-                                    <AlertDialogDescription className="text-gray-400">
+                                    <AlertDialogDescription className="text-muted-foreground">
                                         &ldquo;
                                         {posts[confirmState.index]?.title ||
                                             'Untitled post'}
@@ -2040,7 +2054,7 @@ export default function BlogCMSEditor() {
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                    <AlertDialogCancel className="border-input bg-secondary/40 text-foreground hover:bg-secondary">
                                         Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -2048,7 +2062,7 @@ export default function BlogCMSEditor() {
                                             removePost(confirmState.index);
                                             setConfirmState(null);
                                         }}
-                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                        className="bg-destructive text-destructive-foreground text-foreground hover:bg-destructive/90"
                                     >
                                         Move to trash
                                     </AlertDialogAction>
@@ -2061,13 +2075,13 @@ export default function BlogCMSEditor() {
                                     <AlertDialogTitle>
                                         Permanently delete this post?
                                     </AlertDialogTitle>
-                                    <AlertDialogDescription className="text-gray-400">
+                                    <AlertDialogDescription className="text-muted-foreground">
                                         This cannot be undone after you save
                                         the blog.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                    <AlertDialogCancel className="border-input bg-secondary/40 text-foreground hover:bg-secondary">
                                         Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -2081,7 +2095,7 @@ export default function BlogCMSEditor() {
                                                 permanentlyDelete(target);
                                             setConfirmState(null);
                                         }}
-                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                        className="bg-destructive text-destructive-foreground text-foreground hover:bg-destructive/90"
                                     >
                                         Delete forever
                                     </AlertDialogAction>
@@ -2094,7 +2108,7 @@ export default function BlogCMSEditor() {
                                     <AlertDialogTitle>
                                         Empty the trash?
                                     </AlertDialogTitle>
-                                    <AlertDialogDescription className="text-gray-400">
+                                    <AlertDialogDescription className="text-muted-foreground">
                                         All {trash.length} item
                                         {trash.length === 1 ? '' : 's'} in
                                         Trash will be permanently deleted when
@@ -2102,7 +2116,7 @@ export default function BlogCMSEditor() {
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel className="border-gray-600 bg-black/40 text-white hover:bg-black/70">
+                                    <AlertDialogCancel className="border-input bg-secondary/40 text-foreground hover:bg-secondary">
                                         Cancel
                                     </AlertDialogCancel>
                                     <AlertDialogAction
@@ -2113,7 +2127,7 @@ export default function BlogCMSEditor() {
                                                 'Trash emptied. Save to apply.'
                                             );
                                         }}
-                                        className="bg-rose-600 text-white hover:bg-rose-700"
+                                        className="bg-destructive text-destructive-foreground text-foreground hover:bg-destructive/90"
                                     >
                                         Empty trash
                                     </AlertDialogAction>

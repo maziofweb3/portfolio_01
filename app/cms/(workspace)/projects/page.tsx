@@ -378,14 +378,14 @@ export default function ProjectsCMSEditor() {
                 aria-busy={saving}
                 className="flex min-h-0 flex-1 flex-col overflow-y-auto xl:flex-row xl:overflow-hidden"
             >
-                <aside className="flex w-full shrink-0 flex-col border-b border-white/10 bg-black/30 xl:h-full xl:w-64 xl:overflow-hidden xl:border-b-0 xl:border-r">
-                    <div className="flex shrink-0 items-center justify-between gap-2 border-b border-white/10 p-3">
+                <aside className="flex w-full shrink-0 flex-col border-b border-border bg-secondary/30 xl:h-full xl:w-64 xl:overflow-hidden xl:border-b-0 xl:border-r">
+                    <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border p-3">
                         <div>
-                            <p className="flex items-center gap-1.5 text-sm font-semibold text-white">
-                                <FolderGit2 className="h-4 w-4 text-amber-300" />
+                            <p className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                                <FolderGit2 className="h-4 w-4 text-amber-700 dark:text-amber-300" />
                                 Projects ({projects.length})
                             </p>
-                            <p className="text-[10px] text-gray-500">
+                            <p className="text-[10px] text-muted-foreground">
                                 Drag or use arrows to reorder
                             </p>
                         </div>
@@ -393,7 +393,7 @@ export default function ProjectsCMSEditor() {
                             type="button"
                             size="sm"
                             onClick={addProject}
-                            className="h-8 bg-purple-600 hover:bg-purple-700"
+                            className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                         >
                             <Plus className="h-3.5 w-3.5" />
                             New
@@ -401,7 +401,7 @@ export default function ProjectsCMSEditor() {
                     </div>
                     <div className="flex-1 space-y-2 overflow-y-auto p-3">
                         {projects.length === 0 && (
-                            <div className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                            <div className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                 No projects yet.
                             </div>
                         )}
@@ -451,7 +451,7 @@ export default function ProjectsCMSEditor() {
                                     className={`rounded-md border transition ${
                                         isActive
                                             ? 'border-amber-400/70 bg-amber-500/10'
-                                            : 'border-gray-700 bg-black/30 hover:border-gray-500'
+                                            : 'border-border bg-secondary/30 hover:border-foreground/30'
                                     } ${isDragging ? 'opacity-50' : ''} ${
                                         isDragOver
                                             ? 'ring-2 ring-amber-300/60'
@@ -466,20 +466,20 @@ export default function ProjectsCMSEditor() {
                                         className="w-full p-2.5 text-left"
                                     >
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="flex items-center gap-1 font-mono text-[10px] text-amber-300">
-                                                <GripVertical className="h-3 w-3 text-gray-600" />
+                                            <span className="flex items-center gap-1 font-mono text-[10px] text-amber-700 dark:text-amber-300">
+                                                <GripVertical className="h-3 w-3 text-muted-foreground" />
                                                 #{index + 1}
                                             </span>
                                             {project.featured && (
-                                                <span className="rounded bg-purple-500/15 px-1.5 py-0.5 text-[9px] text-purple-300">
+                                                <span className="rounded bg-primary/15 px-1.5 py-0.5 text-[9px] text-primary">
                                                     Featured
                                                 </span>
                                             )}
                                         </div>
-                                        <p className="mt-1 truncate text-sm font-medium text-white">
+                                        <p className="mt-1 truncate text-sm font-medium text-foreground">
                                             {project.title || 'Untitled project'}
                                         </p>
-                                        <p className="mt-0.5 truncate text-[10px] text-gray-500">
+                                        <p className="mt-0.5 truncate text-[10px] text-muted-foreground">
                                             {project.tags
                                                 .filter(Boolean)
                                                 .slice(0, 3)
@@ -487,8 +487,8 @@ export default function ProjectsCMSEditor() {
                                                 'No tags'}
                                         </p>
                                     </button>
-                                    <div className="flex items-center justify-between gap-1 border-t border-white/5 px-2 py-1">
-                                        <span className="font-mono text-[9px] uppercase tracking-wider text-gray-600">
+                                    <div className="flex items-center justify-between gap-1 border-t border-border/70 px-2 py-1">
+                                        <span className="font-mono text-[9px] uppercase tracking-wider text-muted-foreground">
                                             {project.image || project.imageFile
                                                 ? 'Has cover'
                                                 : 'No cover'}
@@ -502,7 +502,7 @@ export default function ProjectsCMSEditor() {
                                                 onClick={() =>
                                                     moveProject(index, -1)
                                                 }
-                                                className="rounded border border-gray-700 bg-black/40 p-1 text-gray-300 transition hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                                                className="rounded border border-border bg-secondary/40 p-1 text-foreground/85 transition hover:border-foreground/30 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                                             >
                                                 <ArrowUp className="h-3 w-3" />
                                             </button>
@@ -516,7 +516,7 @@ export default function ProjectsCMSEditor() {
                                                 onClick={() =>
                                                     moveProject(index, 1)
                                                 }
-                                                className="rounded border border-gray-700 bg-black/40 p-1 text-gray-300 transition hover:border-gray-500 hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                                                className="rounded border border-border bg-secondary/40 p-1 text-foreground/85 transition hover:border-foreground/30 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-30"
                                             >
                                                 <ArrowDown className="h-3 w-3" />
                                             </button>
@@ -589,7 +589,7 @@ export default function ProjectsCMSEditor() {
                                             size="sm"
                                             variant="outline"
                                             onClick={duplicateActive}
-                                            className="h-8 border-gray-700 bg-black/40 text-gray-300 hover:bg-white/10 hover:text-white"
+                                            className="h-8 border-border bg-secondary/40 text-foreground/85 hover:bg-secondary hover:text-foreground"
                                         >
                                             <Copy className="h-3.5 w-3.5" />
                                             Duplicate
@@ -601,7 +601,7 @@ export default function ProjectsCMSEditor() {
                                             onClick={() =>
                                                 removeProject(activeProject.key)
                                             }
-                                            className="h-8 border-red-500/30 bg-red-500/10 text-red-300 hover:bg-red-500/20 hover:text-red-200"
+                                            className="h-8 border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/20 hover:text-destructive"
                                         >
                                             <Trash2 className="h-3.5 w-3.5" />
                                             Delete
@@ -633,7 +633,7 @@ export default function ProjectsCMSEditor() {
                                         label="Featured"
                                         htmlFor="project-featured"
                                     >
-                                        <label className="flex h-10 cursor-pointer items-center justify-between gap-3 rounded-md border border-gray-600 bg-black/50 px-3 text-sm text-gray-300">
+                                        <label className="flex h-10 cursor-pointer items-center justify-between gap-3 rounded-md border border-input bg-card px-3 text-sm text-foreground/85">
                                             <span>
                                                 Highlight this project as
                                                 featured
@@ -650,7 +650,7 @@ export default function ProjectsCMSEditor() {
                                                         e.target.checked
                                                     )
                                                 }
-                                                className="h-4 w-4 accent-purple-600"
+                                                className="h-4 w-4 accent-primary"
                                             />
                                         </label>
                                     </CmsField>
@@ -732,7 +732,7 @@ export default function ProjectsCMSEditor() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <Label className="text-gray-300">
+                                    <Label className="text-foreground/85">
                                         Technologies
                                     </Label>
                                     <div className="space-y-2">
@@ -771,7 +771,7 @@ export default function ProjectsCMSEditor() {
                                                             activeProject.tags
                                                                 .length <= 1
                                                         }
-                                                        className="h-9 w-9 shrink-0 border-gray-700 bg-black/40 text-gray-300 hover:bg-red-500/15 hover:text-red-300"
+                                                        className="h-9 w-9 shrink-0 border-border bg-secondary/40 text-foreground/85 hover:bg-red-500/15 hover:text-destructive"
                                                         aria-label="Remove technology"
                                                     >
                                                         <Trash2 className="h-3.5 w-3.5" />
@@ -790,7 +790,7 @@ export default function ProjectsCMSEditor() {
                                                 '',
                                             ])
                                         }
-                                        className="h-8 border-gray-700 bg-black/40 text-gray-300 hover:bg-white/10 hover:text-white"
+                                        className="h-8 border-border bg-secondary/40 text-foreground/85 hover:bg-secondary hover:text-foreground"
                                     >
                                         <Plus className="h-3.5 w-3.5" />
                                         Add technology
@@ -850,20 +850,20 @@ export default function ProjectsCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             Public project cards are ordered by this list.
                         </p>
                     </div>
                 </main>
 
-                <aside className="w-full shrink-0 border-t border-white/10 bg-black/30 p-4 xl:h-full xl:w-[320px] xl:overflow-y-auto xl:border-l xl:border-t-0">
+                <aside className="w-full shrink-0 border-t border-border bg-secondary/30 p-4 xl:h-full xl:w-[320px] xl:overflow-y-auto xl:border-l xl:border-t-0">
                     <CmsPreviewPanel
                         title="Live card preview"
                         description="How the selected project card looks on /projects."
                     >
                         {activeProject ? (
-                            <div className="overflow-hidden rounded-lg border-2 border-gray-700 bg-black/40">
-                                <div className="h-36 w-full overflow-hidden bg-black/50">
+                            <div className="overflow-hidden rounded-lg border-2 border-border bg-secondary/40">
+                                <div className="h-36 w-full overflow-hidden bg-card">
                                     {previewImage ? (
                                         <img
                                             src={previewImage}
@@ -874,7 +874,7 @@ export default function ProjectsCMSEditor() {
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
-                                        <div className="flex h-full w-full items-center justify-center font-mono text-[10px] uppercase tracking-widest text-gray-600">
+                                        <div className="flex h-full w-full items-center justify-center font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
                                             {activeProject.title ||
                                                 'Project cover'}
                                         </div>
@@ -882,17 +882,17 @@ export default function ProjectsCMSEditor() {
                                 </div>
                                 <div className="space-y-3 p-4">
                                     <div className="flex items-start justify-between gap-2">
-                                        <p className="text-base font-semibold text-white">
+                                        <p className="text-base font-semibold text-foreground">
                                             {activeProject.title ||
                                                 'Untitled project'}
                                         </p>
                                         {activeProject.featured && (
-                                            <span className="shrink-0 rounded border border-purple-500/40 bg-purple-500/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-purple-300">
+                                            <span className="shrink-0 rounded border border-primary/40 bg-primary/15 px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-primary">
                                                 Featured
                                             </span>
                                         )}
                                     </div>
-                                    <p className="text-xs leading-relaxed text-gray-400">
+                                    <p className="text-xs leading-relaxed text-muted-foreground">
                                         {activeProject.description ||
                                             'Project description appears here.'}
                                     </p>
@@ -902,28 +902,28 @@ export default function ProjectsCMSEditor() {
                                             .map((tag, index) => (
                                                 <span
                                                     key={`${tag}-${index}`}
-                                                    className="rounded border border-gray-700 bg-black/50 px-2 py-0.5 font-mono text-[10px] text-gray-300"
+                                                    className="rounded border border-border bg-card px-2 py-0.5 font-mono text-[10px] text-foreground/85"
                                                 >
                                                     {tag}
                                                 </span>
                                             ))}
                                     </div>
-                                    <div className="flex flex-wrap gap-2 border-t border-gray-800 pt-3">
+                                    <div className="flex flex-wrap gap-2 border-t border-border pt-3">
                                         {activeProject.installUrl && (
-                                            <span className="inline-flex items-center gap-1 rounded border border-purple-500 bg-purple-600 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white">
+                                            <span className="inline-flex items-center gap-1 rounded border border-primary bg-primary px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-primary-foreground">
                                                 <Download className="h-3 w-3" />
                                                 Install
                                             </span>
                                         )}
                                         {activeProject.liveUrl && (
-                                            <span className="inline-flex items-center gap-1 rounded border border-purple-500 bg-purple-600 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white">
+                                            <span className="inline-flex items-center gap-1 rounded border border-primary bg-primary px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-primary-foreground">
                                                 <ExternalLink className="h-3 w-3" />
                                                 Live Demo
                                             </span>
                                         )}
                                         {activeProject.githubUrl &&
                                             activeProject.githubUrl !== '#' && (
-                                                <span className="inline-flex items-center gap-1 rounded border border-gray-600 bg-black/50 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-gray-300">
+                                                <span className="inline-flex items-center gap-1 rounded border border-input bg-card px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-foreground/85">
                                                     <Github className="h-3 w-3" />
                                                     Source
                                                 </span>
@@ -932,7 +932,7 @@ export default function ProjectsCMSEditor() {
                                 </div>
                             </div>
                         ) : (
-                            <p className="text-xs text-gray-500">
+                            <p className="text-xs text-muted-foreground">
                                 Select or create a project to preview its card.
                             </p>
                         )}

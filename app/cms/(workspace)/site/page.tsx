@@ -3,19 +3,25 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { toast } from 'sonner';
 import {
     Anchor,
+    ArrowUpRight,
+    Check,
     Globe,
     GripVertical,
     Image as ImageIcon,
     Link2,
+    Palette,
     Plus,
     Settings,
+    Sparkles,
 } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Switch } from '@/components/ui/switch';
 import { CmsEditorSkeleton } from '@/components/loading/skeletons';
 import {
     CmsField,
@@ -31,6 +37,12 @@ import {
 import { useCmsSection } from '@/components/cms/use-cms-section';
 import { useUnsavedChanges } from '@/components/cms/use-unsaved-changes';
 import { makeKey, moveItem, moveItemTo } from '@/lib/list-utils';
+import {
+    UI_THEMES,
+    getUiTheme,
+    resolveUiTheme,
+    type UiThemeId,
+} from '@/lib/ui-themes/registry';
 import type { SiteContent } from '@/lib/validation/content';
 
 type NavRow = { key: string; name: string; path: string };
@@ -41,9 +53,32 @@ type SiteFormState = {
     footerText: string;
     footerSourceLabel: string;
     footerSourceUrl: string;
+    defaultUiTheme: UiThemeId;
+    enabledThemes: UiThemeId[];
+    showThemeSwitcher: boolean;
+    showCustomPointer: boolean;
+    workbenchHandle: string;
+    workbenchRepo: string;
+    workbenchRole: string;
+    workbenchFocus: string;
+    workbenchStatus: string;
+    printClosingTitle: string;
+    printClosingCtaLabel: string;
+    printClosingCtaHref: string;
 };
 
+const ALL_THEME_IDS: UiThemeId[] = UI_THEMES.map((theme) => theme.id);
+
 function formFromContent(content: SiteContent): SiteFormState {
+    const defaultUiTheme = resolveUiTheme(content.defaultUiTheme);
+    const rawEnabled =
+        Array.isArray(content.enabledThemes) && content.enabledThemes.length > 0
+            ? content.enabledThemes
+            : ALL_THEME_IDS;
+    const enabledThemes = rawEnabled.includes(defaultUiTheme)
+        ? rawEnabled
+        : [defaultUiTheme, ...rawEnabled];
+
     return {
         brandName: content.brandName || '',
         navItems: (content.navItems || []).map((item) => ({
@@ -54,6 +89,20 @@ function formFromContent(content: SiteContent): SiteFormState {
         footerText: content.footerText || '',
         footerSourceLabel: content.footerSourceLabel || '',
         footerSourceUrl: content.footerSourceUrl || '',
+        defaultUiTheme,
+        enabledThemes,
+        showThemeSwitcher: content.showThemeSwitcher !== false,
+        showCustomPointer: content.showCustomPointer !== false,
+        workbenchHandle: content.workbenchHandle || 'mazi@lagos',
+        workbenchRepo: content.workbenchRepo || '~/portfolio · main',
+        workbenchRole: content.workbenchRole || 'developer',
+        workbenchFocus: content.workbenchFocus || 'Web2 + Web3',
+        workbenchStatus: content.workbenchStatus || 'open',
+        printClosingTitle:
+            content.printClosingTitle ||
+            "Have a project in mind? Let's talk about it.",
+        printClosingCtaLabel: content.printClosingCtaLabel || 'Get in touch',
+        printClosingCtaHref: content.printClosingCtaHref || '/contact',
     };
 }
 
@@ -142,6 +191,52 @@ export default function SiteCMSEditor() {
         if (savedContent) applyContent(savedContent);
     };
 
+    const setDefaultTheme = (themeId: UiThemeId) => {
+        clearSaved();
+        setForm((prev) => {
+            if (!prev) return prev;
+            const enabledThemes = prev.enabledThemes.includes(themeId)
+                ? prev.enabledThemes
+                : [...prev.enabledThemes, themeId];
+            return {
+                ...prev,
+                defaultUiTheme: themeId,
+                enabledThemes,
+            };
+        });
+    };
+
+    const toggleEnabledTheme = (themeId: UiThemeId, nextEnabled: boolean) => {
+        clearSaved();
+        setForm((prev) => {
+            if (!prev) return prev;
+            if (nextEnabled) {
+                if (prev.enabledThemes.includes(themeId)) return prev;
+                return {
+                    ...prev,
+                    enabledThemes: [...prev.enabledThemes, themeId],
+                };
+            }
+
+            if (prev.enabledThemes.length <= 1) {
+                toast.error('At least one public theme must stay enabled');
+                return prev;
+            }
+
+            const remaining = prev.enabledThemes.filter((id) => id !== themeId);
+            const nextDefault =
+                prev.defaultUiTheme === themeId
+                    ? remaining[0]
+                    : prev.defaultUiTheme;
+
+            return {
+                ...prev,
+                enabledThemes: remaining,
+                defaultUiTheme: nextDefault,
+            };
+        });
+    };
+
     const updateNav = (key: string, field: 'name' | 'path', value: string) => {
         update(
             'navItems',
@@ -176,6 +271,18 @@ export default function SiteCMSEditor() {
         formData.append('footerText', form.footerText);
         formData.append('footerSourceLabel', form.footerSourceLabel);
         formData.append('footerSourceUrl', form.footerSourceUrl);
+        formData.append('defaultUiTheme', form.defaultUiTheme);
+        formData.append('enabledThemes', JSON.stringify(form.enabledThemes));
+        formData.append('showThemeSwitcher', String(form.showThemeSwitcher));
+        formData.append('showCustomPointer', String(form.showCustomPointer));
+        formData.append('workbenchHandle', form.workbenchHandle);
+        formData.append('workbenchRepo', form.workbenchRepo);
+        formData.append('workbenchRole', form.workbenchRole);
+        formData.append('workbenchFocus', form.workbenchFocus);
+        formData.append('workbenchStatus', form.workbenchStatus);
+        formData.append('printClosingTitle', form.printClosingTitle);
+        formData.append('printClosingCtaLabel', form.printClosingCtaLabel);
+        formData.append('printClosingCtaHref', form.printClosingCtaHref);
 
         if (brandFile) {
             formData.append('brandImage', brandFile);
@@ -192,7 +299,7 @@ export default function SiteCMSEditor() {
         try {
             const saved = await save(formData);
             applyContent(saved);
-            toast.success('Site settings updated successfully');
+            toast.success('Site & theme settings updated');
         } catch (error) {
             toast.error('Failed to update site settings', {
                 description: error instanceof Error ? error.message : undefined,
@@ -206,13 +313,14 @@ export default function SiteCMSEditor() {
     const previewBackgroundImage = removeBackground
         ? ''
         : backgroundPreviewUrl || backgroundImageUrl || '/maziofw3b.webp';
+    const defaultThemeDef = getUiTheme(form.defaultUiTheme);
 
     return (
-        <div className="flex min-h-full flex-col">
+        <div className="flex min-h-full flex-col bg-background text-foreground">
             <CmsPageHeader
                 eyebrow="Site-wide"
-                title="Site Navigation & Footer"
-                description="Brand, navigation links and footer content shown across every public page."
+                title="Site, Themes & Footer"
+                description="Public UI themes, theme-specific copy, brand, navigation links and footer."
                 publicHref="/"
                 publicLabel="View site"
                 formId="site-form"
@@ -230,8 +338,326 @@ export default function SiteCMSEditor() {
             >
                 <div className="min-w-0 space-y-5">
                     <CmsSectionCard
+                        title="UI Themes & Appearance"
+                        description="Choose which theme first-time visitors see, which themes are available in the public switcher, and preview each live."
+                        icon={Palette}
+                    >
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            {UI_THEMES.map((theme) => {
+                                const isDefault =
+                                    form.defaultUiTheme === theme.id;
+                                const isEnabled = form.enabledThemes.includes(
+                                    theme.id
+                                );
+                                return (
+                                    <div
+                                        key={theme.id}
+                                        className={`flex flex-col justify-between rounded-lg border p-3.5 transition ${
+                                            isDefault
+                                                ? 'border-primary bg-primary/5'
+                                                : 'border-border bg-secondary/30'
+                                        } ${!isEnabled ? 'opacity-65' : ''}`}
+                                    >
+                                        <div className="space-y-2">
+                                            <div className="flex items-start justify-between gap-2">
+                                                <div className="flex items-center gap-2">
+                                                    <span
+                                                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border"
+                                                        style={{
+                                                            backgroundColor:
+                                                                theme.swatches
+                                                                    .lightSurface,
+                                                        }}
+                                                    >
+                                                        <span
+                                                            className="h-2.5 w-2.5 rounded-full"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    theme
+                                                                        .swatches
+                                                                        .accent,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                    <span
+                                                        className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-border"
+                                                        style={{
+                                                            backgroundColor:
+                                                                theme.swatches
+                                                                    .darkSurface,
+                                                        }}
+                                                    >
+                                                        <span
+                                                            className="h-2.5 w-2.5 rounded-full"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    theme
+                                                                        .swatches
+                                                                        .accent,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                    <div>
+                                                        <p className="text-sm font-semibold text-foreground">
+                                                            {theme.label}
+                                                        </p>
+                                                    </div>
+                                                </div>
+                                                <Link
+                                                    href={`/?theme=${theme.id}`}
+                                                    target="_blank"
+                                                    className="inline-flex items-center gap-1 rounded border border-border bg-background px-2 py-1 text-[10px] text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
+                                                >
+                                                    Preview
+                                                    <ArrowUpRight className="h-3 w-3" />
+                                                </Link>
+                                            </div>
+                                            <p className="text-xs leading-relaxed text-muted-foreground">
+                                                {theme.description}
+                                            </p>
+                                        </div>
+
+                                        <div className="mt-3 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
+                                            <Button
+                                                type="button"
+                                                size="sm"
+                                                variant={
+                                                    isDefault
+                                                        ? 'default'
+                                                        : 'outline'
+                                                }
+                                                onClick={() =>
+                                                    setDefaultTheme(theme.id)
+                                                }
+                                                className="h-7 px-2.5 text-xs"
+                                            >
+                                                {isDefault && (
+                                                    <Check className="h-3 w-3" />
+                                                )}
+                                                {isDefault
+                                                    ? 'Default'
+                                                    : 'Set default'}
+                                            </Button>
+
+                                            <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+                                                <span>Enabled</span>
+                                                <Switch
+                                                    checked={isEnabled}
+                                                    onCheckedChange={(
+                                                        checked
+                                                    ) =>
+                                                        toggleEnabledTheme(
+                                                            theme.id,
+                                                            checked
+                                                        )
+                                                    }
+                                                    aria-label={`Enable ${theme.label} theme`}
+                                                />
+                                            </label>
+                                        </div>
+                                    </div>
+                                );
+                            })}
+                        </div>
+
+                        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 p-3.5">
+                            <div>
+                                <p className="text-sm font-medium text-foreground">
+                                    Show theme switcher in public navigation
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Let visitors switch between enabled themes
+                                    from the navbar/header. Automatically hidden
+                                    if only one theme is enabled.
+                                </p>
+                            </div>
+                            <Switch
+                                checked={form.showThemeSwitcher}
+                                onCheckedChange={(checked) =>
+                                    update('showThemeSwitcher', checked)
+                                }
+                                aria-label="Show theme switcher in public navigation"
+                            />
+                        </label>
+
+                        <label className="flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-border bg-secondary/30 p-3.5">
+                            <div>
+                                <p className="text-sm font-medium text-foreground">
+                                    Enable custom theme pointers
+                                </p>
+                                <p className="text-xs text-muted-foreground">
+                                    Show each theme&apos;s tailored pointer on
+                                    desktop fine pointers (automatically off on
+                                    touch, reduced-motion, and inside the CMS).
+                                </p>
+                            </div>
+                            <Switch
+                                checked={form.showCustomPointer}
+                                onCheckedChange={(checked) =>
+                                    update('showCustomPointer', checked)
+                                }
+                                aria-label="Enable custom theme pointers"
+                            />
+                        </label>
+                    </CmsSectionCard>
+
+                    <CmsSectionCard
+                        title="Theme-specific copy"
+                        description="Customize the shell prompt metadata used in Workbench and the closing CTA used in Print."
+                        icon={Sparkles}
+                    >
+                        <div className="space-y-3 rounded-lg border border-border bg-secondary/20 p-3.5">
+                            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                                Workbench shell
+                            </p>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <CmsField
+                                    label="Prompt handle"
+                                    htmlFor="site-wb-handle"
+                                >
+                                    <Input
+                                        id="site-wb-handle"
+                                        value={form.workbenchHandle}
+                                        onChange={(e) =>
+                                            update(
+                                                'workbenchHandle',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={`${cmsInputClass} font-mono text-sm`}
+                                        placeholder="mazi@lagos"
+                                    />
+                                </CmsField>
+                                <CmsField
+                                    label="Repo line"
+                                    htmlFor="site-wb-repo"
+                                >
+                                    <Input
+                                        id="site-wb-repo"
+                                        value={form.workbenchRepo}
+                                        onChange={(e) =>
+                                            update(
+                                                'workbenchRepo',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={`${cmsInputClass} font-mono text-sm`}
+                                        placeholder="~/portfolio · main"
+                                    />
+                                </CmsField>
+                            </div>
+                            <div className="grid gap-3 md:grid-cols-3">
+                                <CmsField label="Role" htmlFor="site-wb-role">
+                                    <Input
+                                        id="site-wb-role"
+                                        value={form.workbenchRole}
+                                        onChange={(e) =>
+                                            update(
+                                                'workbenchRole',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={cmsInputClass}
+                                        placeholder="developer"
+                                    />
+                                </CmsField>
+                                <CmsField label="Focus" htmlFor="site-wb-focus">
+                                    <Input
+                                        id="site-wb-focus"
+                                        value={form.workbenchFocus}
+                                        onChange={(e) =>
+                                            update(
+                                                'workbenchFocus',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={cmsInputClass}
+                                        placeholder="Web2 + Web3"
+                                    />
+                                </CmsField>
+                                <CmsField
+                                    label="Status"
+                                    htmlFor="site-wb-status"
+                                >
+                                    <Input
+                                        id="site-wb-status"
+                                        value={form.workbenchStatus}
+                                        onChange={(e) =>
+                                            update(
+                                                'workbenchStatus',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={cmsInputClass}
+                                        placeholder="open"
+                                    />
+                                </CmsField>
+                            </div>
+                        </div>
+
+                        <div className="space-y-3 rounded-lg border border-border bg-secondary/20 p-3.5">
+                            <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-primary">
+                                Print closing CTA
+                            </p>
+                            <CmsField
+                                label="Closing headline"
+                                htmlFor="site-print-title"
+                            >
+                                <Input
+                                    id="site-print-title"
+                                    value={form.printClosingTitle}
+                                    onChange={(e) =>
+                                        update(
+                                            'printClosingTitle',
+                                            e.target.value
+                                        )
+                                    }
+                                    className={cmsInputClass}
+                                    placeholder="Have a project in mind? Let's talk about it."
+                                />
+                            </CmsField>
+                            <div className="grid gap-3 md:grid-cols-2">
+                                <CmsField
+                                    label="CTA label"
+                                    htmlFor="site-print-cta-label"
+                                >
+                                    <Input
+                                        id="site-print-cta-label"
+                                        value={form.printClosingCtaLabel}
+                                        onChange={(e) =>
+                                            update(
+                                                'printClosingCtaLabel',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={cmsInputClass}
+                                        placeholder="Get in touch"
+                                    />
+                                </CmsField>
+                                <CmsField
+                                    label="CTA link"
+                                    htmlFor="site-print-cta-href"
+                                >
+                                    <Input
+                                        id="site-print-cta-href"
+                                        value={form.printClosingCtaHref}
+                                        onChange={(e) =>
+                                            update(
+                                                'printClosingCtaHref',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={`${cmsInputClass} font-mono text-sm`}
+                                        placeholder="/contact"
+                                    />
+                                </CmsField>
+                            </div>
+                        </div>
+                    </CmsSectionCard>
+
+                    <CmsSectionCard
                         title="Brand & background"
-                        description="Brand name, header icon fallback and the right-side background image."
+                        description="Brand name, header icon fallback and decorative artwork."
                         icon={Settings}
                     >
                         <CmsField
@@ -251,10 +677,10 @@ export default function SiteCMSEditor() {
                             />
                         </CmsField>
 
-                        <div className="rounded-md border border-blue-500/20 bg-blue-500/5 px-3 py-2 text-[11px] leading-relaxed text-blue-200/80">
-                            The navbar header icon always mirrors the Hero
-                            profile image. Change it from the Hero editor. The
-                            brand image below is only used as a fallback.
+                        <div className="rounded-md border border-primary/25 bg-primary/5 px-3 py-2 text-[11px] leading-relaxed text-muted-foreground">
+                            The navbar header icon mirrors the Hero profile
+                            image. Change it from the Hero editor; the brand
+                            image below is used as a fallback.
                         </div>
 
                         <CmsImageField
@@ -283,7 +709,7 @@ export default function SiteCMSEditor() {
 
                         <CmsImageField
                             id="site-background-image"
-                            label="Background image"
+                            label="Decorative artwork"
                             currentUrl={backgroundImageUrl}
                             alt="Page background image"
                             file={backgroundFile}
@@ -302,13 +728,13 @@ export default function SiteCMSEditor() {
                                 clearSaved();
                                 setRemoveBackground(false);
                             }}
-                            hint="Large decorative image shown on the right side of public pages. Defaults to /maziofw3b.webp when removed."
+                            hint="Shown as the right-side aura overlay in Terminal and as the footer colophon mark in Editorial. Defaults to /maziofw3b.webp when removed."
                         />
                     </CmsSectionCard>
 
                     <CmsSectionCard
                         title="Navigation links"
-                        description="Order here is the order shown in the navbar. Drag a row or use the arrows."
+                        description="Order here is the order shown across every theme's navigation. Drag a row or use the arrows."
                         icon={Anchor}
                         actions={
                             <Button
@@ -324,7 +750,7 @@ export default function SiteCMSEditor() {
                                         },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add link
@@ -332,7 +758,7 @@ export default function SiteCMSEditor() {
                         }
                     >
                         {form.navItems.length === 0 && (
-                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                            <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                 No custom links. The default navigation will be
                                 used on the public site.
                             </p>
@@ -385,16 +811,16 @@ export default function SiteCMSEditor() {
                                         }}
                                         className={`rounded-lg border p-3 transition ${
                                             isDragging
-                                                ? 'border-purple-500/40 bg-purple-500/5 opacity-50'
-                                                : 'border-gray-700 bg-black/30'
+                                                ? 'border-primary/40 bg-primary/5 opacity-50'
+                                                : 'border-border bg-secondary/30'
                                         } ${
                                             isDragOver
-                                                ? 'ring-2 ring-purple-400/60'
+                                                ? 'ring-2 ring-primary/50'
                                                 : ''
                                         }`}
                                     >
                                         <div className="mb-2 flex items-center justify-between gap-2">
-                                            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                                 <GripVertical className="h-3.5 w-3.5" />
                                                 Link {index + 1}
                                             </span>
@@ -553,7 +979,7 @@ export default function SiteCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             Changes appear across every public page after
                             saving.
                         </p>
@@ -562,15 +988,49 @@ export default function SiteCMSEditor() {
 
                 <aside className="min-w-0 xl:sticky xl:top-20 xl:self-start">
                     <CmsPreviewPanel
-                        title="Live site chrome preview"
-                        description="Navbar and footer on the public pages."
+                        title="Live site & theme preview"
+                        description="Active theme config, navbar and footer."
                     >
                         <div className="space-y-4">
-                            <div className="rounded-lg border border-gray-800 bg-black/40 p-3">
-                                <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-gray-600">
+                            <div className="rounded-lg border border-border bg-secondary/30 p-3">
+                                <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                                    Public themes
+                                </p>
+                                <div className="flex items-center justify-between gap-2 text-xs">
+                                    <span className="text-muted-foreground">
+                                        Default
+                                    </span>
+                                    <span className="font-mono font-semibold text-foreground">
+                                        {defaultThemeDef.label}
+                                    </span>
+                                </div>
+                                <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                                    <span className="text-muted-foreground">
+                                        Enabled
+                                    </span>
+                                    <span className="font-mono text-foreground">
+                                        {form.enabledThemes.length}/
+                                        {UI_THEMES.length}
+                                    </span>
+                                </div>
+                                <div className="mt-1.5 flex items-center justify-between gap-2 text-xs">
+                                    <span className="text-muted-foreground">
+                                        Switcher
+                                    </span>
+                                    <span className="font-mono text-foreground">
+                                        {form.showThemeSwitcher &&
+                                        form.enabledThemes.length > 1
+                                            ? 'Visible'
+                                            : 'Hidden'}
+                                    </span>
+                                </div>
+                            </div>
+
+                            <div className="rounded-lg border border-border bg-secondary/30 p-3">
+                                <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                                     Navbar
                                 </p>
-                                <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-gray-700 bg-black/60 px-3 py-2">
+                                <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-border bg-background px-3 py-2">
                                     <div className="flex items-center gap-2">
                                         {previewBrandImage ? (
                                             <img
@@ -581,12 +1041,12 @@ export default function SiteCMSEditor() {
                                                 className="h-6 w-6 rounded object-cover"
                                             />
                                         ) : (
-                                            <span className="flex h-6 w-6 items-center justify-center rounded bg-purple-500/20 font-mono text-[10px] text-purple-200">
+                                            <span className="flex h-6 w-6 items-center justify-center rounded bg-primary/15 font-mono text-[10px] text-primary">
                                                 {(form.brandName ||
                                                     'S').slice(0, 1)}
                                             </span>
                                         )}
-                                        <span className="text-xs font-semibold text-white">
+                                        <span className="text-xs font-semibold text-foreground">
                                             {form.brandName || 'Brand'}
                                         </span>
                                     </div>
@@ -596,14 +1056,14 @@ export default function SiteCMSEditor() {
                                             .map((item) => (
                                                 <span
                                                     key={item.key}
-                                                    className="font-mono text-[10px] text-gray-400"
+                                                    className="font-mono text-[10px] text-muted-foreground"
                                                     title={item.path}
                                                 >
                                                     {item.name}
                                                 </span>
                                             ))}
                                         {form.navItems.length === 0 && (
-                                            <span className="font-mono text-[10px] text-gray-600">
+                                            <span className="font-mono text-[10px] text-muted-foreground">
                                                 Default nav
                                             </span>
                                         )}
@@ -611,17 +1071,17 @@ export default function SiteCMSEditor() {
                                 </div>
                             </div>
 
-                            <div className="rounded-lg border border-gray-800 bg-black/40 p-3">
-                                <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-gray-600">
+                            <div className="rounded-lg border border-border bg-secondary/30 p-3">
+                                <p className="mb-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
                                     Footer
                                 </p>
-                                <div className="space-y-1 rounded border border-gray-700 bg-black/60 px-3 py-3 text-center">
-                                    <p className="font-mono text-[10px] uppercase tracking-wider text-gray-300">
+                                <div className="space-y-1 rounded border border-border bg-background px-3 py-3 text-center">
+                                    <p className="font-mono text-[10px] uppercase tracking-wider text-foreground/85">
                                         {form.footerText ||
                                             'Footer text appears here'}
                                     </p>
                                     {form.footerSourceLabel && (
-                                        <p className="inline-flex items-center gap-1 font-mono text-[10px] text-purple-300">
+                                        <p className="inline-flex items-center gap-1 font-mono text-[10px] text-primary">
                                             <Globe className="h-3 w-3" />
                                             {form.footerSourceLabel}
                                         </p>
@@ -629,9 +1089,9 @@ export default function SiteCMSEditor() {
                                 </div>
                             </div>
 
-                            <div className="overflow-hidden rounded-lg border border-gray-800 bg-black/40">
-                                <p className="border-b border-gray-800 px-3 py-2 font-mono text-[9px] uppercase tracking-widest text-gray-600">
-                                    Background
+                            <div className="overflow-hidden rounded-lg border border-border bg-secondary/30">
+                                <p className="border-b border-border px-3 py-2 font-mono text-[9px] uppercase tracking-widest text-muted-foreground">
+                                    Decorative artwork
                                 </p>
                                 {previewBackgroundImage ? (
                                     <img
@@ -640,16 +1100,16 @@ export default function SiteCMSEditor() {
                                         className="h-28 w-full object-cover"
                                     />
                                 ) : (
-                                    <div className="flex h-28 items-center justify-center text-[10px] text-gray-600">
+                                    <div className="flex h-28 items-center justify-center text-[10px] text-muted-foreground">
                                         Default CSS background
                                     </div>
                                 )}
                             </div>
 
-                            <p className="flex items-center gap-1.5 text-[10px] text-gray-500">
+                            <p className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
                                 <ImageIcon className="h-3 w-3" />
                                 Header icon mirrors the Hero profile image;
-                                background, links and footer update together.
+                                themes, links and footer update together.
                             </p>
                         </div>
                     </CmsPreviewPanel>

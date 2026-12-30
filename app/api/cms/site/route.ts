@@ -6,8 +6,26 @@ import { getMergedSection, getSection, upsertSection } from "@/lib/db/content";
 import { uploadToCloudinary } from "@/lib/cloudinary";
 import { BadRequestError, getFile, resolveEditableText, resolveJson } from "@/lib/cms";
 import { siteContentSchema } from "@/lib/validation/content";
+import { isValidUiTheme, UI_THEMES, type UiThemeId } from "@/lib/ui-themes/registry";
 
 export const runtime = "nodejs";
+
+const ALL_THEME_IDS: UiThemeId[] = UI_THEMES.map((theme) => theme.id);
+
+function resolveBoolean(
+  form: FormData,
+  key: string,
+  existing: unknown,
+  fallback: boolean
+): boolean {
+  const raw = form.get(key);
+  if (typeof raw === "string") {
+    if (raw === "true") return true;
+    if (raw === "false") return false;
+  }
+  if (typeof existing === "boolean") return existing;
+  return fallback;
+}
 
 export async function GET() {
   const session = await getServerSession(authOptions);
@@ -37,6 +55,29 @@ export async function POST(request: NextRequest) {
     const form = await request.formData();
     const existing = await getSection("site");
 
+    const rawDefaultTheme = resolveEditableText(
+      form,
+      "defaultUiTheme",
+      existing?.defaultUiTheme,
+      "terminal"
+    );
+    const defaultUiTheme: UiThemeId = isValidUiTheme(rawDefaultTheme)
+      ? rawDefaultTheme
+      : "terminal";
+
+    const rawEnabled = resolveJson<unknown>(
+      form,
+      "enabledThemes",
+      existing?.enabledThemes,
+      ALL_THEME_IDS
+    );
+    const validEnabled = Array.isArray(rawEnabled)
+      ? Array.from(new Set(rawEnabled.filter((id): id is UiThemeId => isValidUiTheme(id))))
+      : [...ALL_THEME_IDS];
+    const enabledThemes = validEnabled.includes(defaultUiTheme)
+      ? validEnabled
+      : [defaultUiTheme, ...validEnabled];
+
     const data: Record<string, unknown> = {
       brandName: resolveEditableText(
         form,
@@ -62,6 +103,68 @@ export async function POST(request: NextRequest) {
         "footerSourceUrl",
         existing?.footerSourceUrl,
         ""
+      ),
+      defaultUiTheme,
+      enabledThemes: enabledThemes.length > 0 ? enabledThemes : ALL_THEME_IDS,
+      showThemeSwitcher: resolveBoolean(
+        form,
+        "showThemeSwitcher",
+        existing?.showThemeSwitcher,
+        true
+      ),
+      showCustomPointer: resolveBoolean(
+        form,
+        "showCustomPointer",
+        existing?.showCustomPointer,
+        true
+      ),
+      workbenchHandle: resolveEditableText(
+        form,
+        "workbenchHandle",
+        existing?.workbenchHandle,
+        "mazi@lagos"
+      ),
+      workbenchRepo: resolveEditableText(
+        form,
+        "workbenchRepo",
+        existing?.workbenchRepo,
+        "~/portfolio · main"
+      ),
+      workbenchRole: resolveEditableText(
+        form,
+        "workbenchRole",
+        existing?.workbenchRole,
+        "developer"
+      ),
+      workbenchFocus: resolveEditableText(
+        form,
+        "workbenchFocus",
+        existing?.workbenchFocus,
+        "Web2 + Web3"
+      ),
+      workbenchStatus: resolveEditableText(
+        form,
+        "workbenchStatus",
+        existing?.workbenchStatus,
+        "open"
+      ),
+      printClosingTitle: resolveEditableText(
+        form,
+        "printClosingTitle",
+        existing?.printClosingTitle,
+        "Have a project in mind? Let's talk about it."
+      ),
+      printClosingCtaLabel: resolveEditableText(
+        form,
+        "printClosingCtaLabel",
+        existing?.printClosingCtaLabel,
+        "Get in touch"
+      ),
+      printClosingCtaHref: resolveEditableText(
+        form,
+        "printClosingCtaHref",
+        existing?.printClosingCtaHref,
+        "/contact"
       ),
     };
 

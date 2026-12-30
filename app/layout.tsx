@@ -17,6 +17,7 @@ import { getPublicSection } from "@/lib/db/content";
 import {
   UI_THEME_COOKIE,
   UI_THEME_HEADER,
+  isValidUiTheme,
   resolveUiTheme,
 } from "@/lib/ui-themes/registry";
 import {
@@ -110,9 +111,15 @@ export default async function RootLayout({
     ]);
   const backgroundImage = site.backgroundImage?.url || "/maziofw3b.webp";
   const siteJsonLd = buildSiteJsonLd(about, contact);
-  const initialUiTheme = resolveUiTheme(
-    headerStore.get(UI_THEME_HEADER) ?? cookieStore.get(UI_THEME_COOKIE)?.value
-  );
+  const isCmsRequest = headerStore.get("x-is-cms") === "1";
+  const defaultUiTheme = resolveUiTheme(site.defaultUiTheme);
+  const requestedTheme =
+    headerStore.get(UI_THEME_HEADER) ?? cookieStore.get(UI_THEME_COOKIE)?.value;
+  const initialUiTheme =
+    isValidUiTheme(requestedTheme) &&
+    (isCmsRequest || site.enabledThemes.includes(requestedTheme))
+      ? requestedTheme
+      : defaultUiTheme;
 
   return (
     <html
@@ -134,9 +141,17 @@ export default async function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
-          <UiThemeProvider initialTheme={initialUiTheme}>
+          <UiThemeProvider
+            initialTheme={initialUiTheme}
+            defaultTheme={defaultUiTheme}
+            enabledThemes={site.enabledThemes}
+            showThemeSwitcher={site.showThemeSwitcher}
+          >
             <HideOnCms>
-              <PublicThemeBackdrop backgroundImage={backgroundImage} />
+              <PublicThemeBackdrop
+                backgroundImage={backgroundImage}
+                showCustomPointer={site.showCustomPointer}
+              />
             </HideOnCms>
 
             <PublicShell

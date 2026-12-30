@@ -9,7 +9,12 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
-import type { HeroContent, ProjectsContent } from "@/lib/validation/content";
+import type {
+  HeroContent,
+  ProjectsContent,
+  SiteContent,
+} from "@/lib/validation/content";
+import { defaultSiteContent } from "@/lib/content-defaults";
 import { SITE_LOCATION } from "@/lib/structured-data";
 import { useUiTheme } from "@/components/ui-theme-provider";
 import {
@@ -34,10 +39,12 @@ export default function HomeClient({
   hero,
   location = SITE_LOCATION,
   projects = [],
+  site = defaultSiteContent,
 }: {
   hero: HeroContent;
   location?: string;
   projects?: ProjectItem[];
+  site?: SiteContent;
 }) {
   const { isEditorial, isWorkbench, isPrint } = useUiTheme();
   const profileImage = hero.profileImage?.url || "/maziofweb3.webp";
@@ -96,11 +103,13 @@ export default function HomeClient({
   // Workbench (OpenCode Preview A — Dark tmux-style shell)
   // -------------------------------------------------------------------------
   if (isWorkbench) {
+    const workbenchHandle =
+      site.workbenchHandle?.trim() || defaultSiteContent.workbenchHandle;
     return (
       <div className="editorial-enter mx-auto max-w-5xl px-5 py-10 md:px-10 md:py-12">
         <section id="hero-section" className="pb-9">
           <div className="text-xs text-muted-foreground">
-            <span className="text-primary">mazi@lagos:~$ </span>
+            <span className="text-primary">{workbenchHandle}:~$ </span>
             <span className="text-foreground">whoami</span>
           </div>
 
@@ -160,7 +169,7 @@ export default function HomeClient({
             <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
               <div>
                 <div className="text-xs text-muted-foreground">
-                  <span className="text-primary">mazi@lagos:~$ </span>
+                  <span className="text-primary">{workbenchHandle}:~$ </span>
                   <span className="text-foreground">
                     ls projects --featured
                   </span>
@@ -567,11 +576,20 @@ export default function HomeClient({
               <span>Next</span>
             </div>
             <h2 className="max-w-2xl font-display text-4xl font-normal leading-[0.96] tracking-[-0.03em] text-foreground sm:text-5xl">
-              Have a project in mind? Let&apos;s talk about it.
+              {site.printClosingTitle?.trim() ||
+                defaultSiteContent.printClosingTitle}
             </h2>
           </div>
-          <Link href="/contact" className="print-tlink print-tlink--primary">
-            Get in touch <span aria-hidden="true">→</span>
+          <Link
+            href={
+              site.printClosingCtaHref?.trim() ||
+              defaultSiteContent.printClosingCtaHref
+            }
+            className="print-tlink print-tlink--primary"
+          >
+            {site.printClosingCtaLabel?.trim() ||
+              defaultSiteContent.printClosingCtaLabel}{" "}
+            <span aria-hidden="true">→</span>
           </Link>
         </section>
       </div>

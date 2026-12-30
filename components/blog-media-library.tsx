@@ -86,11 +86,11 @@ export function BlogMediaLibrary({
   return (
     <div className="space-y-4" aria-busy={uploading}>
       <div>
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-white">
-          <ImagePlus className="h-4 w-4 text-purple-400" />
+        <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+          <ImagePlus className="h-4 w-4 text-primary" />
           Media Library
         </h3>
-        <p className="mt-1 text-xs text-gray-400">
+        <p className="mt-1 text-xs text-muted-foreground">
           Upload images, preview them, then insert them at your cursor in the
           article. Images render inline in the normal article flow.
         </p>
@@ -108,7 +108,7 @@ export function BlogMediaLibrary({
         type="button"
         onClick={() => inputRef.current?.click()}
         disabled={uploading}
-        className="w-full bg-purple-600 hover:bg-purple-700"
+        className="w-full bg-primary text-primary-foreground hover:bg-primary/90"
       >
         {uploading ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -119,7 +119,7 @@ export function BlogMediaLibrary({
       </Button>
 
       {media.length === 0 ? (
-        <div className="rounded-md border border-dashed border-gray-700 bg-black/30 px-3 py-8 text-center text-xs text-gray-500">
+        <div className="rounded-md border border-dashed border-border bg-secondary/30 px-3 py-8 text-center text-xs text-muted-foreground">
           No images uploaded for this post yet.
         </div>
       ) : (
@@ -127,9 +127,9 @@ export function BlogMediaLibrary({
           {media.map((item, index) => (
             <div
               key={`${item.url}-${index}`}
-              className="overflow-hidden rounded-md border border-gray-700 bg-black/40"
+              className="overflow-hidden rounded-md border border-border bg-secondary/40"
             >
-              <div className="relative h-20 w-full bg-black/60">
+              <div className="relative h-20 w-full bg-card">
                 <Image
                   src={item.url}
                   alt={item.alt || item.filename || "Uploaded image"}
@@ -141,19 +141,19 @@ export function BlogMediaLibrary({
               </div>
               <div className="space-y-1.5 p-2">
                 <div className="space-y-1">
-                  <Label className="text-[10px] text-gray-400">
+                  <Label className="text-[10px] text-muted-foreground">
                     Alt text
                   </Label>
                   <Input
                     value={item.alt}
                     onChange={(e) => updateAlt(index, e.target.value)}
-                    className="h-7 bg-black/50 border-gray-600 px-2 text-[10px] text-white"
+                    className="h-7 bg-card border-input px-2 text-[10px] text-foreground"
                     placeholder="Describe the image"
                   />
                 </div>
                 {item.filename && (
                   <p
-                    className="truncate font-mono text-[9px] text-gray-500"
+                    className="truncate font-mono text-[9px] text-muted-foreground"
                     title={item.filename}
                   >
                     {item.filename}
@@ -164,7 +164,7 @@ export function BlogMediaLibrary({
                     type="button"
                     size="sm"
                     onClick={() => insertMedia(item)}
-                    className="h-7 flex-1 bg-purple-600 px-2 text-[10px] hover:bg-purple-700"
+                    className="h-7 flex-1 bg-primary text-primary-foreground px-2 text-[10px] hover:bg-primary/90"
                     title="Insert at cursor"
                   >
                     <CornerDownLeft className="mr-1 h-3 w-3" />

@@ -101,11 +101,11 @@ const guideItems = [
 
 export function BlogEditorGuide() {
   return (
-    <details className="mb-5 rounded-lg border border-gray-700 bg-black/60 px-4 py-3 text-gray-300">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm font-medium text-white">
-        <BookOpen className="h-4 w-4 text-blue-400" />
+    <details className="mb-5 rounded-lg border border-border bg-card px-4 py-3 text-foreground/85">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-2 text-sm font-medium text-foreground">
+        <BookOpen className="h-4 w-4 text-primary" />
         Editor guide: what every tool does
-        <span className="text-[11px] font-normal text-gray-500">
+        <span className="text-[11px] font-normal text-muted-foreground">
           (click to expand)
         </span>
       </summary>
@@ -114,9 +114,9 @@ export function BlogEditorGuide() {
           const Icon = item.icon;
           return (
             <div key={item.title} className="flex items-start gap-2">
-              <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-purple-300" />
-              <p className="text-xs leading-relaxed text-gray-400">
-                <span className="font-semibold text-gray-200">
+              <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
+              <p className="text-xs leading-relaxed text-muted-foreground">
+                <span className="font-semibold text-foreground/90">
                   {item.title}:
                 </span>{" "}
                 {item.description}

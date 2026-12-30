@@ -63,6 +63,18 @@ export function PublicShell({
     const activeIndex = Math.max(0, navItems.indexOf(activeItem));
     const activeSlug = toWorkbenchLabel(activeItem.name, activeItem.path);
     const shortLocation = location.replace(/Nigeria/i, "NG");
+    const workbenchHandle =
+      site.workbenchHandle?.trim() || defaultSiteContent.workbenchHandle;
+    const workbenchRepo =
+      site.workbenchRepo?.trim() || defaultSiteContent.workbenchRepo;
+    const workbenchRepoShort =
+      workbenchRepo.split("·")[0]?.trim() || "~/portfolio";
+    const workbenchRole =
+      site.workbenchRole?.trim() || defaultSiteContent.workbenchRole;
+    const workbenchFocus =
+      site.workbenchFocus?.trim() || defaultSiteContent.workbenchFocus;
+    const workbenchStatus =
+      site.workbenchStatus?.trim() || defaultSiteContent.workbenchStatus;
 
     return (
       <div className="min-h-screen bg-background text-foreground md:grid md:grid-cols-[248px_minmax(0,1fr)]">
@@ -73,10 +85,10 @@ export function PublicShell({
               <span className="mr-1.5 text-primary" aria-hidden="true">
                 ❯
               </span>
-              mazi@lagos
+              {workbenchHandle}
             </Link>
             <p className="mt-1 text-[11.5px] text-muted-foreground">
-              ~/portfolio · main
+              {workbenchRepo}
             </p>
           </div>
 
@@ -122,7 +134,7 @@ export function PublicShell({
           <div className="mt-auto space-y-1.5 border-t border-border px-5 py-4 text-[11.5px] text-muted-foreground">
             <div className="flex justify-between gap-3">
               <span>role</span>
-              <span className="text-foreground/80">developer</span>
+              <span className="text-foreground/80">{workbenchRole}</span>
             </div>
             <div className="flex justify-between gap-3">
               <span>loc</span>
@@ -130,11 +142,11 @@ export function PublicShell({
             </div>
             <div className="flex justify-between gap-3">
               <span>focus</span>
-              <span className="text-foreground/80">Web2 + Web3</span>
+              <span className="text-foreground/80">{workbenchFocus}</span>
             </div>
             <div className="flex justify-between gap-3">
               <span>status</span>
-              <span className="text-primary">open</span>
+              <span className="text-primary">{workbenchStatus}</span>
             </div>
           </div>
         </aside>
@@ -146,7 +158,7 @@ export function PublicShell({
               <span className="mr-1.5 text-primary" aria-hidden="true">
                 ❯
               </span>
-              mazi@lagos
+              {workbenchHandle}
             </Link>
             <ThemeSwitcher />
           </div>
@@ -210,7 +222,7 @@ export function PublicShell({
 
             <div className="flex items-center gap-4">
               <span className="hidden lg:inline text-[11.5px] tabular-nums text-muted-foreground">
-                <span className="text-foreground/75">~/portfolio</span> ·{" "}
+                <span className="text-foreground/75">{workbenchRepoShort}</span> ·{" "}
                 {activeIndex}:{activeSlug}
               </span>
               <ThemeSwitcher />

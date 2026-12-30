@@ -3,6 +3,7 @@ export type UiLayoutVariant = "terminal" | "editorial" | "workbench" | "print";
 
 export interface UiThemeFeatures {
   customCursor: boolean;
+  pointerVariant: UiLayoutVariant;
   gridBackground: boolean;
   auraOverlay: boolean;
   physicsTechStack: boolean;
@@ -48,6 +49,7 @@ export const UI_THEMES: readonly UiThemeDefinition[] = [
     },
     features: {
       customCursor: true,
+      pointerVariant: "terminal",
       gridBackground: true,
       auraOverlay: true,
       physicsTechStack: true,
@@ -66,7 +68,8 @@ export const UI_THEMES: readonly UiThemeDefinition[] = [
       accent: "#B84A27",
     },
     features: {
-      customCursor: false,
+      customCursor: true,
+      pointerVariant: "editorial",
       gridBackground: false,
       auraOverlay: false,
       physicsTechStack: false,
@@ -85,7 +88,8 @@ export const UI_THEMES: readonly UiThemeDefinition[] = [
       accent: "#9AC79A",
     },
     features: {
-      customCursor: false,
+      customCursor: true,
+      pointerVariant: "workbench",
       gridBackground: false,
       auraOverlay: false,
       physicsTechStack: false,
@@ -104,7 +108,8 @@ export const UI_THEMES: readonly UiThemeDefinition[] = [
       accent: "#AD4A22",
     },
     features: {
-      customCursor: false,
+      customCursor: true,
+      pointerVariant: "print",
       gridBackground: false,
       auraOverlay: false,
       physicsTechStack: false,

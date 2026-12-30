@@ -3,14 +3,18 @@
 import Image from "next/image";
 import GridBackground from "@/components/grid-background";
 import { CustomCursor } from "@/components/custom-cursor";
+import { ThemePointer } from "@/components/theme-pointer";
 import { useUiTheme } from "@/components/ui-theme-provider";
 
 export function PublicThemeBackdrop({
   backgroundImage,
+  showCustomPointer = true,
 }: {
   backgroundImage: string;
+  showCustomPointer?: boolean;
 }) {
   const { theme } = useUiTheme();
+  const pointerEnabled = showCustomPointer && theme.features.customCursor;
 
   return (
     <>
@@ -40,7 +44,15 @@ export function PublicThemeBackdrop({
         </div>
       )}
 
-      {theme.features.customCursor && <CustomCursor />}
+      {pointerEnabled && theme.features.pointerVariant === "terminal" && (
+        <CustomCursor />
+      )}
+      {pointerEnabled && theme.features.pointerVariant !== "terminal" && (
+        <ThemePointer
+          key={theme.features.pointerVariant}
+          variant={theme.features.pointerVariant}
+        />
+      )}
     </>
   );
 }

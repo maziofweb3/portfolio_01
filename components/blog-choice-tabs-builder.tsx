@@ -99,12 +99,12 @@ export function BlogChoiceTabsBuilder({
   };
 
   return (
-    <div className="rounded-lg border border-gray-700 bg-black/40 p-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-200">
-        <Layers className="h-4 w-4 text-blue-400" />
+    <div className="rounded-lg border border-border bg-secondary/40 p-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground/90">
+        <Layers className="h-4 w-4 text-primary" />
         Choice Tabs
       </div>
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-muted-foreground">
         For choices that change the tutorial flow, like Linux / macOS /
         Windows or npm / pnpm / bun. Readers click a tab and only that content
         is shown. {TABS_SYNTAX_NOTE}
@@ -112,17 +112,17 @@ export function BlogChoiceTabsBuilder({
 
       <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-end">
         <div className="space-y-1">
-          <Label className="text-xs text-gray-400">
+          <Label className="text-xs text-muted-foreground">
             Group label (optional)
           </Label>
           <Input
             value={groupLabel}
             onChange={(e) => setGroupLabel(e.target.value)}
-            className="bg-black/50 border-gray-600 text-white"
+            className="bg-background border-input text-foreground"
             placeholder="e.g. Choose your operating system"
           />
         </div>
-        <p className="text-[11px] text-gray-500 md:max-w-[230px] md:text-right">
+        <p className="text-[11px] text-muted-foreground md:max-w-[230px] md:text-right">
           Shown as a small heading above the tabs and used for screen readers.
         </p>
       </div>
@@ -131,10 +131,10 @@ export function BlogChoiceTabsBuilder({
         {options.map((option, index) => (
           <div
             key={option.id}
-            className="rounded-md border border-gray-700 bg-black/30 p-3 space-y-2"
+            className="rounded-md border border-border bg-secondary/30 p-3 space-y-2"
           >
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-blue-300">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-sky-700 dark:text-sky-300">
                 Tab {index + 1}
               </span>
               <Input
@@ -142,7 +142,7 @@ export function BlogChoiceTabsBuilder({
                 onChange={(e) =>
                   updateOption(option.id, "label", e.target.value)
                 }
-                className="h-8 min-w-[150px] flex-1 bg-black/50 border-gray-600 text-xs text-white"
+                className="h-8 min-w-[150px] flex-1 bg-card border-input text-xs text-foreground"
                 placeholder={
                   index === 0
                     ? "Label (e.g. Linux)"
@@ -158,7 +158,7 @@ export function BlogChoiceTabsBuilder({
                 variant="outline"
                 onClick={() => moveOption(index, -1)}
                 disabled={index === 0}
-                className="h-8 w-8 p-0 bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                className="h-8 w-8 p-0 border-border bg-background text-foreground hover:bg-secondary"
                 title="Move tab left"
               >
                 <ChevronLeft className="h-3.5 w-3.5" />
@@ -169,7 +169,7 @@ export function BlogChoiceTabsBuilder({
                 variant="outline"
                 onClick={() => moveOption(index, 1)}
                 disabled={index === options.length - 1}
-                className="h-8 w-8 p-0 bg-black/50 border-gray-600 text-white hover:bg-black/70"
+                className="h-8 w-8 p-0 border-border bg-background text-foreground hover:bg-secondary"
                 title="Move tab right"
               >
                 <ChevronRight className="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ export function BlogChoiceTabsBuilder({
                 updateOption(option.id, "content", e.target.value)
               }
               rows={3}
-              className="bg-black/50 border-gray-600 text-white font-mono text-xs leading-relaxed"
+              className="bg-background border-input text-foreground font-mono text-xs leading-relaxed"
               placeholder={`Markdown for this tab...\n\nExample:\n\n\`\`\`bash\ncurl -fsSL https://opencode.ai/v2/install | bash\n\`\`\``}
               aria-label={`Tab ${index + 1} content`}
             />
@@ -206,7 +206,7 @@ export function BlogChoiceTabsBuilder({
           size="sm"
           variant="outline"
           onClick={addOption}
-          className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+          className="border-border bg-background text-foreground hover:bg-secondary"
         >
           <Plus className="h-4 w-4 mr-1.5" />
           Add Tab
@@ -216,7 +216,7 @@ export function BlogChoiceTabsBuilder({
           size="sm"
           onClick={insertTabs}
           disabled={!canInsert}
-          className="bg-purple-600 hover:bg-purple-700"
+          className="bg-primary text-primary-foreground hover:bg-primary/90"
           title={
             canInsert
               ? "Insert tabs at the cursor"
@@ -231,12 +231,12 @@ export function BlogChoiceTabsBuilder({
           size="sm"
           variant="outline"
           onClick={reset}
-          className="bg-black/50 border-gray-600 text-white hover:bg-black/70"
+          className="border-border bg-background text-foreground hover:bg-secondary"
         >
           Clear
         </Button>
         {!canInsert && (
-          <span className="text-[11px] text-yellow-400">
+          <span className="text-[11px] text-amber-600 dark:text-amber-400">
             Add content to at least two tabs to enable insertion.
           </span>
         )}

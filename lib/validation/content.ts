@@ -163,6 +163,13 @@ export const blogContentSchema = z.object({
 });
 export type BlogContent = z.infer<typeof blogContentSchema>;
 
+export const uiThemeIdSchema = z.enum([
+  "terminal",
+  "editorial",
+  "workbench",
+  "print",
+]);
+
 export const siteContentSchema = z.object({
   brandName: z.string().min(1).default("Somtochukwu"),
   brandImage: mediaSchema.optional(),
@@ -171,6 +178,23 @@ export const siteContentSchema = z.object({
   footerText: z.string().default("SOMTOCHUKWU - ALL RIGHTS RESERVED"),
   footerSourceLabel: z.string().default("[SOURCE]"),
   footerSourceUrl: z.string().default("https://github.com/maziofweb3/portfolio_01"),
+  defaultUiTheme: uiThemeIdSchema.default("terminal"),
+  enabledThemes: z
+    .array(uiThemeIdSchema)
+    .min(1)
+    .default(["terminal", "editorial", "workbench", "print"]),
+  showThemeSwitcher: z.boolean().default(true),
+  showCustomPointer: z.boolean().default(true),
+  workbenchHandle: z.string().default("mazi@lagos"),
+  workbenchRepo: z.string().default("~/portfolio · main"),
+  workbenchRole: z.string().default("developer"),
+  workbenchFocus: z.string().default("Web2 + Web3"),
+  workbenchStatus: z.string().default("open"),
+  printClosingTitle: z
+    .string()
+    .default("Have a project in mind? Let's talk about it."),
+  printClosingCtaLabel: z.string().default("Get in touch"),
+  printClosingCtaHref: z.string().default("/contact"),
 });
 export type SiteContent = z.infer<typeof siteContentSchema>;
 

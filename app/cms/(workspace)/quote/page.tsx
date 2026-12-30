@@ -426,22 +426,22 @@ export default function QuoteCMSEditor() {
                         description="Each estimate is: base range + chosen tier + selected add-ons."
                         icon={CircleDollarSign}
                     >
-                        <ul className="space-y-2 text-xs leading-relaxed text-gray-400">
-                            <li className="rounded border border-gray-800 bg-black/30 px-3 py-2">
-                                <span className="font-mono text-purple-300">
+                        <ul className="space-y-2 text-xs leading-relaxed text-muted-foreground">
+                            <li className="rounded border border-border bg-secondary/30 px-3 py-2">
+                                <span className="font-mono text-primary">
                                     Base range
                                 </span>{' '}
                                 is the starting low/high for the service.
                             </li>
-                            <li className="rounded border border-gray-800 bg-black/30 px-3 py-2">
-                                <span className="font-mono text-purple-300">
+                            <li className="rounded border border-border bg-secondary/30 px-3 py-2">
+                                <span className="font-mono text-primary">
                                     Tiers/options
                                 </span>{' '}
                                 add their low/high on top of the base. Use 0–0
                                 when the tier is included in the base.
                             </li>
-                            <li className="rounded border border-gray-800 bg-black/30 px-3 py-2">
-                                <span className="font-mono text-purple-300">
+                            <li className="rounded border border-border bg-secondary/30 px-3 py-2">
+                                <span className="font-mono text-primary">
                                     Add-ons
                                 </span>{' '}
                                 are optional and can be toggled independently.
@@ -484,7 +484,7 @@ export default function QuoteCMSEditor() {
                                     },
                                 ])
                             }
-                            className="h-8 bg-purple-600 hover:bg-purple-700"
+                            className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                         >
                             <Plus className="h-3.5 w-3.5 mr-1" />
                             Add service
@@ -492,7 +492,7 @@ export default function QuoteCMSEditor() {
                     }
                 >
                     {form.services.length === 0 && (
-                        <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                        <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                             No services yet. Add at least one so visitors can
                             build an estimate.
                         </p>
@@ -502,10 +502,10 @@ export default function QuoteCMSEditor() {
                         {form.services.map((service, serviceIndex) => (
                             <div
                                 key={service.key}
-                                className="rounded-lg border border-gray-700 bg-black/30 p-4"
+                                className="rounded-lg border border-border bg-secondary/30 p-4"
                             >
                                 <div className="mb-3 flex items-center justify-between gap-2">
-                                    <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                    <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                         <GripVertical className="h-3.5 w-3.5" />
                                         Service {serviceIndex + 1}
                                     </span>
@@ -722,9 +722,9 @@ export default function QuoteCMSEditor() {
                                     />
                                 </CmsField>
 
-                                <div className="mt-4 space-y-2 rounded-md border border-gray-800 bg-black/20 p-3">
+                                <div className="mt-4 space-y-2 rounded-md border border-border bg-secondary/20 p-3">
                                     <div className="flex items-center justify-between gap-2">
-                                        <p className="text-xs font-medium text-gray-200">
+                                        <p className="text-xs font-medium text-foreground/90">
                                             Tiers / options
                                         </p>
                                         <Button
@@ -752,7 +752,7 @@ export default function QuoteCMSEditor() {
                                                     })
                                                 )
                                             }
-                                            className="h-7 border-gray-600 bg-black/40 text-[11px] text-white hover:bg-black/60"
+                                            className="h-7 border-border bg-background text-[11px] text-foreground hover:bg-secondary"
                                         >
                                             <Plus className="h-3 w-3 mr-1" />
                                             Add tier
@@ -761,10 +761,10 @@ export default function QuoteCMSEditor() {
                                     {service.options.map((option, optionIndex) => (
                                         <div
                                             key={option.key}
-                                            className="rounded border border-gray-800 bg-black/40 p-3"
+                                            className="rounded border border-border bg-secondary/40 p-3"
                                         >
                                             <div className="mb-2 flex items-center justify-between gap-2">
-                                                <span className="font-mono text-[10px] text-gray-500">
+                                                <span className="font-mono text-[10px] text-muted-foreground">
                                                     Tier {optionIndex + 1}
                                                 </span>
                                                 <CmsItemActions
@@ -963,9 +963,9 @@ export default function QuoteCMSEditor() {
                                     ))}
                                 </div>
 
-                                <div className="mt-3 space-y-2 rounded-md border border-gray-800 bg-black/20 p-3">
+                                <div className="mt-3 space-y-2 rounded-md border border-border bg-secondary/20 p-3">
                                     <div className="flex items-center justify-between gap-2">
-                                        <p className="text-xs font-medium text-gray-200">
+                                        <p className="text-xs font-medium text-foreground/90">
                                             Add-ons
                                         </p>
                                         <Button
@@ -993,7 +993,7 @@ export default function QuoteCMSEditor() {
                                                     })
                                                 )
                                             }
-                                            className="h-7 border-gray-600 bg-black/40 text-[11px] text-white hover:bg-black/60"
+                                            className="h-7 border-border bg-background text-[11px] text-foreground hover:bg-secondary"
                                         >
                                             <Plus className="h-3 w-3 mr-1" />
                                             Add add-on
@@ -1002,10 +1002,10 @@ export default function QuoteCMSEditor() {
                                     {service.addOns.map((addOn, addOnIndex) => (
                                         <div
                                             key={addOn.key}
-                                            className="rounded border border-gray-800 bg-black/40 p-3"
+                                            className="rounded border border-border bg-secondary/40 p-3"
                                         >
                                             <div className="mb-2 flex items-center justify-between gap-2">
-                                                <span className="font-mono text-[10px] text-gray-500">
+                                                <span className="font-mono text-[10px] text-muted-foreground">
                                                     Add-on {addOnIndex + 1}
                                                 </span>
                                                 <CmsItemActions
@@ -1292,7 +1292,7 @@ export default function QuoteCMSEditor() {
                                         },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                                 <Plus className="h-3.5 w-3.5 mr-1" />
                                 Add FAQ
@@ -1300,7 +1300,7 @@ export default function QuoteCMSEditor() {
                         }
                     >
                         {form.faqs.length === 0 && (
-                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                            <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                 No FAQs yet. Add common questions about
                                 pricing, reliability, payments and timelines.
                             </p>
@@ -1309,10 +1309,10 @@ export default function QuoteCMSEditor() {
                             {form.faqs.map((faq, faqIndex) => (
                                 <div
                                     key={faq.key}
-                                    className="rounded-lg border border-gray-700 bg-black/30 p-3"
+                                    className="rounded-lg border border-border bg-secondary/30 p-3"
                                 >
                                     <div className="mb-2 flex items-center justify-between gap-2">
-                                        <span className="font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                        <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                             FAQ {faqIndex + 1}
                                         </span>
                                         <CmsItemActions
@@ -1403,7 +1403,7 @@ export default function QuoteCMSEditor() {
                         savedAt={savedAt}
                         dirty={dirty}
                     />
-                    <p className="flex items-center gap-1.5 text-[11px] text-gray-500">
+                    <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
                         <Settings2 className="h-3.5 w-3.5" />
                         Changes go live on /quote after saving.
                     </p>

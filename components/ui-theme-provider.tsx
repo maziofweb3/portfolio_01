@@ -23,6 +23,10 @@ interface UiThemeContextValue {
   themeId: UiThemeId;
   theme: UiThemeDefinition;
   themes: readonly UiThemeDefinition[];
+  allThemes: readonly UiThemeDefinition[];
+  defaultTheme: UiThemeId;
+  showThemeSwitcher: boolean;
+  isCms: boolean;
   isEditorial: boolean;
   isWorkbench: boolean;
   isPrint: boolean;
@@ -41,9 +45,15 @@ function persistThemeCookie(themeId: UiThemeId) {
 
 export function UiThemeProvider({
   initialTheme = DEFAULT_UI_THEME,
+  defaultTheme = DEFAULT_UI_THEME,
+  enabledThemes,
+  showThemeSwitcher = true,
   children,
 }: {
   initialTheme?: UiThemeId;
+  defaultTheme?: UiThemeId;
+  enabledThemes?: readonly UiThemeId[];
+  showThemeSwitcher?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -59,11 +69,30 @@ export function UiThemeProvider({
     setThemeId(resolveUiTheme(initialTheme));
   }
 
-  // Keep <html data-ui-theme> synchronized, forcing classic terminal tokens on /cms.
+  const availableThemes = useMemo<readonly UiThemeDefinition[]>(() => {
+    if (isCms || !enabledThemes || enabledThemes.length === 0) {
+      return UI_THEMES;
+    }
+    const allowed = new Set(enabledThemes);
+    const filtered = UI_THEMES.filter((item) => allowed.has(item.id));
+    return filtered.length > 0 ? filtered : UI_THEMES;
+  }, [isCms, enabledThemes]);
+
+  const effectiveId: UiThemeId = useMemo(() => {
+    if (isCms) return themeId;
+    if (availableThemes.some((item) => item.id === themeId)) {
+      return themeId;
+    }
+    if (availableThemes.some((item) => item.id === defaultTheme)) {
+      return defaultTheme;
+    }
+    return availableThemes[0].id;
+  }, [isCms, themeId, availableThemes, defaultTheme]);
+
+  // Keep <html data-ui-theme> synchronized across both public pages and /cms.
   useEffect(() => {
-    const effective: UiThemeId = isCms ? DEFAULT_UI_THEME : themeId;
-    document.documentElement.dataset.uiTheme = effective;
-  }, [themeId, isCms]);
+    document.documentElement.dataset.uiTheme = effectiveId;
+  }, [effectiveId]);
 
   const setTheme = useCallback((nextId: UiThemeId) => {
     const resolved = resolveUiTheme(nextId);
@@ -74,21 +103,32 @@ export function UiThemeProvider({
     }
   }, []);
 
-  const effectiveId: UiThemeId = isCms ? DEFAULT_UI_THEME : themeId;
   const theme = useMemo(() => getUiTheme(effectiveId), [effectiveId]);
 
   const value = useMemo<UiThemeContextValue>(
     () => ({
       themeId: effectiveId,
       theme,
-      themes: UI_THEMES,
+      themes: availableThemes,
+      allThemes: UI_THEMES,
+      defaultTheme,
+      showThemeSwitcher,
+      isCms,
       isEditorial: theme.layoutVariant === "editorial",
       isWorkbench: theme.layoutVariant === "workbench",
       isPrint: theme.layoutVariant === "print",
       isUnslopped: theme.layoutVariant !== "terminal",
       setTheme,
     }),
-    [effectiveId, theme, setTheme]
+    [
+      effectiveId,
+      theme,
+      availableThemes,
+      defaultTheme,
+      showThemeSwitcher,
+      isCms,
+      setTheme,
+    ]
   );
 
   return (
@@ -104,6 +144,10 @@ export function useUiTheme(): UiThemeContextValue {
       themeId: DEFAULT_UI_THEME,
       theme: fallback,
       themes: UI_THEMES,
+      allThemes: UI_THEMES,
+      defaultTheme: DEFAULT_UI_THEME,
+      showThemeSwitcher: true,
+      isCms: false,
       isEditorial: false,
       isWorkbench: false,
       isPrint: false,

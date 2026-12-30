@@ -47,16 +47,18 @@ export const metadata: Metadata = {
 };
 
 export default async function Home() {
-  const [hero, contact, projectsContent] = await Promise.all([
+  const [hero, contact, projectsContent, site] = await Promise.all([
     getPublicSection("hero"),
     getPublicSection("contact"),
     getPublicSection("projects"),
+    getPublicSection("site"),
   ]);
   return (
     <HomeClient
       hero={hero}
       location={contact.location || SITE_LOCATION}
       projects={projectsContent.projects}
+      site={site}
     />
   );
 }

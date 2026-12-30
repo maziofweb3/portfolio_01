@@ -42,18 +42,18 @@ function SectionRow({
   };
 
   return (
-    <div className="space-y-2 rounded-md border border-gray-700 bg-black/30 p-3">
+    <div className="space-y-2 rounded-md border border-border bg-secondary/30 p-3">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-purple-400/50 bg-purple-500/10 px-1.5 font-mono text-[10px] font-bold text-purple-200">
+        <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full border border-purple-400/50 bg-primary/10 px-1.5 font-mono text-[10px] font-bold text-primary">
           {index + 1}
         </span>
-        <p className="min-w-0 flex-1 truncate text-xs font-medium text-white">
+        <p className="min-w-0 flex-1 truncate text-xs font-medium text-foreground">
           {section.title}
         </p>
       </div>
 
       <div className="space-y-1">
-        <Label className="text-[11px] text-gray-400">
+        <Label className="text-[11px] text-muted-foreground">
           Section ID (anchor used in the deployed article)
         </Label>
         <Input
@@ -66,7 +66,7 @@ function SectionRow({
               commitId();
             }
           }}
-          className="h-8 bg-black/50 border-gray-600 font-mono text-xs text-white"
+          className="h-8 bg-card border-input font-mono text-xs text-foreground"
           placeholder="section-id"
           aria-label={`Section ${index + 1} ID`}
         />
@@ -106,19 +106,19 @@ export function BlogSectionsBuilder({
   const previewId = slugifySectionId(id || title) || "section-id";
 
   return (
-    <div className="rounded-lg border border-gray-700 bg-black/40 p-4 space-y-3">
-      <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-200">
-        <Layers className="h-4 w-4 text-purple-400" />
+    <div className="rounded-lg border border-border bg-secondary/40 p-4 space-y-3">
+      <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground/90">
+        <Layers className="h-4 w-4 text-primary" />
         Sections &amp; anchors
       </div>
-      <p className="text-xs leading-relaxed text-gray-400">
+      <p className="text-xs leading-relaxed text-muted-foreground">
         Every top-level heading creates an article section. Give sections a
         stable ID for deep links. The public article uses these settings at
         runtime.
       </p>
 
       {sections.length === 0 ? (
-        <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
+        <p className="rounded border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
           Add a Markdown heading such as <code>## My section</code> or insert
           one below to start creating sections.
         </p>
@@ -136,27 +136,27 @@ export function BlogSectionsBuilder({
         </div>
       )}
 
-      <div className="space-y-3 rounded-md border border-gray-800 bg-black/30 p-3">
-        <div className="flex items-center gap-2 text-xs font-medium text-gray-300">
-          <Hash className="h-3.5 w-3.5 text-purple-300" />
+      <div className="space-y-3 rounded-md border border-border bg-secondary/30 p-3">
+        <div className="flex items-center gap-2 text-xs font-medium text-foreground/85">
+          <Hash className="h-3.5 w-3.5 text-primary" />
           Insert an identified section heading
         </div>
         <div className="grid gap-3 md:grid-cols-[minmax(0,1fr)_90px_90px]">
           <div className="space-y-1">
-            <Label className="text-[11px] text-gray-400">Heading</Label>
+            <Label className="text-[11px] text-muted-foreground">Heading</Label>
             <Input
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="h-8 bg-black/50 border-gray-600 text-xs text-white"
+              className="h-8 bg-card border-input text-xs text-foreground"
               placeholder="e.g. Pick a free model"
             />
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] text-gray-400">Level</Label>
+            <Label className="text-[11px] text-muted-foreground">Level</Label>
             <select
               value={level}
               onChange={(e) => setLevel(Number(e.target.value) as 2 | 3 | 4)}
-              className="h-8 w-full rounded-md border border-gray-600 bg-black/50 px-2 text-xs text-white"
+              className="h-8 w-full rounded-md border border-input bg-card px-2 text-xs text-foreground"
               aria-label="Heading level"
             >
               <option value={2}>H2</option>
@@ -165,17 +165,17 @@ export function BlogSectionsBuilder({
             </select>
           </div>
           <div className="space-y-1">
-            <Label className="text-[11px] text-gray-400">Section ID</Label>
+            <Label className="text-[11px] text-muted-foreground">Section ID</Label>
             <Input
               value={id}
               onChange={(e) => setId(e.target.value)}
-              className="h-8 bg-black/50 border-gray-600 font-mono text-xs text-white"
+              className="h-8 bg-card border-input font-mono text-xs text-foreground"
               placeholder={previewId}
             />
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <code className="rounded border border-gray-700 bg-black/50 px-2 py-1 font-mono text-[10px] text-gray-400">
+          <code className="rounded border border-border bg-card px-2 py-1 font-mono text-[10px] text-muted-foreground">
             {title.trim()
               ? buildSectionHeading({ level, title, id })
               : `## Heading {#${previewId}}`}
@@ -186,7 +186,7 @@ export function BlogSectionsBuilder({
           size="sm"
           onClick={insertHeading}
           disabled={!canInsert}
-          className="bg-purple-600 hover:bg-purple-700"
+          className="bg-primary text-primary-foreground hover:bg-primary/90"
           title={
             canInsert
               ? "Insert the identified heading at the cursor"

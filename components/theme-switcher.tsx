@@ -35,10 +35,28 @@ function ThemeSwatch({
   );
 }
 
-export function ThemeSwitcher({ compact = false }: { compact?: boolean }) {
-  const { theme, themes, setTheme, isUnslopped, isWorkbench } = useUiTheme();
+export function ThemeSwitcher({
+  compact = false,
+  forceShow = false,
+}: {
+  compact?: boolean;
+  forceShow?: boolean;
+}) {
+  const {
+    theme,
+    themes,
+    showThemeSwitcher,
+    isCms,
+    setTheme,
+    isUnslopped,
+    isWorkbench,
+  } = useUiTheme();
   const { resolvedTheme } = useTheme();
   const isDark = resolvedTheme === "dark" || isWorkbench;
+
+  if (!forceShow && !isCms && (!showThemeSwitcher || themes.length <= 1)) {
+    return null;
+  }
 
   return (
     <DropdownMenu>

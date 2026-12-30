@@ -235,3 +235,69 @@ html[data-ui-theme="workbench"] .blog-toc-link[aria-current="location"] .blog-to
 html[data-ui-theme="workbench"] .editorial-enter {
   animation: editorial-enter 280ms var(--ui-ease) both;
 }
+
+/* ---------------------------------------------------------------------------
+   Workbench lightweight pointer (instant 1:1 sage crosshair / [ ] brackets)
+--------------------------------------------------------------------------- */
+.theme-pointer--workbench .tp-wb-wrap {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  transform: translate(-50%, -50%) scale(1);
+  transition: transform 100ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-pointer--workbench[data-pressed="true"] .tp-wb-wrap {
+  transform: translate(-50%, -50%) scale(0.84);
+}
+
+.theme-pointer--workbench .tp-wb-crosshair,
+.theme-pointer--workbench .tp-wb-brackets {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity 110ms ease-out,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-pointer--workbench .tp-wb-brackets {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.85);
+}
+
+.theme-pointer--workbench[data-state="interactive"] .tp-wb-crosshair {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+.theme-pointer--workbench[data-state="interactive"] .tp-wb-brackets {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.theme-pointer--workbench[data-state="text"] .tp-wb-crosshair,
+.theme-pointer--workbench[data-state="text"] .tp-wb-brackets {
+  opacity: 0;
+}
+
+.theme-pointer--workbench .tp-wb-caret {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 15px;
+  border-left: 1.5px solid #9ac79a;
+  background-color: rgba(154, 199, 154, 0.22);
+  opacity: 0;
+  transform: translate(-50%, -50%) scaleY(0.6);
+  transition:
+    opacity 100ms ease-out,
+    transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-pointer--workbench[data-state="text"] .tp-wb-caret {
+  opacity: 1;
+  transform: translate(-50%, -50%) scaleY(1);
+}

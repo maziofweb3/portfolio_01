@@ -235,32 +235,29 @@ export function CmsEditorSkeleton({
   return (
     <div
       aria-busy="true"
-      className="min-h-screen overflow-y-auto bg-zinc-950 text-white"
+      className="min-h-screen overflow-y-auto bg-background text-foreground"
     >
       <div className="container mx-auto px-4 py-8">
         <div className="mb-8 flex items-center gap-4">
-          <Skeleton className="h-9 w-40 bg-zinc-800" />
-          <Skeleton className="h-8 w-56 bg-zinc-800" />
+          <Skeleton className="h-9 w-40 bg-muted" />
+          <Skeleton className="h-8 w-56 bg-muted" />
         </div>
-        <LoadingLabel
-          label={title}
-          className="mb-6 justify-start text-gray-400"
-        />
-        <div className="max-w-4xl space-y-5 rounded-lg border border-gray-700 bg-black/60 p-6">
-          <Skeleton className="h-6 w-44 bg-zinc-800" />
+        <LoadingLabel label={title} className="mb-6 justify-start" />
+        <div className="max-w-4xl space-y-5 rounded-lg border border-border bg-card p-6">
+          <Skeleton className="h-6 w-44 bg-muted" />
           <div className="grid gap-4 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, index) => (
               <div key={index} className="space-y-2">
-                <Skeleton className="h-3 w-24 bg-zinc-800" />
-                <Skeleton className="h-10 w-full bg-zinc-800" />
+                <Skeleton className="h-3 w-24 bg-muted" />
+                <Skeleton className="h-10 w-full bg-muted" />
               </div>
             ))}
           </div>
           <div className="space-y-2">
-            <Skeleton className="h-3 w-24 bg-zinc-800" />
-            <Skeleton className="h-24 w-full bg-zinc-800" />
+            <Skeleton className="h-3 w-24 bg-muted" />
+            <Skeleton className="h-24 w-full bg-muted" />
           </div>
-          <Skeleton className="h-10 w-36 bg-zinc-800" />
+          <Skeleton className="h-10 w-36 bg-muted" />
         </div>
       </div>
     </div>
@@ -271,48 +268,45 @@ export function CmsBlogSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white lg:h-dvh"
+      className="flex min-h-dvh w-full flex-col overflow-hidden bg-background text-foreground lg:h-dvh"
     >
-      <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3">
+      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div className="flex items-center gap-3">
-          <Skeleton className="h-9 w-28 bg-zinc-800" />
+          <Skeleton className="h-9 w-28 bg-muted" />
           <div className="space-y-1.5">
-            <Skeleton className="h-4 w-28 bg-zinc-800" />
-            <Skeleton className="h-3 w-44 bg-zinc-800" />
+            <Skeleton className="h-4 w-28 bg-muted" />
+            <Skeleton className="h-3 w-44 bg-muted" />
           </div>
         </div>
-        <Skeleton className="h-9 w-28 bg-zinc-800" />
+        <Skeleton className="h-9 w-28 bg-muted" />
       </div>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="w-full shrink-0 space-y-3 border-b border-white/10 p-3 lg:h-full lg:w-[280px] lg:border-b-0 lg:border-r xl:w-[300px]">
-          <div className="space-y-2 rounded-lg border border-gray-700 bg-black/60 p-4">
-            <Skeleton className="h-5 w-24 bg-zinc-800" />
+        <div className="w-full shrink-0 space-y-3 border-b border-border p-3 lg:h-full lg:w-[280px] lg:border-b-0 lg:border-r xl:w-[300px]">
+          <div className="space-y-2 rounded-lg border border-border bg-card p-4">
+            <Skeleton className="h-5 w-24 bg-muted" />
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-24 w-full bg-zinc-800" />
+              <Skeleton key={index} className="h-24 w-full bg-muted" />
             ))}
           </div>
-          <Skeleton className="h-36 w-full bg-zinc-800" />
+          <Skeleton className="h-36 w-full bg-muted" />
         </div>
         <div className="min-w-0 flex-1 space-y-5 p-4 lg:overflow-hidden lg:p-6">
-          <Skeleton className="h-12 w-full bg-zinc-800" />
+          <Skeleton className="h-12 w-full bg-muted" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
             {Array.from({ length: 5 }).map((_, index) => (
-              <Skeleton key={index} className="h-20 bg-zinc-800" />
+              <Skeleton key={index} className="h-20 bg-muted" />
             ))}
           </div>
-          <Skeleton className="h-96 w-full bg-zinc-800" />
-          <LoadingLabel
-            label="Loading Blog Studio..."
-            className="text-gray-400"
-          />
+          <Skeleton className="h-96 w-full bg-muted" />
+          <LoadingLabel label="Loading Blog Studio..." />
         </div>
-        <div className="hidden w-[320px] shrink-0 border-l border-white/10 p-4 lg:block 2xl:w-[340px]">
-          <div className="space-y-3 rounded-lg border border-gray-700 bg-black/60 p-4">
-            <Skeleton className="h-5 w-28 bg-zinc-800" />
-            <Skeleton className="h-10 w-full bg-zinc-800" />
+        <div className="hidden w-[320px] shrink-0 border-l border-border p-4 lg:block 2xl:w-[340px]">
+          <div className="space-y-3 rounded-lg border border-border bg-card p-4">
+            <Skeleton className="h-5 w-28 bg-muted" />
+            <Skeleton className="h-10 w-full bg-muted" />
             <div className="grid grid-cols-2 gap-2">
               {Array.from({ length: 4 }).map((_, index) => (
-                <Skeleton key={index} className="h-28 bg-zinc-800" />
+                <Skeleton key={index} className="h-28 bg-muted" />
               ))}
             </div>
           </div>
@@ -326,44 +320,44 @@ export function CmsDashboardSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="flex min-h-dvh w-full flex-col overflow-hidden bg-zinc-950 text-white lg:h-dvh"
+      className="flex min-h-dvh w-full flex-col overflow-hidden bg-background text-foreground lg:h-dvh"
     >
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
-        <div className="w-full shrink-0 space-y-3 border-b border-white/10 bg-black/50 p-4 lg:h-full lg:w-64 lg:border-b-0 lg:border-r">
-          <div className="flex items-center gap-2.5 border-b border-white/10 pb-3">
-            <Skeleton className="h-9 w-9 rounded-lg bg-zinc-800" />
+        <div className="w-full shrink-0 space-y-3 border-b border-border bg-card p-4 lg:h-full lg:w-64 lg:border-b-0 lg:border-r">
+          <div className="flex items-center gap-2.5 border-b border-border pb-3">
+            <Skeleton className="h-9 w-9 rounded-lg bg-muted" />
             <div className="space-y-1.5">
-              <Skeleton className="h-4 w-28 bg-zinc-800" />
-              <Skeleton className="h-3 w-24 bg-zinc-800" />
+              <Skeleton className="h-4 w-28 bg-muted" />
+              <Skeleton className="h-3 w-24 bg-muted" />
             </div>
           </div>
-          {Array.from({ length: 8 }).map((_, index) => (
-            <Skeleton key={index} className="h-9 w-full bg-zinc-800" />
+          {Array.from({ length: 9 }).map((_, index) => (
+            <Skeleton key={index} className="h-9 w-full bg-muted" />
           ))}
         </div>
         <div className="min-w-0 flex-1 space-y-6 p-4 lg:overflow-hidden lg:p-6 xl:p-8">
-          <div className="space-y-3 rounded-xl border border-white/10 bg-black/40 p-5">
-            <Skeleton className="h-8 w-72 max-w-full bg-zinc-800" />
-            <Skeleton className="h-4 w-96 max-w-full bg-zinc-800" />
+          <div className="space-y-3 rounded-xl border border-border bg-card p-5">
+            <Skeleton className="h-8 w-72 max-w-full bg-muted" />
+            <Skeleton className="h-4 w-96 max-w-full bg-muted" />
             <LoadingLabel
               label="Loading dashboard..."
-              className="justify-start text-gray-400"
+              className="justify-start"
             />
           </div>
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
             {Array.from({ length: 4 }).map((_, index) => (
-              <Skeleton key={index} className="h-24 bg-zinc-800" />
+              <Skeleton key={index} className="h-24 bg-muted" />
             ))}
           </div>
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
             <div className="grid gap-3 md:grid-cols-2">
               {Array.from({ length: 6 }).map((_, index) => (
-                <Skeleton key={index} className="h-48 bg-zinc-800" />
+                <Skeleton key={index} className="h-48 bg-muted" />
               ))}
             </div>
             <div className="space-y-4">
-              <Skeleton className="h-64 bg-zinc-800" />
-              <Skeleton className="h-48 bg-zinc-800" />
+              <Skeleton className="h-64 bg-muted" />
+              <Skeleton className="h-48 bg-muted" />
             </div>
           </div>
         </div>
@@ -376,14 +370,14 @@ export function CmsLoginSkeleton() {
   return (
     <div
       aria-busy="true"
-      className="flex h-dvh items-center justify-center bg-zinc-950 px-4"
+      className="flex h-dvh items-center justify-center bg-background px-4"
     >
-      <div className="w-full max-w-md space-y-4 rounded-lg border border-white/20 bg-black/60 p-6">
-        <Skeleton className="mx-auto h-7 w-36 bg-zinc-800" />
-        <Skeleton className="h-10 w-full bg-zinc-800" />
-        <Skeleton className="h-10 w-full bg-zinc-800" />
-        <Skeleton className="h-10 w-full bg-zinc-800" />
-        <LoadingLabel label="Loading login..." className="text-gray-400" />
+      <div className="w-full max-w-md space-y-4 rounded-lg border border-border bg-card p-6">
+        <Skeleton className="mx-auto h-7 w-36 bg-muted" />
+        <Skeleton className="h-10 w-full bg-muted" />
+        <Skeleton className="h-10 w-full bg-muted" />
+        <Skeleton className="h-10 w-full bg-muted" />
+        <LoadingLabel label="Loading login..." />
       </div>
     </div>
   );

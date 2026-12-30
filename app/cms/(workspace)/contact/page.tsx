@@ -322,7 +322,7 @@ export default function ContactCMSEditor() {
                                         },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add link
@@ -330,7 +330,7 @@ export default function ContactCMSEditor() {
                         }
                     >
                         {form.socialLinks.length === 0 && (
-                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                            <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                 No social links yet. Add a platform and URL.
                             </p>
                         )}
@@ -338,10 +338,10 @@ export default function ContactCMSEditor() {
                             {form.socialLinks.map((row, index) => (
                                 <div
                                     key={row.key}
-                                    className="rounded-lg border border-gray-700 bg-black/30 p-3"
+                                    className="rounded-lg border border-border bg-secondary/30 p-3"
                                 >
                                     <div className="mb-2 flex items-center justify-between gap-2">
-                                        <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                                        <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                             Link {index + 1}
                                         </p>
                                         <CmsItemActions
@@ -456,7 +456,7 @@ export default function ContactCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             Changes appear on /contact after saving.
                         </p>
                     </div>
@@ -467,36 +467,36 @@ export default function ContactCMSEditor() {
                         title="Live contact preview"
                         description="The public contact heading and info card."
                     >
-                        <div className="space-y-5 rounded-lg border border-gray-800 bg-black/40 p-4">
+                        <div className="space-y-5 rounded-lg border border-border bg-secondary/40 p-4">
                             <div className="space-y-1 text-center">
-                                <p className="font-mono text-xl font-bold uppercase text-white">
+                                <p className="font-mono text-xl font-bold uppercase text-foreground">
                                     [{form.title || 'Get In Touch'}]
                                 </p>
                                 {form.description && (
-                                    <p className="font-mono text-[11px] text-gray-400">
+                                    <p className="font-mono text-[11px] text-muted-foreground">
                                         &gt; {form.description}
                                     </p>
                                 )}
                             </div>
 
-                            <div className="space-y-4 rounded-lg border-2 border-gray-700 bg-black/30 p-4">
-                                <div className="flex items-center gap-2 border-b border-gray-800 pb-2">
-                                    <MessageSquare className="h-4 w-4 text-purple-300" />
-                                    <p className="text-sm font-semibold text-white">
+                            <div className="space-y-4 rounded-lg border-2 border-border bg-secondary/30 p-4">
+                                <div className="flex items-center gap-2 border-b border-border pb-2">
+                                    <MessageSquare className="h-4 w-4 text-primary" />
+                                    <p className="text-sm font-semibold text-foreground">
                                         Contact Information
                                     </p>
                                 </div>
 
                                 {form.email && (
                                     <div className="flex items-start gap-3">
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10">
-                                            <Mail className="h-4 w-4 text-purple-300" />
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                            <Mail className="h-4 w-4 text-primary" />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-xs font-medium text-white">
+                                            <p className="text-xs font-medium text-foreground">
                                                 Email
                                             </p>
-                                            <p className="break-all text-xs text-gray-400">
+                                            <p className="break-all text-xs text-muted-foreground">
                                                 {form.email}
                                             </p>
                                         </div>
@@ -504,14 +504,14 @@ export default function ContactCMSEditor() {
                                 )}
                                 {form.phone && (
                                     <div className="flex items-start gap-3">
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10">
-                                            <Phone className="h-4 w-4 text-purple-300" />
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                            <Phone className="h-4 w-4 text-primary" />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-xs font-medium text-white">
+                                            <p className="text-xs font-medium text-foreground">
                                                 Phone
                                             </p>
-                                            <p className="text-xs text-gray-400">
+                                            <p className="text-xs text-muted-foreground">
                                                 {form.phone}
                                             </p>
                                         </div>
@@ -519,14 +519,14 @@ export default function ContactCMSEditor() {
                                 )}
                                 {form.location && (
                                     <div className="flex items-start gap-3">
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10">
-                                            <MapPin className="h-4 w-4 text-purple-300" />
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                            <MapPin className="h-4 w-4 text-primary" />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-xs font-medium text-white">
+                                            <p className="text-xs font-medium text-foreground">
                                                 Location
                                             </p>
-                                            <p className="text-xs text-gray-400">
+                                            <p className="text-xs text-muted-foreground">
                                                 {form.location}
                                             </p>
                                         </div>
@@ -534,14 +534,14 @@ export default function ContactCMSEditor() {
                                 )}
                                 {form.availability && (
                                     <div className="flex items-start gap-3">
-                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-500/10">
-                                            <Clock className="h-4 w-4 text-purple-300" />
+                                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                                            <Clock className="h-4 w-4 text-primary" />
                                         </span>
                                         <div className="min-w-0">
-                                            <p className="text-xs font-medium text-white">
+                                            <p className="text-xs font-medium text-foreground">
                                                 Availability
                                             </p>
-                                            <p className="whitespace-pre-line text-xs text-gray-400">
+                                            <p className="whitespace-pre-line text-xs text-muted-foreground">
                                                 {form.availability}
                                             </p>
                                         </div>
@@ -551,25 +551,25 @@ export default function ContactCMSEditor() {
                                     !form.phone &&
                                     !form.location &&
                                     !form.availability && (
-                                        <p className="text-xs text-gray-500">
+                                        <p className="text-xs text-muted-foreground">
                                             Add an email, phone, location or
                                             availability note.
                                         </p>
                                     )}
 
                                 {visibleSocials.length > 0 && (
-                                    <div className="space-y-2 border-t border-gray-800 pt-3">
-                                        <p className="text-[11px] font-medium text-gray-300">
+                                    <div className="space-y-2 border-t border-border pt-3">
+                                        <p className="text-[11px] font-medium text-foreground/85">
                                             Social Media
                                         </p>
                                         <div className="flex flex-wrap gap-2">
                                             {visibleSocials.map((link) => (
                                                 <span
                                                     key={link.key}
-                                                    className="inline-flex items-center gap-1.5 rounded border border-gray-700 bg-black/50 px-2 py-1 text-[10px] text-gray-300"
+                                                    className="inline-flex items-center gap-1.5 rounded border border-border bg-card px-2 py-1 text-[10px] text-foreground/85"
                                                     title={link.url}
                                                 >
-                                                    <Globe className="h-3 w-3 text-purple-300" />
+                                                    <Globe className="h-3 w-3 text-primary" />
                                                     {link.platform || 'Link'}
                                                 </span>
                                             ))}
@@ -578,7 +578,7 @@ export default function ContactCMSEditor() {
                                 )}
                             </div>
 
-                            <p className="flex items-center justify-center gap-1.5 text-[10px] text-gray-500">
+                            <p className="flex items-center justify-center gap-1.5 text-[10px] text-muted-foreground">
                                 <User className="h-3 w-3" />
                                 Contact form stays unchanged below this card.
                             </p>

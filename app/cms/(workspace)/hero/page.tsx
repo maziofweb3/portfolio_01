@@ -351,12 +351,12 @@ export default function HeroCMSEditor() {
                                 />
                             </CmsField>
                         </div>
-                        <p className="rounded border border-gray-800 bg-black/30 px-3 py-2 text-[11px] text-gray-500">
+                        <p className="rounded border border-border bg-secondary/30 px-3 py-2 text-[11px] text-muted-foreground">
                             Render order: prefix + animated word (from the
                             sequence below) + suffix. For example:{' '}
-                            <span className="font-mono text-gray-300">
+                            <span className="font-mono text-foreground/85">
                                 FullStack{' '}
-                                <span className="text-purple-300">W3B</span>{' '}
+                                <span className="text-primary">W3B</span>{' '}
                                 Developer
                             </span>
                         </p>
@@ -397,7 +397,7 @@ export default function HeroCMSEditor() {
                                         },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                                 <Plus className="h-3.5 w-3.5 mr-1" />
                                 Add button
@@ -405,7 +405,7 @@ export default function HeroCMSEditor() {
                         }
                     >
                         {form.ctas.length === 0 && (
-                            <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
+                            <p className="rounded border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
                                 No buttons yet. Add one or more calls to action
                                 for the hero.
                             </p>
@@ -414,10 +414,10 @@ export default function HeroCMSEditor() {
                             {form.ctas.map((cta, index) => (
                                 <div
                                     key={cta.key}
-                                    className="rounded-md border border-gray-800 bg-black/30 p-3"
+                                    className="rounded-md border border-border bg-secondary/30 p-3"
                                 >
                                     <div className="mb-2 flex items-center justify-between gap-2">
-                                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                        <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                             <GripVertical className="h-3.5 w-3.5" />
                                             Button {index + 1}
                                         </span>
@@ -570,7 +570,7 @@ export default function HeroCMSEditor() {
                                         { key: makeKey('word'), value: '' },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add word
@@ -578,7 +578,7 @@ export default function HeroCMSEditor() {
                         }
                     >
                         {form.typeAnimationSequence.length === 0 && (
-                            <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
+                            <p className="rounded border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
                                 No animated words yet. Add one to show a rotating
                                 term beside the subtitle.
                             </p>
@@ -587,9 +587,9 @@ export default function HeroCMSEditor() {
                             {form.typeAnimationSequence.map((row, index) => (
                                 <div
                                     key={row.key}
-                                    className="flex items-center gap-2 rounded-md border border-gray-800 bg-black/30 p-2"
+                                    className="flex items-center gap-2 rounded-md border border-border bg-secondary/30 p-2"
                                 >
-                                    <span className="w-6 shrink-0 text-center font-mono text-[10px] text-purple-400">
+                                    <span className="w-6 shrink-0 text-center font-mono text-[10px] text-primary">
                                         {index + 1}
                                     </span>
                                     <Input
@@ -656,7 +656,7 @@ export default function HeroCMSEditor() {
 
                     <CmsSectionCard
                         title="Tech stack"
-                        description="Shown in the physics stack section below the hero."
+                        description="Shown across all public themes (physics stack in Terminal, grouped domains in Editorial, command list in Workbench, numbered toolkit in Print)."
                         icon={Layers}
                         actions={
                             <Button
@@ -672,7 +672,7 @@ export default function HeroCMSEditor() {
                                         },
                                     ])
                                 }
-                                className="h-8 bg-purple-600 hover:bg-purple-700"
+                                className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                             >
                                 <Plus className="h-3.5 w-3.5" />
                                 Add item
@@ -720,7 +720,7 @@ export default function HeroCMSEditor() {
                             {form.techStack.map((item, index) => (
                                 <div
                                     key={item.key}
-                                    className="flex items-center gap-2 rounded-md border border-gray-800 bg-black/30 p-2"
+                                    className="flex items-center gap-2 rounded-md border border-border bg-secondary/30 p-2"
                                 >
                                     <Input
                                         value={item.icon}
@@ -798,7 +798,7 @@ export default function HeroCMSEditor() {
                                 </div>
                             ))}
                             {form.techStack.length === 0 && (
-                                <p className="rounded border border-dashed border-gray-700 px-3 py-4 text-center text-xs text-gray-500">
+                                <p className="rounded border border-dashed border-border px-3 py-4 text-center text-xs text-muted-foreground">
                                     No tech stack items yet.
                                 </p>
                             )}
@@ -854,7 +854,7 @@ export default function HeroCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             See the preview panel while editing; changes go
                             live after saving.
                         </p>
@@ -866,20 +866,20 @@ export default function HeroCMSEditor() {
                         title="Live hero preview"
                         description="A rough approximation of the landing hero."
                     >
-                        <div className="space-y-5 rounded-lg border border-gray-800 bg-black/40 p-4">
+                        <div className="space-y-5 rounded-lg border border-border bg-secondary/40 p-4">
                             <div className="space-y-3">
-                                <p className="text-2xl font-mono font-bold uppercase tracking-tight text-white">
+                                <p className="text-2xl font-mono font-bold uppercase tracking-tight text-foreground">
                                     {form.title || 'Your title'}
                                 </p>
-                                <p className="font-mono text-xs uppercase tracking-wider text-gray-400">
+                                <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
                                     &gt; {form.subtitle || 'Subtitle'}{' '}
-                                    <span className="text-purple-300">
+                                    <span className="text-primary">
                                         {form.typeAnimationSequence[0]
                                             ?.value || 'Animation'}
                                     </span>{' '}
                                     {form.subtitleSuffix}
                                 </p>
-                                <p className="font-mono text-xs leading-relaxed text-gray-400">
+                                <p className="font-mono text-xs leading-relaxed text-muted-foreground">
                                     &gt;{' '}
                                     {form.description ||
                                         'Your hero description appears here.'}
@@ -893,15 +893,15 @@ export default function HeroCMSEditor() {
                                                 title={cta.link}
                                                 className={
                                                     cta.variant === 'primary'
-                                                        ? 'inline-flex items-center rounded border border-purple-500 bg-purple-600 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-white'
-                                                        : 'inline-flex items-center rounded border border-gray-600 bg-black/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-300'
+                                                        ? 'inline-flex items-center rounded border border-primary bg-primary px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-primary-foreground'
+                                                        : 'inline-flex items-center rounded border border-input bg-secondary/40 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-foreground/85'
                                                 }
                                             >
                                                 {cta.text}
                                             </span>
                                         ))}
                                     {form.ctas.length === 0 && (
-                                        <span className="inline-flex items-center rounded border border-dashed border-gray-700 px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-gray-500">
+                                        <span className="inline-flex items-center rounded border border-dashed border-border px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                             No buttons
                                         </span>
                                     )}
@@ -909,7 +909,7 @@ export default function HeroCMSEditor() {
                             </div>
 
                             <div className="relative mx-auto aspect-square w-full max-w-[220px]">
-                                <div className="flex h-full w-full items-center justify-center overflow-hidden border-2 border-purple-500 bg-black/60">
+                                <div className="flex h-full w-full items-center justify-center overflow-hidden border-2 border-primary bg-card">
                                     {previewImage ? (
                                         <img
                                             src={previewImage}
@@ -917,16 +917,16 @@ export default function HeroCMSEditor() {
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
-                                        <ImageIcon className="h-8 w-8 text-gray-600" />
+                                        <ImageIcon className="h-8 w-8 text-muted-foreground" />
                                     )}
                                 </div>
                             </div>
 
-                            <div className="space-y-2 border-t border-gray-800 pt-4">
-                                <p className="font-mono text-[11px] text-white">
+                            <div className="space-y-2 border-t border-border pt-4">
+                                <p className="font-mono text-[11px] text-foreground">
                                     {form.techStackTitle || '[My Tech Stack]'}
                                 </p>
-                                <p className="font-mono text-[10px] text-gray-500">
+                                <p className="font-mono text-[10px] text-muted-foreground">
                                     {form.techStackDescription ||
                                         "> ...what I'm good at"}
                                 </p>
@@ -936,7 +936,7 @@ export default function HeroCMSEditor() {
                                         .map((item) => (
                                             <span
                                                 key={item.key}
-                                                className="inline-flex items-center gap-1 rounded border border-gray-700 bg-black/50 px-2 py-1 font-mono text-[10px] text-gray-300"
+                                                className="inline-flex items-center gap-1 rounded border border-border bg-card px-2 py-1 font-mono text-[10px] text-foreground/85"
                                             >
                                                 <span>{item.icon}</span>
                                                 {item.name}

@@ -298,7 +298,7 @@ export default function AboutCMSEditor() {
                 className="grid flex-1 gap-6 p-4 lg:p-6 xl:grid-cols-[minmax(0,1fr)_420px]"
             >
                 <div className="min-w-0 space-y-5">
-                    <div className="rounded-xl border border-white/10 bg-black/40 p-4">
+                    <div className="rounded-xl border border-border bg-secondary/40 p-4">
                         <CmsTabs
                             tabs={tabs}
                             active={activeTab}
@@ -411,7 +411,7 @@ export default function AboutCMSEditor() {
                                             },
                                         ])
                                     }
-                                    className="h-8 bg-purple-600 hover:bg-purple-700"
+                                    className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
                                     <Plus className="h-3.5 w-3.5" />
                                     Add skill
@@ -419,7 +419,7 @@ export default function AboutCMSEditor() {
                             }
                         >
                             {form.skills.length === 0 && (
-                                <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                     No skills yet. Add your first skill.
                                 </p>
                             )}
@@ -427,9 +427,9 @@ export default function AboutCMSEditor() {
                                 {form.skills.map((row, index) => (
                                     <div
                                         key={row.key}
-                                        className="flex items-center gap-2 rounded-md border border-gray-800 bg-black/30 p-2"
+                                        className="flex items-center gap-2 rounded-md border border-border bg-secondary/30 p-2"
                                     >
-                                        <span className="w-6 shrink-0 text-center font-mono text-[10px] text-purple-400">
+                                        <span className="w-6 shrink-0 text-center font-mono text-[10px] text-primary">
                                             {index + 1}
                                         </span>
                                         <Input
@@ -513,7 +513,7 @@ export default function AboutCMSEditor() {
                                             },
                                         ])
                                     }
-                                    className="h-8 bg-purple-600 hover:bg-purple-700"
+                                    className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
                                     <Plus className="h-3.5 w-3.5" />
                                     Add experience
@@ -521,7 +521,7 @@ export default function AboutCMSEditor() {
                             }
                         >
                             {form.experience.length === 0 && (
-                                <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                     No experience entries yet.
                                 </p>
                             )}
@@ -529,10 +529,10 @@ export default function AboutCMSEditor() {
                                 {form.experience.map((row, index) => (
                                     <div
                                         key={row.key}
-                                        className="rounded-lg border border-gray-700 bg-black/30 p-4"
+                                        className="rounded-lg border border-border bg-secondary/30 p-4"
                                     >
                                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                            <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                                            <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                                 Experience {index + 1}
                                             </p>
                                             <CmsItemActions
@@ -733,7 +733,7 @@ export default function AboutCMSEditor() {
                                             },
                                         ])
                                     }
-                                    className="h-8 bg-purple-600 hover:bg-purple-700"
+                                    className="h-8 bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
                                     <Plus className="h-3.5 w-3.5" />
                                     Add education
@@ -741,7 +741,7 @@ export default function AboutCMSEditor() {
                             }
                         >
                             {form.education.length === 0 && (
-                                <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                     No education entries yet.
                                 </p>
                             )}
@@ -749,10 +749,10 @@ export default function AboutCMSEditor() {
                                 {form.education.map((row, index) => (
                                     <div
                                         key={row.key}
-                                        className="rounded-lg border border-gray-700 bg-black/30 p-4"
+                                        className="rounded-lg border border-border bg-secondary/30 p-4"
                                     >
                                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                            <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                                            <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                                 Education {index + 1}
                                             </p>
                                             <CmsItemActions
@@ -950,7 +950,7 @@ export default function AboutCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             Changes appear on /about after saving.
                         </p>
                     </div>
@@ -961,8 +961,8 @@ export default function AboutCMSEditor() {
                         title="Live about preview"
                         description="Approximation of the public About page."
                     >
-                        <div className="space-y-5 rounded-lg border border-gray-800 bg-black/40 p-4">
-                            <div className="overflow-hidden border-2 border-purple-500 bg-black/50">
+                        <div className="space-y-5 rounded-lg border border-border bg-secondary/40 p-4">
+                            <div className="overflow-hidden border-2 border-primary bg-card">
                                 <div className="flex aspect-square w-full items-center justify-center">
                                     {previewImage ? (
                                         <img
@@ -971,27 +971,27 @@ export default function AboutCMSEditor() {
                                             className="h-full w-full object-cover"
                                         />
                                     ) : (
-                                        <ImageIcon className="h-8 w-8 text-gray-600" />
+                                        <ImageIcon className="h-8 w-8 text-muted-foreground" />
                                     )}
                                 </div>
                             </div>
-                            <p className="whitespace-pre-line text-sm leading-relaxed text-gray-300">
+                            <p className="whitespace-pre-line text-sm leading-relaxed text-foreground/85">
                                 {form.bio ||
                                     'Your bio will appear here once added.'}
                             </p>
-                            <div className="space-y-1 border-t border-gray-800 pt-4 text-center">
-                                <p className="font-mono text-xl font-bold uppercase text-white">
+                            <div className="space-y-1 border-t border-border pt-4 text-center">
+                                <p className="font-mono text-xl font-bold uppercase text-foreground">
                                     [{form.title || 'About Me'}]
                                 </p>
                                 {form.description && (
-                                    <p className="font-mono text-[11px] text-gray-400">
+                                    <p className="font-mono text-[11px] text-muted-foreground">
                                         &gt; {form.description}
                                     </p>
                                 )}
                             </div>
 
-                            <div className="space-y-3 border-t border-gray-800 pt-4">
-                                <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                            <div className="space-y-3 border-t border-border pt-4">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                     Skills ({form.skills.length})
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
@@ -1001,58 +1001,58 @@ export default function AboutCMSEditor() {
                                         .map((item) => (
                                             <span
                                                 key={item.key}
-                                                className="rounded border border-gray-700 bg-black/50 px-2 py-0.5 text-[10px] text-gray-300"
+                                                className="rounded border border-border bg-card px-2 py-0.5 text-[10px] text-foreground/85"
                                             >
                                                 {item.value}
                                             </span>
                                         ))}
                                     {form.skills.length === 0 && (
-                                        <span className="text-[11px] text-gray-500">
+                                        <span className="text-[11px] text-muted-foreground">
                                             No skills yet.
                                         </span>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="space-y-3 border-t border-gray-800 pt-4">
-                                <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                            <div className="space-y-3 border-t border-border pt-4">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                     Experience ({form.experience.length})
                                 </p>
                                 {form.experience.slice(0, 3).map((item) => (
                                     <div
                                         key={item.key}
-                                        className="border-l-2 border-purple-500 pl-3"
+                                        className="border-l-2 border-primary pl-3"
                                     >
-                                        <p className="text-xs font-semibold text-white">
+                                        <p className="text-xs font-semibold text-foreground">
                                             {item.company || item.title}
                                         </p>
                                         {item.duration && (
-                                            <p className="text-[10px] text-gray-500">
+                                            <p className="text-[10px] text-muted-foreground">
                                                 {item.duration}
                                             </p>
                                         )}
                                     </div>
                                 ))}
                                 {form.experience.length === 0 && (
-                                    <p className="text-[11px] text-gray-500">
+                                    <p className="text-[11px] text-muted-foreground">
                                         No experience yet.
                                     </p>
                                 )}
                             </div>
 
-                            <div className="space-y-3 border-t border-gray-800 pt-4">
-                                <p className="font-mono text-[10px] uppercase tracking-wider text-purple-300">
+                            <div className="space-y-3 border-t border-border pt-4">
+                                <p className="font-mono text-[10px] uppercase tracking-wider text-primary">
                                     Education ({form.education.length})
                                 </p>
                                 {form.education.slice(0, 3).map((item) => (
                                     <div
                                         key={item.key}
-                                        className="border-l-2 border-purple-500 pl-3"
+                                        className="border-l-2 border-primary pl-3"
                                     >
-                                        <p className="text-xs font-semibold text-white">
+                                        <p className="text-xs font-semibold text-foreground">
                                             {item.degree || 'Degree'}
                                         </p>
-                                        <p className="text-[10px] text-gray-500">
+                                        <p className="text-[10px] text-muted-foreground">
                                             {[item.institution, item.year]
                                                 .filter(Boolean)
                                                 .join(' · ')}
@@ -1060,7 +1060,7 @@ export default function AboutCMSEditor() {
                                     </div>
                                 ))}
                                 {form.education.length === 0 && (
-                                    <p className="text-[11px] text-gray-500">
+                                    <p className="text-[11px] text-muted-foreground">
                                         No education yet.
                                     </p>
                                 )}

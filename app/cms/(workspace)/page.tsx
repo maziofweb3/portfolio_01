@@ -7,6 +7,7 @@ import {
     ArrowRight,
     ArrowUpRight,
     BookOpen,
+    Bot,
     Briefcase,
     Calculator,
     Coins,
@@ -17,6 +18,7 @@ import {
     Home,
     Image as ImageIcon,
     Mail,
+    Palette,
     Plus,
     Settings,
     User,
@@ -25,6 +27,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
+import { useUiTheme } from '@/components/ui-theme-provider';
+import {
+    DEFAULT_UI_THEME,
+    UI_THEMES,
+    getUiTheme,
+    resolveUiTheme,
+    type UiThemeId,
+} from '@/lib/ui-themes/registry';
 
 type DashboardPost = {
     slug: string;
@@ -46,6 +56,10 @@ type DashboardSummary = {
     education: number;
     brandName: string;
     navItems: number;
+    defaultUiTheme: UiThemeId;
+    enabledThemes: UiThemeId[];
+    showThemeSwitcher: boolean;
+    activeMcpTokens: number;
     recentPosts: DashboardPost[];
 };
 
@@ -60,6 +74,10 @@ const EMPTY_SUMMARY: DashboardSummary = {
     education: 0,
     brandName: '',
     navItems: 0,
+    defaultUiTheme: DEFAULT_UI_THEME,
+    enabledThemes: UI_THEMES.map((theme) => theme.id),
+    showThemeSwitcher: true,
+    activeMcpTokens: 0,
     recentPosts: [],
 };
 
@@ -71,7 +89,6 @@ const SECTIONS = [
         description:
             'Landing headline, typewriter text, call-to-action buttons, profile image and tech stack.',
         icon: Home,
-        accent: 'from-blue-500/20 to-cyan-500/5 text-blue-300 border-blue-500/20',
     },
     {
         href: '/cms/about',
@@ -80,18 +97,14 @@ const SECTIONS = [
         description:
             'Bio, profile photo, skills, work experience and education entries.',
         icon: User,
-        accent:
-            'from-emerald-500/20 to-teal-500/5 text-emerald-300 border-emerald-500/20',
     },
     {
         href: '/cms/projects',
         publicHref: '/projects',
         title: 'Projects',
         description:
-            'Portfolio project cards, covers, tags, GitHub and live links.',
+            'Portfolio project cards, covers, tags, GitHub, install and live links.',
         icon: FolderGit2,
-        accent:
-            'from-amber-500/20 to-orange-500/5 text-amber-300 border-amber-500/20',
     },
     {
         href: '/cms/blog',
@@ -100,8 +113,7 @@ const SECTIONS = [
         description:
             'Articles, markdown, choice tabs, command blocks, media library, covers and SEO.',
         icon: FileText,
-        accent:
-            'from-purple-500/25 to-fuchsia-500/5 text-purple-300 border-purple-500/30',
+        highlight: true,
     },
     {
         href: '/cms/contact',
@@ -110,38 +122,38 @@ const SECTIONS = [
         description:
             'Contact heading, email, phone, location, availability and social links.',
         icon: Mail,
-        accent:
-            'from-rose-500/20 to-pink-500/5 text-rose-300 border-rose-500/20',
     },
     {
         href: '/cms/tip',
         publicHref: '/tip_me',
         title: 'Tip Page',
         description:
-            'Wallet address, supported tokens, QR settings and tip page copy.',
+            'Nestuge checkout, wallet address, supported tokens, QR image and tip copy.',
         icon: Coins,
-        accent:
-            'from-yellow-500/20 to-amber-500/5 text-yellow-300 border-yellow-500/20',
     },
     {
         href: '/cms/quote',
         publicHref: '/quote',
         title: 'Quote Page',
         description:
-            'Estimate calculator services, tiers, add-ons, USD ranges and enquiry copy.',
+            'Estimate calculator services, tiers, add-ons, USD ranges, FAQs and SEO.',
         icon: Calculator,
-        accent:
-            'from-cyan-500/20 to-sky-500/5 text-cyan-300 border-cyan-500/20',
     },
     {
         href: '/cms/site',
         publicHref: '/',
-        title: 'Site & Footer',
+        title: 'Site & Themes',
         description:
-            'Brand name, background image, navbar links, footer text, source label and source link.',
+            'Default public theme, enabled themes, theme copy, navbar links, brand and footer.',
         icon: Settings,
-        accent:
-            'from-slate-500/20 to-zinc-500/5 text-slate-300 border-slate-500/20',
+    },
+    {
+        href: '/cms/mcp',
+        publicHref: '/api/mcp',
+        title: 'MCP & Agents',
+        description:
+            'Scoped bearer tokens, agent connection configs, tools and recent audit activity.',
+        icon: Bot,
     },
 ];
 
@@ -168,6 +180,9 @@ function formatBytes(bytes: number) {
 
 export default function CMSDashboard() {
     const { data: session } = useSession();
+    const { isEditorial, isPrint } = useUiTheme();
+    const isSerif = isEditorial || isPrint;
+
     const [summary, setSummary] = useState<DashboardSummary>(EMPTY_SUMMARY);
     const [loadingSummary, setLoadingSummary] = useState(true);
     const [storage, setStorage] = useState<StorageSummary | null>(null);
@@ -212,7 +227,7 @@ export default function CMSDashboard() {
         let cancelled = false;
 
         const loadSummary = async () => {
-            const [blogRes, projectsRes, aboutRes, siteRes] =
+            const [blogRes, projectsRes, aboutRes, siteRes, mcpRes] =
                 await Promise.allSettled([
                     fetch('/api/cms/blog').then((res) =>
                         res.ok ? res.json() : null
@@ -224,6 +239,9 @@ export default function CMSDashboard() {
                         res.ok ? res.json() : null
                     ),
                     fetch('/api/cms/site').then((res) =>
+                        res.ok ? res.json() : null
+                    ),
+                    fetch('/api/cms/mcp').then((res) =>
                         res.ok ? res.json() : null
                     ),
                 ]);
@@ -238,10 +256,17 @@ export default function CMSDashboard() {
                 aboutRes.status === 'fulfilled' ? aboutRes.value : null;
             const site =
                 siteRes.status === 'fulfilled' ? siteRes.value : null;
+            const mcp = mcpRes.status === 'fulfilled' ? mcpRes.value : null;
 
             const posts: DashboardPost[] = Array.isArray(blog?.posts)
                 ? blog.posts
                 : [];
+            const mcpTokens = Array.isArray(mcp?.tokens)
+                ? mcp.tokens.filter(
+                      (token: { revoked_at?: string | null }) =>
+                          !token.revoked_at
+                  ).length
+                : 0;
 
             setSummary({
                 totalPosts: posts.length,
@@ -270,6 +295,12 @@ export default function CMSDashboard() {
                 navItems: Array.isArray(site?.navItems)
                     ? site.navItems.length
                     : 0,
+                defaultUiTheme: resolveUiTheme(site?.defaultUiTheme),
+                enabledThemes: Array.isArray(site?.enabledThemes)
+                    ? site.enabledThemes
+                    : UI_THEMES.map((theme) => theme.id),
+                showThemeSwitcher: site?.showThemeSwitcher !== false,
+                activeMcpTokens: mcpTokens,
                 recentPosts: posts.slice(0, 5),
             });
             setLoadingSummary(false);
@@ -284,6 +315,8 @@ export default function CMSDashboard() {
         };
     }, []);
 
+    const defaultThemeDef = getUiTheme(summary.defaultUiTheme);
+
     const stats = useMemo(
         () => [
             {
@@ -293,32 +326,24 @@ export default function CMSDashboard() {
                     summary.draftPosts === 1 ? '' : 's'
                 }`,
                 icon: BookOpen,
-                color: 'text-purple-300',
-                bg: 'bg-purple-500/15',
             },
             {
                 label: 'Projects',
                 value: summary.projects,
                 detail: 'Portfolio cards',
                 icon: FolderGit2,
-                color: 'text-amber-300',
-                bg: 'bg-amber-500/15',
             },
             {
                 label: 'Blog media',
                 value: summary.mediaItems,
                 detail: 'Images in library',
                 icon: ImageIcon,
-                color: 'text-blue-300',
-                bg: 'bg-blue-500/15',
             },
             {
                 label: 'About page',
                 value: summary.skills,
                 detail: `${summary.experience} jobs · ${summary.education} school`,
                 icon: Briefcase,
-                color: 'text-emerald-300',
-                bg: 'bg-emerald-500/15',
             },
         ],
         [summary]
@@ -328,38 +353,37 @@ export default function CMSDashboard() {
         session?.user?.name || session?.user?.email?.split('@')[0] || 'Admin';
 
     return (
-        <div className="flex min-h-full flex-col">
-            <header className="shrink-0 border-b border-white/10 bg-zinc-950/80 px-4 py-5 backdrop-blur-md lg:px-8">
+        <div className="flex min-h-full flex-col bg-background text-foreground">
+            <header className="shrink-0 border-b border-border bg-card/60 px-4 py-5 backdrop-blur-md lg:px-8">
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                     <div>
-                        <p className="text-[11px] font-medium uppercase tracking-widest text-purple-300">
+                        <p className="font-mono text-[11px] font-medium uppercase tracking-widest text-primary">
                             Dashboard
                         </p>
-                        <h1 className="mt-1 text-2xl font-bold text-white">
+                        <h1
+                            className={
+                                isSerif
+                                    ? 'mt-1 font-display text-3xl font-normal tracking-tight text-foreground'
+                                    : 'mt-1 text-2xl font-bold text-foreground'
+                            }
+                        >
                             Welcome back, {displayName}
                         </h1>
-                        <p className="mt-1 max-w-2xl text-sm text-gray-400">
-                            Pick a section below to edit its content. Changes go
-                            live as soon as you save.
+                        <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
+                            Pick a section below to edit content, themes, or
+                            agent access. Changes go live as soon as you save.
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-2">
-                        <Button
-                            asChild
-                            className="bg-purple-600 hover:bg-purple-700"
-                        >
+                        <Button asChild>
                             <Link href="/cms/blog">
-                                <Plus className="mr-2 h-4 w-4" />
+                                <Plus className="h-4 w-4" />
                                 New blog post
                             </Link>
                         </Button>
-                        <Button
-                            asChild
-                            variant="outline"
-                            className="border-gray-600 bg-black/60 text-white hover:bg-black/80"
-                        >
+                        <Button asChild variant="outline">
                             <Link href="/" target="_blank">
-                                <Globe className="mr-2 h-4 w-4" />
+                                <Globe className="h-4 w-4" />
                                 View site
                             </Link>
                         </Button>
@@ -374,34 +398,30 @@ export default function CMSDashboard() {
                         return (
                             <Card
                                 key={stat.label}
-                                className="border-gray-700 bg-black/50 backdrop-blur-sm"
+                                className="border-border bg-card shadow-sm"
                             >
                                 <CardContent className="flex items-start justify-between gap-3 p-4">
                                     <div className="min-w-0">
-                                        <p className="text-[10px] uppercase tracking-wider text-gray-400">
+                                        <p className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
                                             {stat.label}
                                         </p>
                                         {loadingSummary ? (
-                                            <Skeleton className="mt-2 h-7 w-12 bg-zinc-800" />
+                                            <Skeleton className="mt-2 h-7 w-12 bg-muted" />
                                         ) : (
-                                            <p className="mt-1 font-mono text-2xl font-bold text-white">
+                                            <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-foreground">
                                                 {stat.value}
                                             </p>
                                         )}
-                                        <p className="mt-0.5 truncate text-[11px] text-gray-500">
+                                        <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
                                             {loadingSummary ? (
-                                                <Skeleton className="mt-1.5 h-3 w-24 bg-zinc-800" />
+                                                <Skeleton className="mt-1.5 h-3 w-24 bg-muted" />
                                             ) : (
                                                 stat.detail
                                             )}
                                         </p>
                                     </div>
-                                    <span
-                                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${stat.bg}`}
-                                    >
-                                        <Icon
-                                            className={`h-4 w-4 ${stat.color}`}
-                                        />
+                                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10">
+                                        <Icon className="h-4 w-4 text-primary" />
                                     </span>
                                 </CardContent>
                             </Card>
@@ -412,11 +432,11 @@ export default function CMSDashboard() {
                 <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
                     <section className="space-y-3">
                         <div className="flex items-center justify-between gap-2">
-                            <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300">
-                                Manage content
+                            <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                Manage workspace
                             </h2>
-                            <span className="text-xs text-gray-500">
-                                {SECTIONS.length} editable sections
+                            <span className="text-xs text-muted-foreground">
+                                {SECTIONS.length} sections
                             </span>
                         </div>
 
@@ -426,24 +446,22 @@ export default function CMSDashboard() {
                                 return (
                                     <Card
                                         key={section.href}
-                                        className={`border bg-black/50 backdrop-blur-sm transition hover:bg-black/60 ${
-                                            section.href === '/cms/blog'
-                                                ? 'border-purple-500/40'
-                                                : 'border-gray-700'
+                                        className={`border bg-card shadow-sm transition hover:border-primary/40 ${
+                                            section.highlight
+                                                ? 'border-primary/40'
+                                                : 'border-border'
                                         }`}
                                     >
                                         <CardContent className="flex h-full flex-col p-4">
                                             <div className="flex items-start justify-between gap-3">
-                                                <span
-                                                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border bg-gradient-to-br ${section.accent}`}
-                                                >
+                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-primary/25 bg-primary/10 text-primary">
                                                     <Icon className="h-5 w-5" />
                                                 </span>
                                                 <Link
                                                     href={section.publicHref}
                                                     target="_blank"
-                                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-gray-400 transition hover:bg-white/5 hover:text-white"
-                                                    title={`Open ${section.title} on the live site`}
+                                                    className="inline-flex items-center gap-1 rounded px-2 py-1 text-[11px] text-muted-foreground transition hover:bg-secondary hover:text-foreground"
+                                                    title={`Open ${section.title}`}
                                                 >
                                                     View
                                                     <ArrowUpRight className="h-3 w-3" />
@@ -451,22 +469,45 @@ export default function CMSDashboard() {
                                             </div>
 
                                             <div className="mt-3 flex-1">
-                                                <div className="flex items-center gap-2">
-                                                    <h3 className="font-semibold text-white">
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <h3 className="font-semibold text-foreground">
                                                         {section.title}
                                                     </h3>
                                                     {section.href ===
                                                         '/cms/blog' &&
                                                         !loadingSummary && (
-                                                            <span className="rounded bg-purple-500/15 px-1.5 py-0.5 font-mono text-[10px] text-purple-300">
+                                                            <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
                                                                 {
                                                                     summary.totalPosts
                                                                 }{' '}
                                                                 posts
                                                             </span>
                                                         )}
+                                                    {section.href ===
+                                                        '/cms/site' &&
+                                                        !loadingSummary && (
+                                                            <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+                                                                {
+                                                                    defaultThemeDef.label
+                                                                }
+                                                            </span>
+                                                        )}
+                                                    {section.href ===
+                                                        '/cms/mcp' &&
+                                                        !loadingSummary && (
+                                                            <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] text-primary">
+                                                                {
+                                                                    summary.activeMcpTokens
+                                                                }{' '}
+                                                                active token
+                                                                {summary.activeMcpTokens ===
+                                                                1
+                                                                    ? ''
+                                                                    : 's'}
+                                                            </span>
+                                                        )}
                                                 </div>
-                                                <p className="mt-1 text-xs leading-relaxed text-gray-400">
+                                                <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
                                                     {section.description}
                                                 </p>
                                             </div>
@@ -475,7 +516,7 @@ export default function CMSDashboard() {
                                                 asChild
                                                 size="sm"
                                                 variant="outline"
-                                                className="mt-4 w-full justify-between border-gray-600 bg-black/40 text-white hover:border-purple-500 hover:bg-purple-600"
+                                                className="mt-4 w-full justify-between"
                                             >
                                                 <Link href={section.href}>
                                                     Open editor
@@ -490,15 +531,105 @@ export default function CMSDashboard() {
                     </section>
 
                     <aside className="space-y-4">
-                        <Card className="border-gray-700 bg-black/50 backdrop-blur-sm">
+                        <Card className="border-border bg-card shadow-sm">
                             <CardContent className="p-4">
                                 <div className="flex items-center justify-between gap-2">
-                                    <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300">
+                                    <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                        <Palette className="h-4 w-4 text-primary" />
+                                        Public themes
+                                    </h2>
+                                    <Link
+                                        href="/cms/site"
+                                        className="text-[11px] font-medium text-primary hover:underline"
+                                    >
+                                        Configure
+                                    </Link>
+                                </div>
+
+                                <div className="mt-3 rounded-md border border-border bg-secondary/40 px-3 py-2 text-xs">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-muted-foreground">
+                                            Default theme
+                                        </span>
+                                        <span className="font-mono font-medium text-foreground">
+                                            {loadingSummary
+                                                ? '...'
+                                                : defaultThemeDef.label}
+                                        </span>
+                                    </div>
+                                    <div className="mt-1 flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+                                        <span>Enabled for visitors</span>
+                                        <span className="font-mono tabular-nums">
+                                            {summary.enabledThemes.length}/
+                                            {UI_THEMES.length}
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="mt-3 grid grid-cols-2 gap-2">
+                                    {UI_THEMES.map((theme) => {
+                                        const isEnabled =
+                                            summary.enabledThemes.includes(
+                                                theme.id
+                                            );
+                                        const isDefault =
+                                            summary.defaultUiTheme === theme.id;
+                                        return (
+                                            <Link
+                                                key={theme.id}
+                                                href={`/?theme=${theme.id}`}
+                                                target="_blank"
+                                                className={`flex items-center justify-between gap-1.5 rounded-md border px-2.5 py-2 text-xs transition hover:border-primary/50 hover:text-foreground ${
+                                                    isDefault
+                                                        ? 'border-primary/40 bg-primary/5 text-foreground'
+                                                        : 'border-border bg-secondary/30 text-muted-foreground'
+                                                } ${
+                                                    !isEnabled
+                                                        ? 'opacity-60'
+                                                        : ''
+                                                }`}
+                                                title={`Preview ${theme.label} theme`}
+                                            >
+                                                <span className="flex min-w-0 items-center gap-1.5">
+                                                    <span
+                                                        className="inline-flex h-3 w-3 shrink-0 items-center justify-center rounded-full border border-border"
+                                                        style={{
+                                                            backgroundColor:
+                                                                theme.swatches
+                                                                    .darkSurface,
+                                                        }}
+                                                    >
+                                                        <span
+                                                            className="h-1.5 w-1.5 rounded-full"
+                                                            style={{
+                                                                backgroundColor:
+                                                                    theme
+                                                                        .swatches
+                                                                        .accent,
+                                                            }}
+                                                        />
+                                                    </span>
+                                                    <span className="truncate">
+                                                        {theme.label}
+                                                    </span>
+                                                </span>
+                                                <ArrowUpRight className="h-3 w-3 shrink-0 text-muted-foreground" />
+                                            </Link>
+                                        );
+                                    })}
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="border-border bg-card shadow-sm">
+                            <CardContent className="p-4">
+                                <div className="flex items-center justify-between gap-2">
+                                    <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                         Recent posts
                                     </h2>
                                     <Link
                                         href="/cms/blog"
-                                        className="text-[11px] text-purple-300 hover:text-purple-200"
+                                        className="text-[11px] font-medium text-primary hover:underline"
                                     >
                                         Open Studio
                                     </Link>
@@ -510,7 +641,7 @@ export default function CMSDashboard() {
                                             {[0, 1, 2].map((i) => (
                                                 <div
                                                     key={i}
-                                                    className="h-12 animate-pulse rounded-md border border-gray-800 bg-white/5"
+                                                    className="h-12 animate-pulse rounded-md border border-border bg-muted/50"
                                                 />
                                             ))}
                                         </div>
@@ -518,7 +649,7 @@ export default function CMSDashboard() {
 
                                     {!loadingSummary &&
                                         summary.recentPosts.length === 0 && (
-                                            <p className="rounded border border-dashed border-gray-700 px-3 py-6 text-center text-xs text-gray-500">
+                                            <p className="rounded border border-dashed border-border px-3 py-6 text-center text-xs text-muted-foreground">
                                                 No posts yet.
                                             </p>
                                         )}
@@ -527,14 +658,16 @@ export default function CMSDashboard() {
                                         summary.recentPosts.map((post) => (
                                             <Link
                                                 key={post.slug}
-                                                href="/cms/blog"
-                                                className="flex items-start justify-between gap-2 rounded-md border border-gray-800 bg-black/30 px-3 py-2 transition hover:border-purple-500/40 hover:bg-purple-500/5"
+                                                href={`/cms/blog?post=${encodeURIComponent(
+                                                    post.slug
+                                                )}`}
+                                                className="flex items-start justify-between gap-2 rounded-md border border-border bg-secondary/30 px-3 py-2 transition hover:border-primary/40 hover:bg-primary/5"
                                             >
                                                 <div className="min-w-0">
-                                                    <p className="truncate text-xs font-medium text-white">
+                                                    <p className="truncate text-xs font-medium text-foreground">
                                                         {post.title}
                                                     </p>
-                                                    <p className="mt-0.5 font-mono text-[10px] text-gray-500">
+                                                    <p className="mt-0.5 font-mono text-[10px] text-muted-foreground">
                                                         {post.publishedAt ||
                                                             post.slug}
                                                     </p>
@@ -542,8 +675,8 @@ export default function CMSDashboard() {
                                                 <span
                                                     className={`mt-1 h-2 w-2 shrink-0 rounded-full ${
                                                         post.published === false
-                                                            ? 'bg-yellow-400'
-                                                            : 'bg-emerald-400'
+                                                            ? 'bg-amber-500'
+                                                            : 'bg-emerald-500'
                                                     }`}
                                                     title={
                                                         post.published === false
@@ -557,15 +690,15 @@ export default function CMSDashboard() {
                             </CardContent>
                         </Card>
 
-                        <Card className="border-gray-700 bg-black/50 backdrop-blur-sm">
+                        <Card className="border-border bg-card shadow-sm">
                             <CardContent className="p-4">
                                 <div className="flex items-center justify-between gap-2">
-                                    <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-gray-300">
-                                        <HardDrive className="h-4 w-4 text-cyan-300" />
+                                    <h2 className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                                        <HardDrive className="h-4 w-4 text-primary" />
                                         Supabase storage
                                     </h2>
                                     {storage && !loadingStorage && (
-                                        <span className="font-mono text-[11px] text-gray-400">
+                                        <span className="font-mono text-[11px] text-muted-foreground">
                                             {formatBytes(storage.usedBytes)} /{' '}
                                             {formatBytes(storage.limitBytes)}
                                         </span>
@@ -574,13 +707,13 @@ export default function CMSDashboard() {
 
                                 {loadingStorage && (
                                     <div className="mt-3 space-y-2">
-                                        <Skeleton className="h-3 w-full bg-zinc-800" />
-                                        <Skeleton className="h-3 w-32 bg-zinc-800" />
+                                        <Skeleton className="h-3 w-full bg-muted" />
+                                        <Skeleton className="h-3 w-32 bg-muted" />
                                     </div>
                                 )}
 
                                 {!loadingStorage && storageError && (
-                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-[11px] text-rose-300">
+                                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded border border-destructive/30 bg-destructive/10 px-3 py-2 text-[11px] text-destructive">
                                         <span>{storageError}</span>
                                         <Button
                                             type="button"
@@ -593,7 +726,7 @@ export default function CMSDashboard() {
                                                     (key) => key + 1
                                                 );
                                             }}
-                                            className="h-7 border-rose-500/30 bg-black/30 px-2 text-[10px] text-rose-200 hover:bg-rose-500/10"
+                                            className="h-7 px-2 text-[10px]"
                                         >
                                             Retry
                                         </Button>
@@ -602,15 +735,15 @@ export default function CMSDashboard() {
 
                                 {!loadingStorage && storage && (
                                     <>
-                                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
+                                        <div className="mt-3 h-2 overflow-hidden rounded-full bg-secondary">
                                             <div
                                                 className={`h-full rounded-full transition-all ${
                                                     storage.percentUsed >= 90
-                                                        ? 'bg-rose-500'
+                                                        ? 'bg-destructive'
                                                         : storage.percentUsed >=
                                                           70
-                                                        ? 'bg-amber-400'
-                                                        : 'bg-cyan-400'
+                                                        ? 'bg-amber-500'
+                                                        : 'bg-primary'
                                                 }`}
                                                 style={{
                                                     width: `${Math.min(
@@ -623,12 +756,12 @@ export default function CMSDashboard() {
                                                 }}
                                             />
                                         </div>
-                                        <div className="mt-2 flex items-center justify-between text-[11px] text-gray-400">
+                                        <div className="mt-2 flex items-center justify-between text-[11px] text-muted-foreground">
                                             <span>
                                                 {storage.percentUsed.toFixed(1)}%
                                                 used
                                             </span>
-                                            <span className="font-mono text-emerald-300">
+                                            <span className="font-mono text-emerald-600 dark:text-emerald-400">
                                                 {formatBytes(
                                                     storage.remainingBytes
                                                 )}{' '}
@@ -636,17 +769,17 @@ export default function CMSDashboard() {
                                             </span>
                                         </div>
                                         {storage.buckets.length > 0 && (
-                                            <div className="mt-3 space-y-1.5 border-t border-gray-800 pt-3">
+                                            <div className="mt-3 space-y-1.5 border-t border-border pt-3">
                                                 {storage.buckets.map(
                                                     (bucket) => (
                                                         <div
                                                             key={bucket.name}
                                                             className="flex items-center justify-between gap-2 text-[11px]"
                                                         >
-                                                            <span className="truncate font-mono text-gray-400">
+                                                            <span className="truncate font-mono text-foreground/80">
                                                                 {bucket.name}
                                                             </span>
-                                                            <span className="shrink-0 font-mono text-gray-500">
+                                                            <span className="shrink-0 font-mono text-muted-foreground">
                                                                 {bucket.objects}{' '}
                                                                 files ·{' '}
                                                                 {formatBytes(
@@ -658,21 +791,20 @@ export default function CMSDashboard() {
                                                 )}
                                             </div>
                                         )}
-                                        <p className="mt-3 text-[10px] leading-relaxed text-gray-500">
+                                        <p className="mt-3 text-[10px] leading-relaxed text-muted-foreground">
                                             Includes files in every Supabase
-                                            storage bucket. The 1 GiB figure
-                                            is the default free-tier budget;
-                                            set SUPABASE_STORAGE_LIMIT_BYTES
-                                            to match your plan.
+                                            storage bucket. Set
+                                            SUPABASE_STORAGE_LIMIT_BYTES to
+                                            match your plan.
                                         </p>
                                     </>
                                 )}
                             </CardContent>
                         </Card>
 
-                        <Card className="border-gray-700 bg-black/50 backdrop-blur-sm">
+                        <Card className="border-border bg-card shadow-sm">
                             <CardContent className="p-4">
-                                <h2 className="text-sm font-semibold uppercase tracking-wider text-gray-300">
+                                <h2 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                                     Live pages
                                 </h2>
                                 <div className="mt-3 grid grid-cols-2 gap-2">
@@ -701,14 +833,14 @@ export default function CMSDashboard() {
                                             key={page.href}
                                             href={page.href}
                                             target="_blank"
-                                            className="flex items-center justify-between gap-1 rounded-md border border-gray-800 bg-black/30 px-2.5 py-2 text-xs text-gray-300 transition hover:border-purple-500/40 hover:text-white"
+                                            className="flex items-center justify-between gap-1 rounded-md border border-border bg-secondary/30 px-2.5 py-2 text-xs text-foreground/85 transition hover:border-primary/40 hover:text-foreground"
                                         >
                                             {page.label}
-                                            <ArrowUpRight className="h-3 w-3 text-gray-500" />
+                                            <ArrowUpRight className="h-3 w-3 text-muted-foreground" />
                                         </Link>
                                     ))}
                                 </div>
-                                <p className="mt-3 text-[11px] text-gray-500">
+                                <p className="mt-3 text-[11px] text-muted-foreground">
                                     Every page reads its content from Supabase,
                                     so saved edits appear immediately.
                                 </p>

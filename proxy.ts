@@ -13,8 +13,34 @@ export async function proxy(request: NextRequest) {
 
   // CMS & CMS API auth protection (unchanged).
   if (pathname === "/cms" || pathname.startsWith("/cms/") || pathname.startsWith("/api/cms")) {
+    const cmsHeaders = new Headers(request.headers);
+    const themeParam = request.nextUrl.searchParams.get("theme");
+    const hasValidCmsTheme =
+      (pathname === "/cms" || pathname.startsWith("/cms/")) &&
+      isValidUiTheme(themeParam);
+
+    if (pathname === "/cms" || pathname.startsWith("/cms/")) {
+      cmsHeaders.set("x-is-cms", "1");
+      if (hasValidCmsTheme) {
+        cmsHeaders.set(UI_THEME_HEADER, themeParam);
+      }
+    }
+
+    const withCmsThemeCookie = (res: NextResponse) => {
+      if (hasValidCmsTheme) {
+        res.cookies.set(UI_THEME_COOKIE, themeParam, {
+          path: "/",
+          maxAge: 60 * 60 * 24 * 365,
+          sameSite: "lax",
+        });
+      }
+      return res;
+    };
+
     if (pathname.startsWith("/cms") && PUBLIC_CMS_PATHS.has(pathname)) {
-      return NextResponse.next();
+      return withCmsThemeCookie(
+        NextResponse.next({ request: { headers: cmsHeaders } })
+      );
     }
 
     const token = await getToken({
@@ -24,7 +50,9 @@ export async function proxy(request: NextRequest) {
     });
 
     if (token) {
-      return NextResponse.next();
+      return withCmsThemeCookie(
+        NextResponse.next({ request: { headers: cmsHeaders } })
+      );
     }
 
     if (pathname.startsWith("/api/cms")) {

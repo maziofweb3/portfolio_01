@@ -327,25 +327,25 @@ export default function TipCMSEditor() {
                         </CmsField>
 
                         <div className="space-y-2">
-                            <p className="text-sm font-medium text-gray-300">
+                            <p className="text-sm font-medium text-foreground/85">
                                 Accepted tokens
                             </p>
                             <div className="flex flex-wrap gap-2">
                                 {form.acceptedTokens.length === 0 && (
-                                    <span className="text-xs text-gray-500">
+                                    <span className="text-xs text-muted-foreground">
                                         No tokens yet. Add ETH, USDC, etc.
                                     </span>
                                 )}
                                 {form.acceptedTokens.map((token) => (
                                     <span
                                         key={token}
-                                        className="inline-flex items-center gap-1.5 rounded border border-purple-500/30 bg-purple-500/10 px-2 py-1 font-mono text-xs text-purple-200"
+                                        className="inline-flex items-center gap-1.5 rounded border border-primary/30 bg-primary/10 px-2 py-1 font-mono text-xs text-primary"
                                     >
                                         {token}
                                         <button
                                             type="button"
                                             onClick={() => removeToken(token)}
-                                            className="text-purple-300 transition hover:text-white"
+                                            className="text-primary transition hover:text-foreground"
                                             aria-label={`Remove ${token}`}
                                         >
                                             <X className="h-3 w-3" />
@@ -373,7 +373,7 @@ export default function TipCMSEditor() {
                                     type="button"
                                     size="sm"
                                     onClick={addToken}
-                                    className="h-10 shrink-0 bg-purple-600 hover:bg-purple-700"
+                                    className="h-10 shrink-0 bg-primary text-primary-foreground hover:bg-primary/90"
                                 >
                                     <Plus className="h-3.5 w-3.5" />
                                     Add token
@@ -418,7 +418,7 @@ export default function TipCMSEditor() {
                         description="Prepared for Nestuge. Paste a hosted checkout link when your Nestuge account is ready; until then the public page shows a coming-soon state."
                         icon={CreditCard}
                     >
-                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-gray-700 bg-black/30 p-3">
+                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-secondary/30 p-3">
                             <input
                                 type="checkbox"
                                 checked={form.nestugeEnabled}
@@ -428,13 +428,13 @@ export default function TipCMSEditor() {
                                         e.target.checked
                                     )
                                 }
-                                className="mt-0.5 h-4 w-4 accent-purple-600"
+                                className="mt-0.5 h-4 w-4 accent-primary"
                             />
                             <span>
-                                <span className="block text-sm font-medium text-gray-200">
+                                <span className="block text-sm font-medium text-foreground/90">
                                     Show the Nestuge tip panel
                                 </span>
-                                <span className="block text-xs text-gray-500">
+                                <span className="block text-xs text-muted-foreground">
                                     Display a card, bank transfer and mobile
                                     money option alongside crypto tips.
                                 </span>
@@ -530,20 +530,20 @@ export default function TipCMSEditor() {
                             />
                         </CmsField>
 
-                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-gray-700 bg-black/30 p-3">
+                        <label className="flex cursor-pointer items-start gap-3 rounded-md border border-border bg-secondary/30 p-3">
                             <input
                                 type="checkbox"
                                 checked={form.showCrypto}
                                 onChange={(e) =>
                                     update('showCrypto', e.target.checked)
                                 }
-                                className="mt-0.5 h-4 w-4 accent-purple-600"
+                                className="mt-0.5 h-4 w-4 accent-primary"
                             />
                             <span>
-                                <span className="block text-sm font-medium text-gray-200">
+                                <span className="block text-sm font-medium text-foreground/90">
                                     Show crypto tipping
                                 </span>
-                                <span className="block text-xs text-gray-500">
+                                <span className="block text-xs text-muted-foreground">
                                     Keep the wallet address, QR code and
                                     on-chain ETH tip form visible.
                                 </span>
@@ -576,7 +576,7 @@ export default function TipCMSEditor() {
                             savedAt={savedAt}
                             dirty={dirty}
                         />
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-muted-foreground">
                             Changes appear on /tip_me after saving.
                         </p>
                     </div>
@@ -587,12 +587,12 @@ export default function TipCMSEditor() {
                         title="Live tip preview"
                         description="Approximation of the public tip card."
                     >
-                        <div className="space-y-5 rounded-lg border border-gray-800 bg-black/40 p-4">
+                        <div className="space-y-5 rounded-lg border border-border bg-secondary/40 p-4">
                             <div className="space-y-1 text-center">
-                                <p className="text-xl font-bold text-white">
+                                <p className="text-xl font-bold text-foreground">
                                     {form.title || 'Support My Work with a Tip'}
                                 </p>
-                                <p className="text-xs text-gray-400">
+                                <p className="text-xs text-muted-foreground">
                                     {form.description ||
                                         'Tip page description appears here.'}
                                 </p>
@@ -601,12 +601,12 @@ export default function TipCMSEditor() {
                             {form.nestugeEnabled && (
                                 <div className="space-y-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-4">
                                     <div className="space-y-1">
-                                        <p className="flex items-center gap-2 text-sm font-semibold text-white">
-                                            <CreditCard className="h-4 w-4 text-sky-300" />
+                                        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                                            <CreditCard className="h-4 w-4 text-sky-700 dark:text-sky-300" />
                                             {form.nestugeTitle ||
                                                 'Tip with Nestuge'}
                                         </p>
-                                        <p className="text-[11px] text-gray-400">
+                                        <p className="text-[11px] text-muted-foreground">
                                             {form.nestugeDescription ||
                                                 'Nestuge checkout description appears here.'}
                                         </p>
@@ -623,7 +623,7 @@ export default function TipCMSEditor() {
                                                 .map((value) => (
                                                     <span
                                                         key={value}
-                                                        className="rounded-full border border-gray-600 bg-black/40 px-2 py-0.5 text-[10px] text-gray-300"
+                                                        className="rounded-full border border-input bg-secondary/40 px-2 py-0.5 text-[10px] text-foreground/85"
                                                     >
                                                         ${value}
                                                     </span>
@@ -633,8 +633,8 @@ export default function TipCMSEditor() {
                                     <div
                                         className={`flex items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-[11px] ${
                                             form.nestugeUrl
-                                                ? 'border-sky-500/40 bg-sky-500/10 text-sky-200'
-                                                : 'border-gray-700 bg-black/40 text-gray-400'
+                                                ? 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-200'
+                                                : 'border-border bg-secondary/40 text-muted-foreground'
                                         }`}
                                     >
                                         {form.nestugeUrl
@@ -647,14 +647,14 @@ export default function TipCMSEditor() {
                             )}
 
                             {form.showCrypto ? (
-                                <div className="space-y-4 rounded-lg border border-purple-500/30 bg-black/30 p-4">
+                                <div className="space-y-4 rounded-lg border border-primary/30 bg-secondary/30 p-4">
                                     <div className="space-y-1">
-                                        <p className="flex items-center gap-2 text-sm font-semibold text-white">
-                                            <Wallet className="h-4 w-4 text-purple-300" />
+                                        <p className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                                            <Wallet className="h-4 w-4 text-primary" />
                                             {form.cardTitle ||
                                                 'Send a Crypto Tip'}
                                         </p>
-                                        <p className="text-[11px] text-gray-400">
+                                        <p className="text-[11px] text-muted-foreground">
                                             {form.cardDescription ||
                                                 'Card description appears here.'}
                                         </p>
@@ -674,16 +674,16 @@ export default function TipCMSEditor() {
                                         </div>
                                         <div className="min-w-0 flex-1 space-y-3">
                                             <div>
-                                                <p className="text-[10px] font-medium text-gray-400">
+                                                <p className="text-[10px] font-medium text-muted-foreground">
                                                     Wallet Address:
                                                 </p>
-                                                <p className="break-all rounded bg-white/5 p-1.5 font-mono text-[10px] text-gray-300">
+                                                <p className="break-all rounded bg-secondary/50 p-1.5 font-mono text-[10px] text-foreground/85">
                                                     {form.walletAddress ||
                                                         '0x...'}
                                                 </p>
                                             </div>
                                             <div>
-                                                <p className="mb-1 text-[10px] font-medium text-gray-400">
+                                                <p className="mb-1 text-[10px] font-medium text-muted-foreground">
                                                     Accepted Tokens:
                                                 </p>
                                                 <div className="flex flex-wrap gap-1.5">
@@ -706,23 +706,23 @@ export default function TipCMSEditor() {
                                     </div>
 
                                     <div className="flex justify-center">
-                                        <span className="rounded border border-gray-600 bg-black/50 px-3 py-1.5 text-[10px] text-gray-300">
+                                        <span className="rounded border border-input bg-card px-3 py-1.5 text-[10px] text-foreground/85">
                                             Connect Wallet
                                         </span>
                                     </div>
-                                    <div className="rounded border border-gray-700 bg-black/40 px-3 py-2 text-center text-[10px] text-gray-500">
+                                    <div className="rounded border border-border bg-secondary/40 px-3 py-2 text-center text-[10px] text-muted-foreground">
                                         Amount input and Send Tip appear after
                                         connecting.
                                     </div>
                                 </div>
                             ) : (
-                                <div className="rounded-lg border border-dashed border-gray-700 bg-black/30 px-3 py-4 text-center text-[10px] text-gray-500">
+                                <div className="rounded-lg border border-dashed border-border bg-secondary/30 px-3 py-4 text-center text-[10px] text-muted-foreground">
                                     Crypto tipping card hidden.
                                 </div>
                             )}
 
                             {form.note && (
-                                <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-gray-500">
+                                <p className="flex items-center justify-center gap-1.5 text-center text-[10px] text-muted-foreground">
                                     <Coins className="h-3 w-3" />
                                     {form.note}
                                 </p>

@@ -26,6 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { LoadingButton } from "@/components/ui/loading-button";
 import { Switch } from "@/components/ui/switch";
+import { useUiTheme } from "@/components/ui-theme-provider";
 import { cn } from "@/lib/utils";
 
 export function CmsPageHeader({
@@ -53,37 +54,41 @@ export function CmsPageHeader({
   onReset?: () => void;
   extraActions?: ReactNode;
 }) {
+  const { isEditorial, isPrint } = useUiTheme();
+  const isSerif = isEditorial || isPrint;
+
   return (
-    <header className="sticky top-0 z-30 shrink-0 border-b border-white/10 bg-zinc-950/90 backdrop-blur-md">
+    <header className="sticky top-0 z-30 shrink-0 border-b border-border bg-background/95 backdrop-blur-md">
       <div className="flex w-full flex-wrap items-center justify-between gap-3 px-4 py-3 lg:px-6">
         <div className="flex min-w-0 items-center gap-3">
-          <Button
-            asChild
-            variant="outline"
-            size="sm"
-            className="h-8 border-gray-700 bg-black/50 text-gray-300 hover:bg-white/10 hover:text-white"
-          >
+          <Button asChild variant="outline" size="sm" className="h-8">
             <Link href="/cms">
               <ArrowLeft className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Overview</span>
             </Link>
           </Button>
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-widest text-purple-300">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-primary">
               {eyebrow}
             </p>
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-lg font-bold text-white sm:text-xl">
+              <h1
+                className={
+                  isSerif
+                    ? "truncate font-display text-xl font-medium tracking-tight text-foreground sm:text-2xl"
+                    : "truncate text-lg font-bold text-foreground sm:text-xl"
+                }
+              >
                 {title}
               </h1>
               {dirty && (
-                <span className="rounded border border-yellow-500/30 bg-yellow-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-yellow-300">
+                <span className="rounded border border-amber-500/40 bg-amber-500/10 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
                   Unsaved changes
                 </span>
               )}
             </div>
             {description && (
-              <p className="hidden max-w-2xl truncate text-[11px] text-gray-400 sm:block">
+              <p className="hidden max-w-2xl truncate text-[11px] text-muted-foreground sm:block">
                 {description}
               </p>
             )}
@@ -92,12 +97,7 @@ export function CmsPageHeader({
         <div className="flex flex-wrap items-center gap-2">
           {extraActions}
           {publicHref && (
-            <Button
-              asChild
-              variant="outline"
-              size="sm"
-              className="h-8 border-gray-700 bg-black/50 text-gray-300 hover:bg-white/10 hover:text-white"
-            >
+            <Button asChild variant="outline" size="sm" className="h-8">
               <Link href={publicHref} target="_blank">
                 {publicLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -111,7 +111,7 @@ export function CmsPageHeader({
               size="sm"
               onClick={onReset}
               disabled={loading}
-              className="h-8 border-gray-700 bg-black/50 text-gray-300 hover:bg-white/10 hover:text-white"
+              className="h-8"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Reset
@@ -122,7 +122,8 @@ export function CmsPageHeader({
             form={formId}
             loading={loading}
             loadingText="Saving..."
-            className="h-8 bg-purple-600 px-3 hover:bg-purple-700"
+            size="sm"
+            className="h-8 px-3"
           >
             <Save className="h-3.5 w-3.5" />
             {saveLabel}
@@ -149,20 +150,22 @@ export function CmsSectionCard({
   className?: string;
 }) {
   return (
-    <Card className={cn("border-gray-700 bg-black/50 backdrop-blur-sm", className)}>
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 border-b border-white/5 pb-4">
+    <Card className={cn("border-border bg-card shadow-sm", className)}>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 space-y-0 border-b border-border/70 pb-4">
         <div className="min-w-0">
-          <CardTitle className="flex items-center gap-2 text-base text-white">
-            {Icon && <Icon className="h-4 w-4 text-purple-300" />}
+          <CardTitle className="flex items-center gap-2 text-base text-foreground">
+            {Icon && <Icon className="h-4 w-4 text-primary" />}
             {title}
           </CardTitle>
           {description && (
-            <p className="mt-1 text-xs leading-relaxed text-gray-400">
+            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
               {description}
             </p>
           )}
         </div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className="flex shrink-0 items-center gap-2">{actions}</div>
+        )}
       </CardHeader>
       <CardContent className="space-y-4 pt-5">{children}</CardContent>
     </Card>
@@ -187,22 +190,25 @@ export function CmsField({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex items-center justify-between gap-2">
-        <Label htmlFor={htmlFor} className="text-gray-300">
+        <Label htmlFor={htmlFor} className="text-foreground/90">
           {label}
-          {required && <span className="ml-0.5 text-purple-400">*</span>}
+          {required && <span className="ml-0.5 text-primary">*</span>}
         </Label>
       </div>
       {children}
-      {hint && <p className="text-[11px] leading-relaxed text-gray-500">{hint}</p>}
+      {hint && (
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
 
 export const cmsInputClass =
-  "border-gray-600 bg-black/50 text-white placeholder:text-gray-600 focus-visible:ring-purple-500";
+  "border-input bg-background text-foreground placeholder:text-muted-foreground/70 focus-visible:ring-ring";
 
-const iconButtonClass =
-  "h-8 w-8 shrink-0 border-gray-700 bg-black/40 p-0 text-gray-300 hover:border-gray-500 hover:bg-white/10 hover:text-white";
+const iconButtonClass = "h-8 w-8 shrink-0 p-0";
 
 export function CmsItemActions({
   label,
@@ -269,7 +275,7 @@ export function CmsItemActions({
         variant="outline"
         onClick={onRemove}
         disabled={disabled}
-        className="h-8 w-8 shrink-0 border-red-500/30 bg-red-500/10 p-0 text-red-300 hover:border-red-400 hover:bg-red-500/20 hover:text-red-200"
+        className="h-8 w-8 shrink-0 border-destructive/30 bg-destructive/10 p-0 text-destructive hover:border-destructive/50 hover:bg-destructive/20 hover:text-destructive"
         title={`Remove ${label}`}
         aria-label={`Remove ${label}`}
       >
@@ -303,14 +309,14 @@ export function CmsTabs<T extends string>({
           onClick={() => onChange(tab.id)}
           className={`inline-flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm transition ${
             active === tab.id
-              ? "border-purple-500 bg-purple-500/15 text-white"
-              : "border-gray-700 bg-black/30 text-gray-400 hover:border-gray-500 hover:text-white"
+              ? "border-primary bg-primary/10 font-medium text-foreground"
+              : "border-border bg-secondary/40 text-muted-foreground hover:border-foreground/30 hover:text-foreground"
           }`}
         >
           {tab.icon}
           {tab.label}
           {typeof tab.count === "number" && (
-            <span className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-gray-300">
+            <span className="rounded bg-secondary px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
               {tab.count}
             </span>
           )}
@@ -332,19 +338,16 @@ export function CmsPreviewPanel({
   className?: string;
 }) {
   return (
-    <Card
-      className={cn(
-        "border-gray-700 bg-black/50 backdrop-blur-sm",
-        className
-      )}
-    >
-      <CardHeader className="border-b border-white/5 pb-3">
-        <CardTitle className="flex items-center gap-2 text-sm text-white">
-          <span className="h-2 w-2 rounded-full bg-emerald-400" />
+    <Card className={cn("border-border bg-card shadow-sm", className)}>
+      <CardHeader className="border-b border-border/70 pb-3">
+        <CardTitle className="flex items-center gap-2 text-sm text-foreground">
+          <span className="h-2 w-2 rounded-full bg-emerald-500" />
           {title}
         </CardTitle>
         {description && (
-          <p className="text-xs leading-relaxed text-gray-400">{description}</p>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            {description}
+          </p>
         )}
       </CardHeader>
       <CardContent className="p-4">{children}</CardContent>
@@ -399,19 +402,19 @@ export function CmsImageField({
 
   return (
     <div className="space-y-3">
-      <Label htmlFor={id} className="text-gray-300">
+      <Label htmlFor={id} className="text-foreground/90">
         {label}
       </Label>
 
       {previewUrl ? (
-        <div className="relative overflow-hidden rounded-md border border-gray-700 bg-black/40">
+        <div className="relative overflow-hidden rounded-md border border-border bg-secondary/40">
           <img
             src={previewUrl}
             alt={alt || label}
             className="h-44 w-full object-contain"
           />
-          <div className="flex items-center justify-between gap-2 border-t border-gray-700 bg-black/60 px-3 py-2">
-            <span className="truncate font-mono text-[10px] text-gray-400">
+          <div className="flex items-center justify-between gap-2 border-t border-border bg-card px-3 py-2">
+            <span className="truncate font-mono text-[10px] text-muted-foreground">
               {file ? `Selected: ${file.name}` : currentUrl}
             </span>
             <Button
@@ -420,7 +423,7 @@ export function CmsImageField({
               variant="outline"
               onClick={onRemove}
               disabled={disabled}
-              className="h-7 border-red-500/30 bg-red-500/10 px-2 text-[11px] text-red-300 hover:bg-red-500/20"
+              className="h-7 border-destructive/30 bg-destructive/10 px-2 text-[11px] text-destructive hover:bg-destructive/20 hover:text-destructive"
             >
               <X className="h-3 w-3" />
               {removeLabel}
@@ -428,18 +431,18 @@ export function CmsImageField({
           </div>
         </div>
       ) : remove ? (
-        <div className="flex items-center justify-between gap-2 rounded-md border border-yellow-500/30 bg-yellow-500/10 px-3 py-2 text-xs text-yellow-300">
+        <div className="flex items-center justify-between gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
           <span>Current image will be removed on save.</span>
           <button
             type="button"
             onClick={onUndoRemove}
-            className="underline hover:text-yellow-200"
+            className="underline hover:opacity-80"
           >
             Undo
           </button>
         </div>
       ) : (
-        <div className="flex h-32 items-center justify-center gap-2 rounded-md border border-dashed border-gray-700 bg-black/30 text-xs text-gray-500">
+        <div className="flex h-32 items-center justify-center gap-2 rounded-md border border-dashed border-border bg-secondary/30 text-xs text-muted-foreground">
           <ImageIcon className="h-4 w-4" />
           No image selected
         </div>
@@ -448,15 +451,15 @@ export function CmsImageField({
       <label
         htmlFor={id}
         className={cn(
-          "flex cursor-pointer items-center justify-between gap-2 rounded-md border border-dashed border-gray-600 bg-black/30 px-3 py-2 text-xs text-gray-300 transition hover:border-purple-500/50 hover:bg-purple-500/5",
+          "flex cursor-pointer items-center justify-between gap-2 rounded-md border border-dashed border-border bg-secondary/30 px-3 py-2 text-xs text-foreground transition hover:border-primary/50 hover:bg-primary/5",
           disabled && "pointer-events-none opacity-50"
         )}
       >
         <span className="flex items-center gap-2">
-          <Upload className="h-3.5 w-3.5 text-purple-300" />
+          <Upload className="h-3.5 w-3.5 text-primary" />
           {file ? file.name : "Choose an image to upload"}
         </span>
-        <span className="rounded border border-gray-600 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-gray-400">
+        <span className="rounded border border-border bg-background px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
           Browse
         </span>
         <input
@@ -472,7 +475,11 @@ export function CmsImageField({
         />
       </label>
 
-      {hint && <p className="text-[11px] leading-relaxed text-gray-500">{hint}</p>}
+      {hint && (
+        <p className="text-[11px] leading-relaxed text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -490,26 +497,26 @@ export function CmsSaveStatus({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-center gap-1.5 font-mono text-[11px] text-gray-500"
+      className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground"
     >
       {saving ? (
         <>
-          <Loader2 className="h-3 w-3 animate-spin text-purple-300" />
+          <Loader2 className="h-3 w-3 animate-spin text-primary" />
           Saving changes...
         </>
       ) : dirty ? (
         <>
-          <span className="h-1.5 w-1.5 rounded-full bg-yellow-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
           Unsaved changes
         </>
       ) : savedAt ? (
         <>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           Saved
         </>
       ) : (
         <>
-          <span className="h-1.5 w-1.5 rounded-full bg-gray-600" />
+          <span className="h-1.5 w-1.5 rounded-full bg-muted-foreground/50" />
           Up to date
         </>
       )}
@@ -533,7 +540,7 @@ export function CmsLockPanel({
   const lockedCount = labels.filter((item) => locks[item.key]).length;
 
   return (
-    <Card className="border-gray-700 bg-black/40">
+    <Card className="border-border bg-card">
       <button
         type="button"
         onClick={onToggleOpen}
@@ -541,29 +548,29 @@ export function CmsLockPanel({
         className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
       >
         <div>
-          <p className="text-sm font-semibold text-white">
+          <p className="text-sm font-semibold text-foreground">
             Advanced: partial update controls
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             Lock fields you do not want to overwrite. Locked fields keep their
             current stored value.
           </p>
         </div>
-        <span className="shrink-0 rounded border border-gray-700 bg-black/40 px-2 py-1 font-mono text-[10px] text-gray-400">
+        <span className="shrink-0 rounded border border-border bg-secondary/50 px-2 py-1 font-mono text-[10px] text-muted-foreground">
           {lockedCount} locked · {open ? "Hide" : "Show"}
         </span>
       </button>
       {open && (
-        <CardContent className="grid gap-2 border-t border-white/5 pt-4 sm:grid-cols-2">
+        <CardContent className="grid gap-2 border-t border-border/70 pt-4 sm:grid-cols-2">
           {labels.map((item) => (
             <label
               key={item.key}
-              className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-gray-800 bg-black/30 px-3 py-2 text-xs text-gray-300"
+              className="flex cursor-pointer items-center justify-between gap-3 rounded-md border border-border bg-secondary/30 px-3 py-2 text-xs text-foreground"
             >
               <span className="flex items-center gap-2">
                 <span
                   className={`h-1.5 w-1.5 rounded-full ${
-                    locks[item.key] ? "bg-red-400" : "bg-emerald-400"
+                    locks[item.key] ? "bg-destructive" : "bg-emerald-500"
                   }`}
                 />
                 {item.label}
@@ -591,11 +598,11 @@ export function CmsEmptyState({
   description?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-gray-700 bg-black/20 px-4 py-10 text-center">
-      <Icon className="h-6 w-6 text-gray-600" />
-      <p className="text-sm font-medium text-gray-300">{title}</p>
+    <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-secondary/20 px-4 py-10 text-center">
+      <Icon className="h-6 w-6 text-muted-foreground" />
+      <p className="text-sm font-medium text-foreground">{title}</p>
       {description && (
-        <p className="max-w-sm text-xs text-gray-500">{description}</p>
+        <p className="max-w-sm text-xs text-muted-foreground">{description}</p>
       )}
     </div>
   );
