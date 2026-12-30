@@ -1,5 +1,32 @@
 export const projects = [
   {
+    title: "Skydyve",
+    image: "/skydyve-hub.gif",
+    description:
+      "Skydyve is a free, open-source Linux desktop agent and MCP server that works in the background without screenshot loops or focus stealing, with live Voice Mode and a focus-free HUD.",
+    tags: ["Linux", "MCP", "AI Agents", "Open Source", "Python", "Wayland"],
+    github: "https://github.com/MO3-Labs/skydyve",
+    live: "",
+  },
+  {
+    title: "mazisShare Desktop",
+    image: "/projects/mazisshare-desktop.png",
+    description:
+      "mazisShare Desktop is the fast, ad-free Linux companion for MazisTorrent. It discovers your phone on local Wi-Fi, receives completed torrent downloads, and sends files both ways with drag and drop or a built-in browser UI.",
+    tags: ["Linux", "GTK4", "LAN", "File Transfer", "Ad-Free"],
+    github: "",
+    live: "",
+  },
+  {
+    title: "mazisShare Mobile",
+    image: "/projects/mazisshare-mobile.png",
+    description:
+      "mazisShare Mobile is a fast, ad-free torrent downloader and file-transfer app for Android. Download torrents, then send files to Linux over local Wi-Fi with Send and Receive modes.",
+    tags: ["Android", "Mobile", "Torrent", "File Transfer", "Ad-Free"],
+    github: "",
+    live: "",
+  },
+  {
     title: "ObodoFarm",
     image: "/OF-GIF.gif",
     description: "...empowering African farmers.",
