@@ -8,6 +8,7 @@ import {
     ArrowDown,
     ArrowUp,
     Copy,
+    Download,
     ExternalLink,
     FileText,
     FolderGit2,
@@ -53,6 +54,7 @@ type EditableProject = {
     tags: string[];
     githubUrl: string;
     liveUrl: string;
+    installUrl: string;
     featured: boolean;
 };
 
@@ -66,6 +68,7 @@ function blankProject(): EditableProject {
         tags: [''],
         githubUrl: '',
         liveUrl: '',
+        installUrl: '',
         featured: false,
     };
 }
@@ -81,6 +84,7 @@ function editableFromContent(content: ProjectsContent): EditableProject[] {
         tags: project.tags?.length ? [...project.tags] : [''],
         githubUrl: project.githubUrl || '',
         liveUrl: project.liveUrl || '',
+        installUrl: project.installUrl || '',
         featured: project.featured ?? false,
     }));
 }
@@ -106,6 +110,7 @@ function projectSnapshot(
             tags: project.tags,
             githubUrl: project.githubUrl,
             liveUrl: project.liveUrl,
+            installUrl: project.installUrl,
             featured: project.featured,
         })),
     });
@@ -670,6 +675,25 @@ export default function ProjectsCMSEditor() {
                                     />
                                 </CmsField>
 
+                                <CmsField
+                                    label="Install URL"
+                                    htmlFor="project-install-url"
+                                    hint="Optional direct download link. Shows an Install button on the project card."
+                                >
+                                    <Input
+                                        id="project-install-url"
+                                        value={activeProject.installUrl}
+                                        onChange={(e) =>
+                                            updateProject(
+                                                'installUrl',
+                                                e.target.value
+                                            )
+                                        }
+                                        className={`${cmsInputClass} font-mono text-sm`}
+                                        placeholder="https://github.com/.../releases/latest/download/..."
+                                    />
+                                </CmsField>
+
                                 <div className="grid gap-4 md:grid-cols-2">
                                     <CmsField
                                         label="Live URL"
@@ -885,6 +909,12 @@ export default function ProjectsCMSEditor() {
                                             ))}
                                     </div>
                                     <div className="flex flex-wrap gap-2 border-t border-gray-800 pt-3">
+                                        {activeProject.installUrl && (
+                                            <span className="inline-flex items-center gap-1 rounded border border-purple-500 bg-purple-600 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white">
+                                                <Download className="h-3 w-3" />
+                                                Install
+                                            </span>
+                                        )}
                                         {activeProject.liveUrl && (
                                             <span className="inline-flex items-center gap-1 rounded border border-purple-500 bg-purple-600 px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-white">
                                                 <ExternalLink className="h-3 w-3" />

@@ -190,6 +190,7 @@ export const defaultProjectsContent: ProjectsContent = {
     tags: project.tags,
     githubUrl: project.github,
     liveUrl: project.live,
+    installUrl: project.install || "",
     featured: index < 3,
     order: index,
   })),

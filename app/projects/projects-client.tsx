@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Github } from "lucide-react";
+import { Download, ExternalLink, Github } from "lucide-react";
 import Link from "next/link";
 import type { ProjectsContent } from "@/lib/validation/content";
 
@@ -84,6 +84,18 @@ export default function ProjectsClient({
                     </div>
                   </CardContent>
                   <CardFooter className="flex flex-wrap gap-2 justify-between">
+                    {project.installUrl && (
+                      <Button size="sm" asChild>
+                        <Link
+                          href={project.installUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Download className="mr-2 h-4 w-4" />
+                          Install
+                        </Link>
+                      </Button>
+                    )}
                     {project.liveUrl && (
                       <Button size="sm" asChild>
                         <Link
