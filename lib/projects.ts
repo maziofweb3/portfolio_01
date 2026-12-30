@@ -1,4 +1,23 @@
-export const projects = [
+type LegacyProject = {
+  title: string;
+  image: string;
+  description: string;
+  tags: string[];
+  github: string;
+  live: string;
+  install?: string;
+};
+
+export const projects: LegacyProject[] = [
+  {
+    title: "GeoDrop",
+    image: "/projects/geodrop.png",
+    description:
+      "GeoDrop is a location-aware bounty platform on Solana. Sponsors create and fund geo-targeted SOL drops, with cross-chain funding through LiFi, and hunters claim rewards by walking to the location in the hunter PWA.",
+    tags: ["Solana", "Anchor", "Next.js", "TypeScript", "LiFi", "PWA"],
+    github: "https://github.com/maziofweb3/geodrop",
+    live: "https://www.geodrop.online/",
+  },
   {
     title: "Skydyve",
     image: "/skydyve-hub.gif",
@@ -14,8 +33,10 @@ export const projects = [
     description:
       "mazisShare Desktop is the fast, ad-free Linux companion for MazisTorrent. It discovers your phone on local Wi-Fi, receives completed torrent downloads, and sends files both ways with drag and drop or a built-in browser UI.",
     tags: ["Linux", "GTK4", "LAN", "File Transfer", "Ad-Free"],
-    github: "",
+    github: "https://github.com/MO3-Labs/mazisshare-desktop",
     live: "",
+    install:
+      "https://github.com/MO3-Labs/mazisshare-desktop/releases/latest/download/mazisshare-desktop.deb",
   },
   {
     title: "mazisShare Mobile",
@@ -23,8 +44,10 @@ export const projects = [
     description:
       "mazisShare Mobile is a fast, ad-free torrent downloader and file-transfer app for Android. Download torrents, then send files to Linux over local Wi-Fi with Send and Receive modes.",
     tags: ["Android", "Mobile", "Torrent", "File Transfer", "Ad-Free"],
-    github: "",
+    github: "https://github.com/MO3-Labs/mazisshare-mobile",
     live: "",
+    install:
+      "https://github.com/MO3-Labs/mazisshare-mobile/releases/latest/download/mazisshare-mobile.apk",
   },
   {
     title: "ObodoFarm",

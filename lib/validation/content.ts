@@ -110,6 +110,7 @@ export const projectSchema = z.object({
   tags: z.array(z.string()).default([]),
   githubUrl: z.string().default(""),
   liveUrl: z.string().default(""),
+  installUrl: z.string().default(""),
   featured: z.boolean().default(false),
   order: z.number().default(0),
 });
