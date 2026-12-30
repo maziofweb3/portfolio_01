@@ -225,9 +225,9 @@ export const defaultBlogContent: BlogContent = {
       readTime: "12 min read",
       showTableOfContents: true,
       showReadingProgress: true,
-      xPostUrl: "",
+      xPostUrl: "https://x.com/tweetSomto/status/2138239623356633490",
       xQuoteText:
-        "I just built Skydyve: a free, open-source Linux desktop agent that works in the background with live OS context, persistent ACP Live Voice Mode, local Piper TTS, and a draggable B&W honeycomb HUD.",
+        "How I built Skydyve: no screenshot loops, background-safe Linux control, persistent ACP Live Voice Mode with local Piper TTS, and a draggable B&W honeycomb HUD.",
     },
     {
       slug: "datavendor-agent-mistake-logs",
